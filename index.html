@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SAIFNEX — Create Beyond Limits. Explore learning, technology and creative resources.">
+  <meta name="theme-color" content="#050912">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>SAIFNEX | Create Beyond Limits</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="SAIFNEX home">SAIFNEX<span>.</span></a>
+    <button
+      class="menu-toggle"
+      id="menuToggle"
+      type="button"
+      aria-label="Open navigation menu"
+      aria-controls="mainNav"
+      aria-expanded="false">
+      <span aria-hidden="true">☰</span>
+    </button>
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#learning">Learning Hub</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <img
+        class="hero-logo"
+        src="images/saifnex-logo.png"
+        alt="SAIFNEX — Create Beyond Limits. Learn, Create, Grow, Explore."
+        width="1536"
+        height="1024"
+        fetchpriority="high">
+      <p class="eyebrow">LEARN • CREATE • GROW • EXPLORE</p>
+      <h1 id="hero-title">CREATE BEYOND <span>LIMITS.</span></h1>
+      <p class="hero-copy">Ideas into experiences. Skills into possibilities.</p>
+      <a class="primary-btn" href="#learning">Explore Learning Hub</a>
+    </section>
+
+    <section class="section" id="about" aria-labelledby="about-title">
+      <p class="eyebrow">WHO WE ARE</p>
+      <h2 id="about-title">About <span>SAIFNEX</span></h2>
+      <p>SAIFNEX is a growing digital platform for creativity, technology, learning and useful resources.</p>
+    </section>
+
+    <section class="section" id="services" aria-labelledby="services-title">
+      <p class="eyebrow">WHAT WE DO</p>
+      <h2 id="services-title">Our Services</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Web Development</h3>
+          <p>Modern, responsive website experiences.</p>
+        </article>
+        <article class="card">
+          <h3>Software Solutions</h3>
+          <p>Practical digital solutions for real needs.</p>
+        </article>
+        <article class="card">
+          <h3>Graphic Design</h3>
+          <p>Visual identity and creative design services.</p>
+        </article>
+        <article class="card">
+          <h3>Video Editing</h3>
+          <p>Engaging video content and editing.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="learning" aria-labelledby="learning-title">
+      <p class="eyebrow">EXPLORE • DISCOVER • LEARN</p>
+      <h2 id="learning-title">Learning <span>Hub</span></h2>
+      <p>Explore useful content, learning material and creative resources.</p>
+      <div class="cards">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">▤</div>
+          <h3>Notes &amp; PDFs</h3>
+          <p>Study notes, guides and PDF resources.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">✦</div>
+          <h3>Learning</h3>
+          <p>Programming, HTML, computer skills and courses.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">▶</div>
+          <h3>Video Editing</h3>
+          <p>Editing tutorials, tips and practice resources.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">▣</div>
+          <h3>Movies</h3>
+          <p>Movie information, reviews and official links.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">⌘</div>
+          <h3>Technology &amp; Tools</h3>
+          <p>AI tools, useful websites and software.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">◎</div>
+          <h3>Tips &amp; Resources</h3>
+          <p>Helpful guides, productivity tips and resources.</p>
+        </article>
+      </div>
+    </section>
+
+    
+<!-- SAIFNEX PROFESSIONAL CONTACT FORM -->
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <p class="eyebrow">GET IN TOUCH</p>
+  <h2 id="contact-title">Contact <span>SAIFNEX</span></h2>
+  <p>Have a question or an idea? Send us a message.</p>
+
+  <form id="contactForm" class="contact-form">
+
+    <div class="form-group">
+      <label for="full_name">Full Name</label>
+      <input
+        type="text"
+        id="full_name"
+        name="full_name"
+        placeholder="Enter your full name"
+        autocomplete="name"
+        maxlength="100"
+        required>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder="Enter your email address"
+        autocomplete="email"
+        maxlength="254"
+        required>
+    </div>
+
+    <div class="form-group">
+      <label for="subject">Subject</label>
+      <input
+        type="text"
+        id="subject"
+        name="subject"
+        placeholder="Enter message subject"
+        maxlength="150"
+        required>
+    </div>
+
+    <div class="form-group">
+      <label for="message">Your Message</label>
+      <textarea
+        id="message"
+        name="message"
+        rows="6"
+        placeholder="Write your message here..."
+        maxlength="5000"
+        required></textarea>
+    </div>
+
+    <button
+      type="submit"
+      id="contactSubmit"
+      class="primary-btn">
+      Send Message
+    </button>
+
+    <p
+      id="contactStatus"
+      class="contact-status"
+      role="status"
+      aria-live="polite"></p>
+
+  </form>
+</section>
+<!-- END SAIFNEX CONTACT FORM -->
+
+  </main>
+
+  <footer>
+    <strong>SAIFNEX</strong>
+    <p>CREATE BEYOND LIMITS.</p>
+    <small>© <span id="year"></span> SAIFNEX. All rights reserved.</small>
+  </footer>
+</body>
+</html>
