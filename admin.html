@@ -1,0 +1,337 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="theme-color" content="#050912">
+  <meta name="description" content="SAIFNEX secure administration dashboard.">
+
+  <title>SAIFNEX | Admin Dashboard</title>
+
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+    defer>
+  </script>
+
+  <script src="admin.js" defer></script>
+</head>
+
+<body class="admin-page">
+
+  <header class="site-header">
+
+    <a class="brand" href="index.html">
+      SAIFNEX<span>.</span>
+    </a>
+
+    <span class="admin-label">ADMIN PANEL</span>
+
+  </header>
+
+  <main class="section admin-section">
+
+    <!-- ADMIN LOGIN -->
+
+    <section
+      id="adminLoginSection"
+      class="admin-login"
+      aria-labelledby="loginHeading">
+
+      <p class="eyebrow">SECURE ACCESS</p>
+
+      <h2 id="loginHeading">
+        Admin <span>Login</span>
+      </h2>
+
+      <p>Sign in to manage your SAIFNEX website.</p>
+
+      <form id="adminLoginForm" class="contact-form">
+
+        <div class="form-group">
+
+          <label for="adminEmail">Email Address</label>
+
+          <input
+            type="email"
+            id="adminEmail"
+            placeholder="Enter admin email"
+            autocomplete="username"
+            maxlength="254"
+            required>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="adminPassword">Password</label>
+
+          <input
+            type="password"
+            id="adminPassword"
+            placeholder="Enter admin password"
+            autocomplete="current-password"
+            required>
+
+        </div>
+
+        <button
+          type="submit"
+          id="adminLoginButton"
+          class="primary-btn">
+
+          Login to Dashboard
+
+        </button>
+
+        <p
+          id="loginStatus"
+          class="contact-status"
+          role="status"
+          aria-live="polite">
+        </p>
+
+      </form>
+
+    </section>
+
+    <!-- ADMIN DASHBOARD -->
+
+    <section
+      id="adminDashboard"
+      hidden
+      aria-labelledby="dashboardHeading">
+
+      <p class="eyebrow">SAIFNEX CONTROL CENTER</p>
+
+      <h2 id="dashboardHeading">
+        Admin <span>Dashboard</span>
+      </h2>
+
+      <p>Manage your website resources and contact messages.</p>
+
+      <!-- DASHBOARD STATISTICS -->
+
+      <div class="admin-stats">
+
+        <article class="card">
+
+          <h3>Total Messages</h3>
+
+          <p id="totalMessages">0</p>
+
+        </article>
+
+        <article class="card">
+
+          <h3>Unread Messages</h3>
+
+          <p id="unreadMessages">0</p>
+
+        </article>
+
+      </div>
+
+      <!-- LEARNING HUB MANAGEMENT -->
+
+      <section
+        class="admin-messages"
+        aria-labelledby="resourceHeading">
+
+        <h3 id="resourceHeading">Learning Hub Management</h3>
+
+        <p>Add and manage website learning resources.</p>
+
+        <form id="resourceForm" class="contact-form">
+
+          <div class="form-group">
+
+            <label for="resourceTitle">Resource Title</label>
+
+            <input
+              type="text"
+              id="resourceTitle"
+              placeholder="Enter resource title"
+              maxlength="150"
+              required>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="resourceCategory">Category</label>
+
+            <select id="resourceCategory" required>
+
+              <option value="">Select Category</option>
+
+              <option value="Notes & PDFs">Notes & PDFs</option>
+
+              <option value="Learning">Learning</option>
+
+              <option value="Video Editing">Video Editing</option>
+
+              <option value="Movies">Movies</option>
+
+              <option value="Technology & Tools">
+                Technology & Tools
+              </option>
+
+              <option value="Tips & Resources">
+                Tips & Resources
+              </option>
+
+            </select>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="resourceDescription">Description</label>
+
+            <textarea
+              id="resourceDescription"
+              rows="4"
+              maxlength="1000"
+              placeholder="Enter resource description">
+            </textarea>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="resourceUrl">Resource URL</label>
+
+            <input
+              type="url"
+              id="resourceUrl"
+              placeholder="https://example.com"
+              required>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="resourceType">Resource Type</label>
+
+            <select id="resourceType" required>
+
+              <option value="link">Website Link</option>
+
+              <option value="pdf">PDF</option>
+
+              <option value="video">Video</option>
+
+            </select>
+
+          </div>
+
+          <button
+            type="submit"
+            id="resourceSubmit"
+            class="primary-btn">
+
+            Add Resource
+
+          </button>
+
+          <p
+            id="resourceStatus"
+            class="contact-status"
+            role="status"
+            aria-live="polite">
+          </p>
+
+        </form>
+
+        <h3>Existing Resources</h3>
+
+        <div id="resourcesList" aria-live="polite">
+
+          <p>No resources loaded yet.</p>
+
+        </div>
+
+      </section>
+
+      <!-- CONTACT MESSAGES -->
+
+      <section
+        class="admin-messages"
+        aria-labelledby="messagesHeading">
+
+        <div class="admin-message-heading">
+
+          <h3 id="messagesHeading">Contact Messages</h3>
+
+          <button
+            type="button"
+            id="refreshMessages"
+            class="primary-btn">
+
+            Refresh
+
+          </button>
+
+        </div>
+
+        <p
+          id="dashboardStatus"
+          class="contact-status"
+          role="status"
+          aria-live="polite">
+        </p>
+
+        <!-- MESSAGE SEARCH -->
+
+        <div class="form-group admin-search">
+
+          <label for="messageSearch">Search Messages</label>
+
+          <input
+            type="search"
+            id="messageSearch"
+            placeholder="Search by name, email or subject..."
+            autocomplete="off">
+
+        </div>
+
+        <div id="messagesList" aria-live="polite">
+
+          <p>No messages loaded yet.</p>
+
+        </div>
+
+      </section>
+
+      <!-- LOGOUT -->
+
+      <button
+        type="button"
+        id="adminLogout"
+        class="primary-btn">
+
+        Logout
+
+      </button>
+
+    </section>
+
+  </main>
+
+  <footer>
+
+    <strong>SAIFNEX</strong>
+
+    <p>CREATE BEYOND LIMITS.</p>
+
+    <small>Admin Control Panel</small>
+
+  </footer>
+
+</body>
+</html>
