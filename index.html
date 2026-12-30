@@ -1,28 +1,21 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <meta
-    name="description"
-    content="SAIFNEX — Create Beyond Limits. Explore learning, technology, creativity and useful digital resources."
-  >
-
+  <meta name="description" content="SAIFNEX — Create Beyond Limits. Explore learning, technology, creativity and useful digital resources.">
   <meta name="theme-color" content="#050912">
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
   <title>SAIFNEX | Create Beyond Limits</title>
 
-  <!-- Main Stylesheet -->
   <link rel="stylesheet" href="styles.css">
 
   <!-- Supabase Library -->
-  <script
-    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
-    defer
-  ></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 
   <!-- Main JavaScript -->
   <script src="script.js" defer></script>
@@ -31,9 +24,7 @@
 <body>
 
   <!-- ACCESSIBILITY -->
-  <a class="skip-link" href="#main-content">
-    Skip to content
-  </a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
   <!-- HEADER -->
   <header class="site-header">
@@ -64,25 +55,18 @@
 
   </header>
 
-  <!-- MAIN -->
   <main id="main-content">
 
     <!-- HERO -->
-    <section
-      class="hero"
-      id="home"
-      aria-labelledby="hero-title"
-    >
+    <section class="hero" id="home" aria-labelledby="hero-title">
 
       <img
-        src="images/saifnex-logo.png"
+        src="saifnex-logo.png"
         alt="SAIFNEX Official Logo"
         class="hero-logo"
       >
 
-      <p class="eyebrow">
-        LEARN • CREATE • GROW • EXPLORE
-      </p>
+      <p class="eyebrow">LEARN • CREATE • GROW • EXPLORE</p>
 
       <h1 id="hero-title">
         CREATE BEYOND <span>LIMITS.</span>
@@ -99,11 +83,7 @@
     </section>
 
     <!-- ABOUT -->
-    <section
-      class="section"
-      id="about"
-      aria-labelledby="about-title"
-    >
+    <section class="section" id="about" aria-labelledby="about-title">
 
       <p class="eyebrow">WHO WE ARE</p>
 
@@ -121,17 +101,11 @@
     </section>
 
     <!-- SERVICES -->
-    <section
-      class="section"
-      id="services"
-      aria-labelledby="services-title"
-    >
+    <section class="section" id="services" aria-labelledby="services-title">
 
       <p class="eyebrow">WHAT WE DO</p>
 
-      <h2 id="services-title">
-        Our Services
-      </h2>
+      <h2 id="services-title">Our Services</h2>
 
       <div class="cards">
 
@@ -158,106 +132,72 @@
           <h3>Web Development</h3>
 
           <p>
-            Modern, responsive and user-friendly website
-            experiences.
+            Modern, responsive and user-friendly website experiences.
           </p>
 
         </article>
 
-    <!-- CONTACT SECTION -->
-    <section
-      class="section"
-      id="contact"
-      aria-labelledby="contact-title"
-    >
+        <!-- SOFTWARE SOLUTIONS -->
+        <article class="card service-card">
 
-      <p class="eyebrow">GET IN TOUCH</p>
+          <div class="card-icon service-icon icon-software" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="10" y="10" width="44" height="44" rx="12"
+                fill="#A78BFA" opacity=".2"/>
+              <rect x="15" y="15" width="34" height="34" rx="8"
+                stroke="#C4B5FD" stroke-width="3"/>
+              <path d="M24 26L19 32L24 38M40 26L45 32L40 38M36 23L28 41"
+                stroke="#FFFFFF" stroke-width="3"
+                stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
 
-      <h2 id="contact-title">
-        Contact <span>SAIFNEX</span>
-      </h2>
+          <h3>Software Solutions</h3>
 
-      <p>
-        Have a question or need assistance?
-        Send us a message.
-      </p>
+          <p>
+            Smart digital solutions and useful software experiences.
+          </p>
 
-      <form
-        id="contactForm"
-        class="contact-form"
-      >
+        </article>
 
-        <div class="form-group">
-          <label for="contactName">Full Name</label>
-          <input
-            type="text"
-            id="contactName"
-            name="full_name"
-            placeholder="Enter your full name"
-            required
-          >
-        </div>
+        <!-- GRAPHIC DESIGN -->
+        <article class="card service-card">
 
-        <div class="form-group">
-          <label for="contactEmail">Email Address</label>
-          <input
-            type="email"
-            id="contactEmail"
-            name="email"
-            placeholder="Enter your email"
-            required
-          >
-        </div>
+          <div class="card-icon service-icon icon-design" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="9" y="9" width="46" height="46" rx="12"
+                fill="#F472B6" opacity=".2"/>
+              <path d="M19 43L40 18L48 25L27 50L17 52L19 43Z"
+                stroke="#F9A8D4" stroke-width="3"
+                stroke-linejoin="round"/>
+              <path d="M35 24L43 31M17 52L27 50"
+                stroke="#FFFFFF" stroke-width="3"
+                stroke-linecap="round"/>
+            </svg>
+          </div>
 
-        <div class="form-group">
-          <label for="contactSubject">Subject</label>
-          <input
-            type="text"
-            id="contactSubject"
-            name="subject"
-            placeholder="Enter message subject"
-            required
-          >
-        </div>
+          <h3>Graphic Design</h3>
 
-        <div class="form-group">
-          <label for="contactMessage">Message</label>
-          <textarea
-            id="contactMessage"
-            name="message"
-            placeholder="Write your message here..."
-            required
-          ></textarea>
-        </div>
+          <p>
+            Creative visuals, branding and attractive digital designs.
+          </p>
 
-        <button
-          type="submit"
-          id="contactSubmit"
-          class="primary-btn contact-submit"
-        >
-          <span>Send Message</span>
-        </button>
+        </article>
 
-        <p
-          id="contactStatus"
-          class="form-status"
-          role="status"
-          aria-live="polite"
-        ></p>
+        <!-- VIDEO EDITING -->
+        <article class="card service-card">
 
-      </form>
-
-    </section>
-    <!-- END CONTACT SECTION -->
-F59E0B" opacity=".18"/>
-              <rect x="11" y="16" width="42" height="32" rx="7"
+          <div class="card-icon service-icon icon-video" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="9" y="14" width="46" height="36" rx="9"
+                fill="#F59E0B" opacity=".18"/>
+              <rect x="12" y="17" width="40" height="30" rx="6"
                 stroke="#FBBF24" stroke-width="3"/>
-              <path d="M27 24L41 32L27 40V24Z"
-                fill="#FFFFFF"/>
-              <path d="M17 10V16M25 10V16M33 10V16M41 10V16M49 10V16"
+              <path d="M27 24L41 32L27 40V24Z" fill="#FFFFFF"/>
+              <path d="M17 11V17M25 11V17M33 11V17M41 11V17M49 11V17"
                 stroke="#FBBF24" stroke-width="3"
                 stroke-linecap="round"/>
-              <path d="M17 48V54M25 48V54M33 48V54M41 48V54M49 48V54"
+              <path d="M17 47V53M25 47V53M33 47V53M41 47V53M49 47V53"
                 stroke="#FBBF24" stroke-width="3"
                 stroke-linecap="round"/>
             </svg>
@@ -266,8 +206,7 @@ F59E0B" opacity=".18"/>
           <h3>Video Editing</h3>
 
           <p>
-            Engaging video content, editing and creative
-            visual storytelling.
+            Engaging video content, editing and creative visual storytelling.
           </p>
 
         </article>
@@ -277,15 +216,9 @@ F59E0B" opacity=".18"/>
     </section>
 
     <!-- LEARNING HUB -->
-    <section
-      class="section"
-      id="learning"
-      aria-labelledby="learning-title"
-    >
+    <section class="section" id="learning" aria-labelledby="learning-title">
 
-      <p class="eyebrow">
-        EXPLORE • DISCOVER • LEARN
-      </p>
+      <p class="eyebrow">EXPLORE • DISCOVER • LEARN</p>
 
       <h2 id="learning-title">
         Learning <span>Hub</span>
@@ -299,9 +232,7 @@ F59E0B" opacity=".18"/>
       <!-- SEARCH -->
       <div class="learning-search">
 
-        <label for="learningSearch">
-          Search Learning Resources
-        </label>
+        <label for="learningSearch">Search Learning Resources</label>
 
         <input
           type="search"
@@ -421,8 +352,7 @@ F59E0B" opacity=".18"/>
           <h3>Learning</h3>
 
           <p>
-            Programming, HTML, CSS, computer skills and
-            educational courses.
+            Programming, HTML, CSS, computer skills and educational courses.
           </p>
 
           <div class="learning-resource-list"></div>
@@ -463,8 +393,7 @@ F59E0B" opacity=".18"/>
                 fill="#F472B6" opacity=".2"/>
               <rect x="12" y="17" width="40" height="30" rx="6"
                 stroke="#F9A8D4" stroke-width="3"/>
-              <path d="M27 25L40 32L27 39V25Z"
-                fill="#FFFFFF"/>
+              <path d="M27 25L40 32L27 39V25Z" fill="#FFFFFF"/>
               <path d="M17 11V17M25 11V17M33 11V17M41 11V17M49 11V17"
                 stroke="#F9A8D4" stroke-width="3"/>
               <path d="M17 47V53M25 47V53M33 47V53M41 47V53M49 47V53"
@@ -475,8 +404,7 @@ F59E0B" opacity=".18"/>
           <h3>Video Editing</h3>
 
           <p>
-            Editing tutorials, creative tips and practice
-            resources.
+            Editing tutorials, creative tips and practice resources.
           </p>
 
           <div class="learning-resource-list"></div>
@@ -529,8 +457,7 @@ F59E0B" opacity=".18"/>
           <h3>Technology &amp; Tools</h3>
 
           <p>
-            AI tools, useful websites, software and
-            technology resources.
+            AI tools, useful websites, software and technology resources.
           </p>
 
           <div class="learning-resource-list"></div>
@@ -558,8 +485,7 @@ F59E0B" opacity=".18"/>
           <h3>Tips &amp; Resources</h3>
 
           <p>
-            Helpful guides, productivity tips and useful
-            digital resources.
+            Helpful guides, productivity tips and useful digital resources.
           </p>
 
           <div class="learning-resource-list"></div>
@@ -628,15 +554,10 @@ F59E0B" opacity=".18"/>
         >
 
           <div class="ai-message ai-message-bot">
-
-            <div class="ai-message-avatar" aria-hidden="true">
-              AI
-            </div>
+            <div class="ai-message-avatar" aria-hidden="true">AI</div>
 
             <div class="ai-message-content">
-              <p>
-                Welcome to SAIFNEX AI Assistant!
-              </p>
+              <p>Welcome to SAIFNEX AI Assistant!</p>
 
               <p>
                 I can help you explore programming,
@@ -644,7 +565,6 @@ F59E0B" opacity=".18"/>
                 and develop creative ideas.
               </p>
             </div>
-
           </div>
 
         </div>
@@ -685,67 +605,50 @@ F59E0B" opacity=".18"/>
 
           </div>
 
-                </div>
+        </div>
 
-        <button
-          type="submit"
-          class="primary-btn contact-submit"
-        >
-          <span>Send Message</span>
+        <!-- AI INPUT -->
+        <form id="aiChatForm" class="ai-chat-form">
 
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
+          <input
+            type="text"
+            id="aiChatInput"
+            placeholder="AI Assistant coming soon..."
+            aria-label="Write a message"
+            disabled
           >
-            <path
-              d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
 
-        </button>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-
+          <button
+            type="submit"
+            id="aiSendButton"
+            class="ai-send-button"
+            disabled
+            aria-label="Send message"
+          >
+            Send
           </button>
-
-
-          <p
-            id="contactStatus"
-            class="form-status"
-            role="status"
-            aria-live="polite"
-          ></p>
 
         </form>
 
+        <p
+          id="aiChatStatus"
+          class="ai-chat-status"
+          role="status"
+          aria-live="polite"
+        >
+          AI Assistant is currently under development.
+        </p>
+
+        <p class="ai-disclaimer">
+          SAIFNEX AI Assistant — Coming Soon.
+        </p>
+
       </div>
 
-    </div>
+    </section>
 
-  </section>
-
-<!-- CONTACT SECTION -->
-    <section
-      class="section"
-      id="contact"
-      aria-labelledby="contact-title"
-    >
+    <!-- CONTACT -->
+    <section class="section" id="contact" aria-labelledby="contact-title">
 
       <p class="eyebrow">GET IN TOUCH</p>
 
@@ -758,13 +661,11 @@ F59E0B" opacity=".18"/>
         Send us a message.
       </p>
 
-      <form
-        id="contactForm"
-        class="contact-form"
-      >
+      <form id="contactForm" class="contact-form">
 
         <div class="form-group">
           <label for="contactName">Full Name</label>
+
           <input
             type="text"
             id="contactName"
@@ -776,6 +677,7 @@ F59E0B" opacity=".18"/>
 
         <div class="form-group">
           <label for="contactEmail">Email Address</label>
+
           <input
             type="email"
             id="contactEmail"
@@ -787,6 +689,7 @@ F59E0B" opacity=".18"/>
 
         <div class="form-group">
           <label for="contactSubject">Subject</label>
+
           <input
             type="text"
             id="contactSubject"
@@ -798,6 +701,7 @@ F59E0B" opacity=".18"/>
 
         <div class="form-group">
           <label for="contactMessage">Message</label>
+
           <textarea
             id="contactMessage"
             name="message"
@@ -824,8 +728,8 @@ F59E0B" opacity=".18"/>
       </form>
 
     </section>
-    <!-- END CONTACT SECTION -->
 
+  </main>
 
   <!-- FOOTER -->
   <footer class="site-footer">
@@ -837,7 +741,7 @@ F59E0B" opacity=".18"/>
         <a href="#home" class="footer-brand">
 
           <img
-            src="images/saifnex-logo.png"
+            src="saifnex-logo.png"
             alt="SAIFNEX Logo"
             class="footer-logo"
           >
@@ -846,33 +750,22 @@ F59E0B" opacity=".18"/>
 
         </a>
 
-
         <p class="footer-tagline">
           CREATE BEYOND LIMITS.
         </p>
-
 
         <p class="footer-description">
           Learn, Create, Grow and Explore with SAIFNEX.
         </p>
 
-
         <div class="footer-links">
-
           <a href="#home">Home</a>
-
           <a href="#about">About</a>
-
           <a href="#services">Services</a>
-
           <a href="#learning">Learning Hub</a>
-
           <a href="#ai-assistant">AI Assistant</a>
-
           <a href="#contact">Contact</a>
-
         </div>
-
 
         <div class="footer-bottom">
 
@@ -894,5 +787,4 @@ F59E0B" opacity=".18"/>
   </footer>
 
 </body>
-              </html>
-        
+</html>
