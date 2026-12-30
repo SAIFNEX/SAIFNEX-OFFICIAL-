@@ -132,6 +132,40 @@
     }
   }
 
+  // RESOURCE TYPE NORMALIZATION
+  function normalizeResourceType(value) {
+    const type = String(value || '').trim().toLowerCase();
+
+    if (type === 'link' || type === 'website') {
+      return 'website';
+    }
+
+    return type || 'website';
+  }
+
+  function setResourceTypeValue(selectElement, value) {
+    if (!selectElement) return;
+
+    const normalizedValue = normalizeResourceType(value);
+
+    const matchingOption = Array.from(selectElement.options).find(
+      option =>
+        option.value.toLowerCase() === normalizedValue ||
+        (
+          normalizedValue === 'website' &&
+          option.value.toLowerCase() === 'link'
+        ) ||
+        (
+          normalizedValue === 'website' &&
+          option.textContent.trim().toLowerCase() === 'website'
+        )
+    );
+
+    if (matchingOption) {
+      selectElement.value = matchingOption.value;
+    }
+  }
+
   function showLogin() {
     if (loginSection) loginSection.hidden = false;
     if (dashboard) dashboard.hidden = true;
@@ -145,19 +179,32 @@
   function getFriendlyError(error) {
     const message = String(error?.message || '').toLowerCase();
 
-    if (message.includes('invalid login credentials')) {
+    if (
+      message.includes('invalid login credentials') ||
+      message.includes('invalid email or password')
+    ) {
       return 'Email or password is incorrect.';
+    }
+
+    if (message.includes('admin access not authorized')) {
+      return 'This account does not have admin access.';
     }
 
     if (message.includes('permission denied')) {
       return 'You do not have permission to perform this action.';
     }
 
-    if (message.includes('row-level security')) {
+    if (
+      message.includes('row-level security') ||
+      message.includes('violates row-level security')
+    ) {
       return 'Database security policy blocked this action.';
     }
 
-    if (message.includes('network')) {
+    if (
+      message.includes('network') ||
+      message.includes('fetch')
+    ) {
       return 'Network error. Please check your internet connection.';
     }
 
@@ -498,6 +545,8 @@
   // ==========================================
 
   async function deleteMessage(message) {
+    if (!supabaseClient) return;
+
     if (!confirm('Are you sure you want to delete this message?')) {
       return;
     }
@@ -722,6 +771,8 @@
     );
 
     const categoryInput = resourceCategory.cloneNode(true);
+    categoryInput.removeAttribute('id');
+    categoryInput.removeAttribute('name');
     categoryInput.value = resource.category || '';
 
     categoryLabel.appendChild(categoryInput);
@@ -754,7 +805,9 @@
     );
 
     const typeInput = resourceType.cloneNode(true);
-    typeInput.value = resource.resource_type || 'link';
+    typeInput.removeAttribute('id');
+    typeInput.removeAttribute('name');
+    setResourceTypeValue(typeInput, resource.resource_type || 'website');
 
     typeLabel.appendChild(typeInput);
 
@@ -809,10 +862,7 @@
         category: categoryInput.value,
         description: descriptionInput.value.trim(),
         resource_url: safeUrl,
-        resource_type:
-          typeInput.value === 'link'
-            ? 'website'
-            : typeInput.value
+        resource_type: normalizeResourceType(typeInput.value)
       };
 
       if (!updatedResource.title || !updatedResource.category) {
@@ -955,11 +1005,7 @@
           category,
           description,
           resource_url: safeUrl,
-
-          resource_type:
-            selectedType === 'link'
-              ? 'website'
-              : selectedType
+          resource_type: normalizeResourceType(selectedType)
 
         };
 
@@ -1065,6 +1111,16 @@
             'success'
           );
 
+        } catch (error) {
+
+          console.error('Dashboard refresh error:', error);
+
+          setStatus(
+            dashboardStatus,
+            getFriendlyError(error),
+            'error'
+          );
+
         } finally {
 
           setButtonLoading(
@@ -1118,7 +1174,8 @@ if (logoutButton) {
       setButtonLoading(logoutButton, false, 'Logout');
     }
   });
-} 
+}
+
   // ==========================================
   // RESTORE ADMIN SESSION
   // ==========================================
