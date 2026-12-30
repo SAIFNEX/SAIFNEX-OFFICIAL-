@@ -727,4 +727,62 @@
     margin: 8px 0 0;
   }
 }
+/* SAIFNEX RESOURCE ACTION BUTTONS */
 
+.admin-page #resourcesList .card .primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 11px 22px;
+  color: #ffffff;
+  background: linear-gradient(110deg, #087dff, #0755c9);
+  border: 1px solid rgba(34, 199, 255, 0.4);
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-page #resourcesList .card .primary-btn:hover {
+  background: linear-gradient(110deg, #22c7ff, #087dff);
+  box-shadow: 0 6px 18px rgba(8, 125, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+.admin-page #resourcesList .card .delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 11px 22px;
+  color: #ffffff;
+  background: linear-gradient(110deg, #ef4444, #991b1b);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-page #resourcesList .card .delete-btn:hover {
+  background: linear-gradient(110deg, #ff5555, #c62828);
+  box-shadow: 0 6px 18px rgba(239, 68, 68, 0.3);
+  transform: translateY(-2px);
+}
+
+.admin-page #resourcesList .card button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 600px) {
+  .admin-page #resourcesList .card .primary-btn,
+  .admin-page #resourcesList .card .delete-btn {
+    width: 100%;
+    margin: 8px 0 0;
+  }
+}
