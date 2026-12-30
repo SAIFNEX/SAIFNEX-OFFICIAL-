@@ -10,7 +10,7 @@
 
   // یہاں admin.js والی اپنی موجودہ Publishable Key رکھیں۔
   const SUPABASE_PUBLISHABLE_KEY =
-    'PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE';
+    'sb_publishable_yi1kfV-hhuQIRJd8YgLTHw_8x44Osse';
 
   let supabaseClient = null;
 
