@@ -1,199 +1,898 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="SAIFNEX — Create Beyond Limits. Explore learning, technology and creative resources.">
-  <meta name="theme-color" content="#050912">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>SAIFNEX | Create Beyond Limits</title>
-<link rel="stylesheet" href="styles.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="script.js" defer></script>
-</head>
-<body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
 
+  <meta
+    name="description"
+    content="SAIFNEX — Create Beyond Limits. Explore learning, technology, creativity and useful digital resources."
+  >
+
+  <meta name="theme-color" content="#050912">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <title>SAIFNEX | Create Beyond Limits</title>
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Supabase Library -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+    defer
+  ></script>
+
+  <!-- Main JavaScript -->
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+
+  <!-- ACCESSIBILITY -->
+  <a class="skip-link" href="#main-content">
+    Skip to content
+  </a>
+
+  <!-- HEADER -->
   <header class="site-header">
-    <a class="brand" href="#home" aria-label="SAIFNEX home">SAIFNEX<span>.</span></a>
+
+    <a class="brand" href="#home" aria-label="SAIFNEX home">
+      SAIFNEX<span>.</span>
+    </a>
+
     <button
       class="menu-toggle"
       id="menuToggle"
       type="button"
       aria-label="Open navigation menu"
       aria-controls="mainNav"
-      aria-expanded="false">
+      aria-expanded="false"
+    >
       <span aria-hidden="true">☰</span>
     </button>
+
     <nav class="main-nav" id="mainNav" aria-label="Main navigation">
       <a href="#home">Home</a>
       <a href="#about">About</a>
       <a href="#services">Services</a>
       <a href="#learning">Learning Hub</a>
+      <a href="#ai-assistant">AI Assistant</a>
       <a href="#contact">Contact</a>
     </nav>
+
   </header>
 
+  <!-- MAIN -->
   <main id="main-content">
-    <section class="hero" id="home" aria-labelledby="hero-title">
+
+    <!-- HERO -->
+    <section
+      class="hero"
+      id="home"
+      aria-labelledby="hero-title"
+    >
+
       <img
-        class="hero-logo"
         src="images/saifnex-logo.png"
-        alt="SAIFNEX — Create Beyond Limits. Learn, Create, Grow, Explore."
-        width="1536"
-        height="1024"
-        fetchpriority="high">
-      <p class="eyebrow">LEARN • CREATE • GROW • EXPLORE</p>
-      <h1 id="hero-title">CREATE BEYOND <span>LIMITS.</span></h1>
-      <p class="hero-copy">Ideas into experiences. Skills into possibilities.</p>
-      <a class="primary-btn" href="#learning">Explore Learning Hub</a>
+        alt="SAIFNEX Official Logo"
+        class="hero-logo"
+      >
+
+      <p class="eyebrow">
+        LEARN • CREATE • GROW • EXPLORE
+      </p>
+
+      <h1 id="hero-title">
+        CREATE BEYOND <span>LIMITS.</span>
+      </h1>
+
+      <p class="hero-copy">
+        Ideas into experiences. Skills into possibilities.
+      </p>
+
+      <a class="primary-btn" href="#learning">
+        Explore Learning Hub
+      </a>
+
     </section>
 
-    <section class="section" id="about" aria-labelledby="about-title">
+    <!-- ABOUT -->
+    <section
+      class="section"
+      id="about"
+      aria-labelledby="about-title"
+    >
+
       <p class="eyebrow">WHO WE ARE</p>
-      <h2 id="about-title">About <span>SAIFNEX</span></h2>
-      <p>SAIFNEX is a growing digital platform for creativity, technology, learning and useful resources.</p>
+
+      <h2 id="about-title">
+        About <span>SAIFNEX</span>
+      </h2>
+
+      <p>
+        SAIFNEX is a growing digital platform dedicated to
+        creativity, technology, learning and useful digital
+        resources. Our goal is to make knowledge and creative
+        opportunities easier to explore.
+      </p>
+
     </section>
 
-    <section class="section" id="services" aria-labelledby="services-title">
+    <!-- SERVICES -->
+    <section
+      class="section"
+      id="services"
+      aria-labelledby="services-title"
+    >
+
       <p class="eyebrow">WHAT WE DO</p>
-      <h2 id="services-title">Our Services</h2>
+
+      <h2 id="services-title">
+        Our Services
+      </h2>
+
       <div class="cards">
-        <article class="card">
+
+        <!-- WEB DEVELOPMENT -->
+        <article class="card service-card">
+
+          <div class="card-icon service-icon icon-web" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="8" y="10" width="48" height="39" rx="8"
+                fill="#087DFF" opacity=".22"/>
+              <rect x="11" y="12" width="42" height="34" rx="6"
+                stroke="#42C8FF" stroke-width="3"/>
+              <path d="M11 21H53" stroke="#42C8FF" stroke-width="3"/>
+              <circle cx="18" cy="17" r="1.5" fill="#42C8FF"/>
+              <circle cx="24" cy="17" r="1.5" fill="#42C8FF"/>
+              <path d="M25 29L19 34L25 39M39 29L45 34L39 39M35 27L29 41"
+                stroke="#FFFFFF" stroke-width="3"
+                stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M23 53H41" stroke="#42C8FF" stroke-width="3"
+                stroke-linecap="round"/>
+            </svg>
+          </div>
+
           <h3>Web Development</h3>
-          <p>Modern, responsive website experiences.</p>
+
+          <p>
+            Modern, responsive and user-friendly website
+            experiences.
+          </p>
+
         </article>
-        <article class="card">
-          <h3>Software Solutions</h3>
-          <p>Practical digital solutions for real needs.</p>
-        </article>
-        <article class="card">
-          <h3>Graphic Design</h3>
-          <p>Visual identity and creative design services.</p>
-        </article>
-        <article class="card">
+
+    <!-- CONTACT SECTION -->
+    <section
+      class="section"
+      id="contact"
+      aria-labelledby="contact-title"
+    >
+
+      <p class="eyebrow">GET IN TOUCH</p>
+
+      <h2 id="contact-title">
+        Contact <span>SAIFNEX</span>
+      </h2>
+
+      <p>
+        Have a question or need assistance?
+        Send us a message.
+      </p>
+
+      <form
+        id="contactForm"
+        class="contact-form"
+      >
+
+        <div class="form-group">
+          <label for="contactName">Full Name</label>
+          <input
+            type="text"
+            id="contactName"
+            name="full_name"
+            placeholder="Enter your full name"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contactEmail">Email Address</label>
+          <input
+            type="email"
+            id="contactEmail"
+            name="email"
+            placeholder="Enter your email"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contactSubject">Subject</label>
+          <input
+            type="text"
+            id="contactSubject"
+            name="subject"
+            placeholder="Enter message subject"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contactMessage">Message</label>
+          <textarea
+            id="contactMessage"
+            name="message"
+            placeholder="Write your message here..."
+            required
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          id="contactSubmit"
+          class="primary-btn contact-submit"
+        >
+          <span>Send Message</span>
+        </button>
+
+        <p
+          id="contactStatus"
+          class="form-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+      </form>
+
+    </section>
+    <!-- END CONTACT SECTION -->
+F59E0B" opacity=".18"/>
+              <rect x="11" y="16" width="42" height="32" rx="7"
+                stroke="#FBBF24" stroke-width="3"/>
+              <path d="M27 24L41 32L27 40V24Z"
+                fill="#FFFFFF"/>
+              <path d="M17 10V16M25 10V16M33 10V16M41 10V16M49 10V16"
+                stroke="#FBBF24" stroke-width="3"
+                stroke-linecap="round"/>
+              <path d="M17 48V54M25 48V54M33 48V54M41 48V54M49 48V54"
+                stroke="#FBBF24" stroke-width="3"
+                stroke-linecap="round"/>
+            </svg>
+          </div>
+
           <h3>Video Editing</h3>
-          <p>Engaging video content and editing.</p>
+
+          <p>
+            Engaging video content, editing and creative
+            visual storytelling.
+          </p>
+
         </article>
+
       </div>
+
     </section>
 
-    <section class="section" id="learning" aria-labelledby="learning-title">
-      <p class="eyebrow">EXPLORE • DISCOVER • LEARN</p>
-      <h2 id="learning-title">Learning <span>Hub</span></h2>
-      <p>Explore useful content, learning material and creative resources.</p>
-      <div class="cards">
-        <article class="card">
-          <div class="card-icon" aria-hidden="true">▤</div>
-          <h3>Notes &amp; PDFs</h3>
-          <p>Study notes, guides and PDF resources.</p>
-        </article>
-        <article class="card">
-          <div class="card-icon" aria-hidden="true">✦</div>
+    <!-- LEARNING HUB -->
+    <section
+      class="section"
+      id="learning"
+      aria-labelledby="learning-title"
+    >
+
+      <p class="eyebrow">
+        EXPLORE • DISCOVER • LEARN
+      </p>
+
+      <h2 id="learning-title">
+        Learning <span>Hub</span>
+      </h2>
+
+      <p>
+        Explore useful learning materials, study resources,
+        technology tools and creative content.
+      </p>
+
+      <!-- SEARCH -->
+      <div class="learning-search">
+
+        <label for="learningSearch">
+          Search Learning Resources
+        </label>
+
+        <input
+          type="search"
+          id="learningSearch"
+          name="learningSearch"
+          placeholder="Search HTML, CSS, JavaScript..."
+          autocomplete="off"
+          aria-label="Search learning resources"
+        >
+
+      </div>
+
+      <!-- STATUS -->
+      <p
+        class="learning-status"
+        id="learningStatus"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        Loading learning resources...
+      </p>
+
+      <!-- FILTERS -->
+      <div
+        class="learning-filters"
+        role="group"
+        aria-label="Filter learning resources"
+      >
+
+        <button
+          type="button"
+          class="learning-filter active"
+          data-category-filter="all"
+          aria-pressed="true"
+        >
+          All Resources
+        </button>
+
+        <button
+          type="button"
+          class="learning-filter"
+          data-category-filter="notes &amp; pdfs"
+          aria-pressed="false"
+        >
+          Notes &amp; PDFs
+        </button>
+
+        <button
+          type="button"
+          class="learning-filter"
+          data-category-filter="learning"
+          aria-pressed="false"
+        >
+          Learning
+        </button>
+
+        <button
+          type="button"
+          class="learning-filter"
+          data-category-filter="video editing"
+          aria-pressed="false"
+        >
+          Video Editing
+        </button>
+
+        <button
+          type="button"
+          class="learning-filter"
+          data-category-filter="movies"
+          aria-pressed="false"
+        >
+          Movies
+        </button>
+
+        <button
+          type="button"
+          class="learning-filter"
+          data-category-filter="technology &amp; tools"
+          aria-pressed="false"
+        >
+          Technology &amp; Tools
+        </button>
+
+        <button
+          type="button"
+          class="learning-filter"
+          data-category-filter="tips &amp; resources"
+          aria-pressed="false"
+        >
+          Tips &amp; Resources
+        </button>
+
+      </div>
+
+      <!-- CATEGORY CARDS -->
+      <div class="cards learning-category-cards">
+
+        <!-- LEARNING -->
+        <article class="card learning-card" data-category="learning">
+
+          <div class="card-icon learning-icon icon-learning" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <path d="M10 22L32 11L54 22L32 33L10 22Z"
+                fill="#22C7FF" opacity=".3"/>
+              <path d="M10 22L32 11L54 22L32 33L10 22Z"
+                stroke="#67E8F9" stroke-width="3"
+                stroke-linejoin="round"/>
+              <path d="M18 27V40C18 45 26 49 32 49C38 49 46 45 46 40V27"
+                stroke="#FFFFFF" stroke-width="3"/>
+              <path d="M54 23V39" stroke="#67E8F9"
+                stroke-width="3" stroke-linecap="round"/>
+              <circle cx="54" cy="43" r="3" fill="#67E8F9"/>
+            </svg>
+          </div>
+
           <h3>Learning</h3>
-          <p>Programming, HTML, computer skills and courses.</p>
+
+          <p>
+            Programming, HTML, CSS, computer skills and
+            educational courses.
+          </p>
+
+          <div class="learning-resource-list"></div>
+
         </article>
-        <article class="card">
-          <div class="card-icon" aria-hidden="true">▶</div>
+
+        <!-- NOTES & PDFS -->
+        <article class="card learning-card" data-category="notes &amp; pdfs">
+
+          <div class="card-icon learning-icon icon-notes" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <path d="M16 10H40L50 20V52C50 55 48 57 45 57H16C13 57 11 55 11 52V15C11 12 13 10 16 10Z"
+                fill="#F59E0B" opacity=".2"/>
+              <path d="M16 10H40L50 20V52C50 55 48 57 45 57H16C13 57 11 55 11 52V15C11 12 13 10 16 10Z"
+                stroke="#FCD34D" stroke-width="3"/>
+              <path d="M39 11V21H49M20 31H41M20 38H41M20 45H35"
+                stroke="#FFFFFF" stroke-width="3"
+                stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <h3>Notes &amp; PDFs</h3>
+
+          <p>
+            Study notes, educational guides and PDF resources.
+          </p>
+
+          <div class="learning-resource-list"></div>
+
+        </article>
+
+        <!-- VIDEO EDITING -->
+        <article class="card learning-card" data-category="video editing">
+
+          <div class="card-icon learning-icon icon-editing" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="9" y="14" width="46" height="36" rx="9"
+                fill="#F472B6" opacity=".2"/>
+              <rect x="12" y="17" width="40" height="30" rx="6"
+                stroke="#F9A8D4" stroke-width="3"/>
+              <path d="M27 25L40 32L27 39V25Z"
+                fill="#FFFFFF"/>
+              <path d="M17 11V17M25 11V17M33 11V17M41 11V17M49 11V17"
+                stroke="#F9A8D4" stroke-width="3"/>
+              <path d="M17 47V53M25 47V53M33 47V53M41 47V53M49 47V53"
+                stroke="#F9A8D4" stroke-width="3"/>
+            </svg>
+          </div>
+
           <h3>Video Editing</h3>
-          <p>Editing tutorials, tips and practice resources.</p>
+
+          <p>
+            Editing tutorials, creative tips and practice
+            resources.
+          </p>
+
+          <div class="learning-resource-list"></div>
+
         </article>
-        <article class="card">
-          <div class="card-icon" aria-hidden="true">▣</div>
+
+        <!-- MOVIES -->
+        <article class="card learning-card" data-category="movies">
+
+          <div class="card-icon learning-icon icon-movies" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="10" y="13" width="44" height="38" rx="7"
+                fill="#A78BFA" opacity=".2"/>
+              <rect x="13" y="16" width="38" height="32" rx="5"
+                stroke="#C4B5FD" stroke-width="3"/>
+              <path d="M13 25H51M13 39H51"
+                stroke="#C4B5FD" stroke-width="3"/>
+              <path d="M25 16V25M39 16V25M25 39V48M39 39V48"
+                stroke="#C4B5FD" stroke-width="3"/>
+              <path d="M29 28L38 32L29 36V28Z" fill="#FFFFFF"/>
+            </svg>
+          </div>
+
           <h3>Movies</h3>
-          <p>Movie information, reviews and official links.</p>
+
+          <p>
+            Movie information, reviews and official resources.
+          </p>
+
+          <div class="learning-resource-list"></div>
+
         </article>
-        <article class="card">
-          <div class="card-icon" aria-hidden="true">⌘</div>
+
+        <!-- TECHNOLOGY -->
+        <article class="card learning-card" data-category="technology &amp; tools">
+
+          <div class="card-icon learning-icon icon-tech" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="12" y="12" width="40" height="40" rx="11"
+                fill="#34D399" opacity=".18"/>
+              <rect x="16" y="16" width="32" height="32" rx="8"
+                stroke="#6EE7B7" stroke-width="3"/>
+              <path d="M32 23V41M23 32H41M25.5 25.5L38.5 38.5M38.5 25.5L25.5 38.5"
+                stroke="#FFFFFF" stroke-width="3"
+                stroke-linecap="round"/>
+              <circle cx="32" cy="32" r="5" fill="#34D399"/>
+            </svg>
+          </div>
+
           <h3>Technology &amp; Tools</h3>
-          <p>AI tools, useful websites and software.</p>
+
+          <p>
+            AI tools, useful websites, software and
+            technology resources.
+          </p>
+
+          <div class="learning-resource-list"></div>
+
         </article>
-        <article class="card">
-          <div class="card-icon" aria-hidden="true">◎</div>
+
+        <!-- TIPS -->
+        <article class="card learning-card" data-category="tips &amp; resources">
+
+          <div class="card-icon learning-icon icon-tips" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <path d="M32 10C21 10 14 18 14 28C14 35 18 39 23 44V49H41V44C46 39 50 35 50 28C50 18 43 10 32 10Z"
+                fill="#FBBF24" opacity=".2"/>
+              <path d="M32 10C21 10 14 18 14 28C14 35 18 39 23 44V49H41V44C46 39 50 35 50 28C50 18 43 10 32 10Z"
+                stroke="#FCD34D" stroke-width="3"/>
+              <path d="M24 54H40M26 49V54M38 49V54M32 19V29"
+                stroke="#FCD34D" stroke-width="3"
+                stroke-linecap="round"/>
+              <path d="M25 30L32 37L39 30"
+                stroke="#FFFFFF" stroke-width="3"
+                stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
           <h3>Tips &amp; Resources</h3>
-          <p>Helpful guides, productivity tips and resources.</p>
+
+          <p>
+            Helpful guides, productivity tips and useful
+            digital resources.
+          </p>
+
+          <div class="learning-resource-list"></div>
+
         </article>
+
       </div>
+
     </section>
 
-    
-<!-- SAIFNEX PROFESSIONAL CONTACT FORM -->
-<section class="section contact" id="contact" aria-labelledby="contact-title">
-  <p class="eyebrow">GET IN TOUCH</p>
-  <h2 id="contact-title">Contact <span>SAIFNEX</span></h2>
-  <p>Have a question or an idea? Send us a message.</p>
+    <!-- SAIFNEX AI ASSISTANT -->
+    <section
+      class="section ai-assistant-section"
+      id="ai-assistant"
+      aria-labelledby="ai-title"
+    >
 
-  <form id="contactForm" class="contact-form">
+      <p class="eyebrow">
+        INTELLIGENCE • CREATIVITY • INNOVATION
+      </p>
 
-    <div class="form-group">
-      <label for="full_name">Full Name</label>
-      <input
-        type="text"
-        id="full_name"
-        name="full_name"
-        placeholder="Enter your full name"
-        autocomplete="name"
-        maxlength="100"
-        required>
+      <h2 id="ai-title">
+        SAIFNEX <span>AI Assistant</span>
+      </h2>
+
+      <p class="ai-description">
+        Your intelligent digital companion for learning,
+        programming, creativity and technology.
+      </p>
+
+      <div class="ai-chat-container">
+
+        <!-- AI HEADER -->
+        <div class="ai-chat-header">
+
+          <div class="ai-brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="8" y="8" width="48" height="48" rx="15"
+                fill="#087DFF" opacity=".22"/>
+              <path d="M32 13L37 25L50 32L37 37L32 51L27 37L14 32L27 25L32 13Z"
+                fill="#22C7FF"/>
+              <circle cx="32" cy="32" r="5" fill="#FFFFFF"/>
+            </svg>
+          </div>
+
+          <div class="ai-header-info">
+            <h3>SAIFNEX AI</h3>
+            <p>Learning &amp; Digital Assistant</p>
+          </div>
+
+          <span class="ai-status-indicator">
+            <span aria-hidden="true"></span>
+            Coming Soon
+          </span>
+
+        </div>
+
+        <!-- CHAT MESSAGES -->
+        <div
+          class="ai-chat-messages"
+          id="aiChatMessages"
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions"
+          aria-label="AI conversation"
+        >
+
+          <div class="ai-message ai-message-bot">
+
+            <div class="ai-message-avatar" aria-hidden="true">
+              AI
+            </div>
+
+            <div class="ai-message-content">
+              <p>
+                Welcome to SAIFNEX AI Assistant!
+              </p>
+
+              <p>
+                I can help you explore programming,
+                understand technology, learn new skills
+                and develop creative ideas.
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- QUICK PROMPTS -->
+        <div class="ai-quick-prompts">
+
+          <p>Try asking:</p>
+
+          <div class="ai-prompt-list">
+
+            <button
+              type="button"
+              class="ai-prompt"
+              data-ai-prompt="Explain HTML in simple words."
+              disabled
+            >
+              Learn HTML
+            </button>
+
+            <button
+              type="button"
+              class="ai-prompt"
+              data-ai-prompt="Help me understand JavaScript basics."
+              disabled
+            >
+              JavaScript Help
+            </button>
+
+            <button
+              type="button"
+              class="ai-prompt"
+              data-ai-prompt="Give me creative website project ideas."
+              disabled
+            >
+              Project Ideas
+            </button>
+
+          </div>
+
+                </div>
+
+        <button
+          type="submit"
+          class="primary-btn contact-submit"
+        >
+          <span>Send Message</span>
+
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+        </button>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+          </button>
+
+
+          <p
+            id="contactStatus"
+            class="form-status"
+            role="status"
+            aria-live="polite"
+          ></p>
+
+        </form>
+
+      </div>
+
     </div>
 
-    <div class="form-group">
-      <label for="email">Email Address</label>
-      <input
-        type="email"
-        id="email"
-        name="email"
-        placeholder="Enter your email address"
-        autocomplete="email"
-        maxlength="254"
-        required>
+  </section>
+
+<!-- CONTACT SECTION -->
+    <section
+      class="section"
+      id="contact"
+      aria-labelledby="contact-title"
+    >
+
+      <p class="eyebrow">GET IN TOUCH</p>
+
+      <h2 id="contact-title">
+        Contact <span>SAIFNEX</span>
+      </h2>
+
+      <p>
+        Have a question or need assistance?
+        Send us a message.
+      </p>
+
+      <form
+        id="contactForm"
+        class="contact-form"
+      >
+
+        <div class="form-group">
+          <label for="contactName">Full Name</label>
+          <input
+            type="text"
+            id="contactName"
+            name="full_name"
+            placeholder="Enter your full name"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contactEmail">Email Address</label>
+          <input
+            type="email"
+            id="contactEmail"
+            name="email"
+            placeholder="Enter your email"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contactSubject">Subject</label>
+          <input
+            type="text"
+            id="contactSubject"
+            name="subject"
+            placeholder="Enter message subject"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contactMessage">Message</label>
+          <textarea
+            id="contactMessage"
+            name="message"
+            placeholder="Write your message here..."
+            required
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          id="contactSubmit"
+          class="primary-btn contact-submit"
+        >
+          <span>Send Message</span>
+        </button>
+
+        <p
+          id="contactStatus"
+          class="form-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+      </form>
+
+    </section>
+    <!-- END CONTACT SECTION -->
+
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+
+    <div class="container">
+
+      <div class="footer-content">
+
+        <a href="#home" class="footer-brand">
+
+          <img
+            src="images/saifnex-logo.png"
+            alt="SAIFNEX Logo"
+            class="footer-logo"
+          >
+
+          <span>SAIFNEX</span>
+
+        </a>
+
+
+        <p class="footer-tagline">
+          CREATE BEYOND LIMITS.
+        </p>
+
+
+        <p class="footer-description">
+          Learn, Create, Grow and Explore with SAIFNEX.
+        </p>
+
+
+        <div class="footer-links">
+
+          <a href="#home">Home</a>
+
+          <a href="#about">About</a>
+
+          <a href="#services">Services</a>
+
+          <a href="#learning">Learning Hub</a>
+
+          <a href="#ai-assistant">AI Assistant</a>
+
+          <a href="#contact">Contact</a>
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+          <p>
+            &copy; <span id="year"></span> SAIFNEX.
+            All rights reserved.
+          </p>
+
+          <p>
+            Designed with creativity and innovation.
+          </p>
+
+        </div>
+
+      </div>
+
     </div>
 
-    <div class="form-group">
-      <label for="subject">Subject</label>
-      <input
-        type="text"
-        id="subject"
-        name="subject"
-        placeholder="Enter message subject"
-        maxlength="150"
-        required>
-    </div>
-
-    <div class="form-group">
-      <label for="message">Your Message</label>
-      <textarea
-        id="message"
-        name="message"
-        rows="6"
-        placeholder="Write your message here..."
-        maxlength="5000"
-        required></textarea>
-    </div>
-
-    <button
-      type="submit"
-      id="contactSubmit"
-      class="primary-btn">
-      Send Message
-    </button>
-
-    <p
-      id="contactStatus"
-      class="contact-status"
-      role="status"
-      aria-live="polite"></p>
-
-  </form>
-</section>
-<!-- END SAIFNEX CONTACT FORM -->
-
-  </main>
-
-  <footer>
-    <strong>SAIFNEX</strong>
-    <p>CREATE BEYOND LIMITS.</p>
-    <small>© <span id="year"></span> SAIFNEX. All rights reserved.</small>
   </footer>
+
 </body>
-</html>
+              </html>
+        
