@@ -598,3 +598,55 @@
   }
 
 }
+
+/* =========================================
+   MESSAGE STATUS AND DELETE BUTTON STYLES
+========================================= */
+
+/* UNREAD MESSAGE */
+
+#messagesList .message-unread {
+  border-left-color: var(--admin-cyan);
+  background: linear-gradient(
+    145deg,
+    #10233d,
+    #081426
+  );
+}
+
+/* READ MESSAGE */
+
+#messagesList .message-read {
+  border-left-color: var(--admin-success);
+  opacity: 0.88;
+}
+
+/* DELETE BUTTON */
+
+.admin-page .delete-btn {
+  color: #ffffff;
+  background: linear-gradient(
+    110deg,
+    #e53935,
+    #a91f27
+  );
+  border: 1px solid rgba(229, 57, 53, 0.35);
+  border-radius: 9px;
+  padding: 10px 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-page .delete-btn:hover {
+  background: #b71c1c;
+  box-shadow: 0 6px 18px rgba(229, 57, 53, 0.22);
+  transform: translateY(-2px);
+}
+
+.admin-page .delete-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
