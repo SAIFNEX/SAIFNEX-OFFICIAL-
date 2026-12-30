@@ -7,7 +7,9 @@
   // ==========================================
 
   const SUPABASE_URL = 'https://gfzprrxixfmgqrcogbbv.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_yi1kfV-hhuQIRJd8YgLTHw_8x44Osse';
+
+  // اپنی موجودہ Supabase Publishable Key یہاں رکھیں۔
+  const SUPABASE_PUBLISHABLE_KEY = 'PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE';
 
   // ==========================================
   // SUPABASE INITIALIZATION
@@ -19,7 +21,8 @@
     SUPABASE_URL.startsWith('https://') &&
     SUPABASE_URL.endsWith('.supabase.co') &&
     SUPABASE_PUBLISHABLE_KEY.length > 20 &&
-    !SUPABASE_PUBLISHABLE_KEY.includes('YOUR_');
+    !SUPABASE_PUBLISHABLE_KEY.includes('YOUR_') &&
+    !SUPABASE_PUBLISHABLE_KEY.includes('PASTE_');
 
   if (window.supabase && isConfigured) {
     supabaseClient = window.supabase.createClient(
@@ -62,6 +65,11 @@
 
   const resourceStatus = document.getElementById('resourceStatus');
   const resourcesList = document.getElementById('resourcesList');
+
+  // NEW DIRECT UPLOAD ELEMENTS
+
+  const resourceFile = document.getElementById('resourceFile');
+  const uploadProgress = document.getElementById('uploadProgress');
 
   // ==========================================
   // DATA
@@ -133,6 +141,7 @@
   }
 
   // RESOURCE TYPE NORMALIZATION
+
   function normalizeResourceType(value) {
     const type = String(value || '').trim().toLowerCase();
 
@@ -148,7 +157,7 @@
 
     const normalizedValue = normalizeResourceType(value);
 
-    const matchingOption = Array.from(selectElement.options).find(
+    let matchingOption = Array.from(selectElement.options).find(
       option =>
         option.value.toLowerCase() === normalizedValue ||
         (
@@ -160,6 +169,22 @@
           option.textContent.trim().toLowerCase() === 'website'
         )
     );
+
+    // Support uploaded resource types without changing admin.html.
+
+    if (!matchingOption) {
+      const labels = {
+        image: 'Image',
+        document: 'Word Document'
+      };
+
+      if (labels[normalizedValue]) {
+        matchingOption = document.createElement('option');
+        matchingOption.value = normalizedValue;
+        matchingOption.textContent = labels[normalizedValue];
+        selectElement.appendChild(matchingOption);
+      }
+    }
 
     if (matchingOption) {
       selectElement.value = matchingOption.value;
@@ -198,7 +223,15 @@
       message.includes('row-level security') ||
       message.includes('violates row-level security')
     ) {
-      return 'Database security policy blocked this action.';
+      return 'Database or Storage security policy blocked this action.';
+    }
+
+    if (message.includes('unsupported file format')) {
+      return 'This file format is not supported.';
+    }
+
+    if (message.includes('file type does not match')) {
+      return 'The selected file type could not be verified.';
     }
 
     if (
@@ -208,7 +241,90 @@
       return 'Network error. Please check your internet connection.';
     }
 
-    return 'Something went wrong. Please try again.';
+    if (
+      message.includes('payload too large') ||
+      message.includes('file size')
+    ) {
+      return 'The file is too large or exceeds the Storage upload limit.';
+    }
+
+    return error?.message || 'Something went wrong. Please try again.';
+  }
+
+  // ==========================================
+  // MEDIA FILE VALIDATION
+  // ==========================================
+
+  function getMediaInfo(file) {
+    const extension = file.name.split('.').pop().toLowerCase();
+
+    const allowedTypes = {
+      pdf: {
+        mime: 'application/pdf',
+        type: 'pdf'
+      },
+
+      doc: {
+        mime: 'application/msword',
+        type: 'document'
+      },
+
+      docx: {
+        mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        type: 'document'
+      },
+
+      jpg: {
+        mime: 'image/jpeg',
+        type: 'image'
+      },
+
+      jpeg: {
+        mime: 'image/jpeg',
+        type: 'image'
+      },
+
+      png: {
+        mime: 'image/png',
+        type: 'image'
+      },
+
+      webp: {
+        mime: 'image/webp',
+        type: 'image'
+      },
+
+      mp4: {
+        mime: 'video/mp4',
+        type: 'video'
+      },
+
+      webm: {
+        mime: 'video/webm',
+        type: 'video'
+      }
+    };
+
+    const info = allowedTypes[extension];
+
+    if (!info) {
+      throw new Error('Unsupported file format.');
+    }
+
+    if (file.type && file.type !== info.mime) {
+      throw new Error('File type does not match its extension.');
+    }
+
+    return info;
+  }
+
+  function createStorageFileName(file) {
+    const cleanName = file.name
+      .normalize('NFKD')
+      .replace(/[^a-zA-Z0-9._-]/g, '_')
+      .replace(/_+/g, '_');
+
+    return `${Date.now()}-${cleanName}`;
   }
 
   // ==========================================
@@ -222,6 +338,7 @@
         'Supabase library could not be loaded.',
         'error'
       );
+
       return false;
     }
 
@@ -231,6 +348,7 @@
         'Please configure your Supabase Project URL and Publishable Key in admin.js.',
         'error'
       );
+
       return false;
     }
 
@@ -275,10 +393,11 @@
           'Please enter your email and password.',
           'error'
         );
+
         return;
       }
 
-      setButtonLoading(loginButton, true, 'Login');
+      setButtonLoading(loginButton, true, 'Login to Dashboard');
 
       setStatus(loginStatus, 'Signing in...', 'info');
 
@@ -321,7 +440,7 @@
         );
 
       } finally {
-        setButtonLoading(loginButton, false, 'Login');
+        setButtonLoading(loginButton, false, 'Login to Dashboard');
       }
     });
   }
@@ -595,7 +714,7 @@
       const { data, error } = await supabaseClient
         .from('learning_resources')
         .select(
-          'id, created_at, title, category, description, resource_url, resource_type'
+          'id, created_at, title, category, description, resource_url, resource_type, storage_path, file_name, mime_type, file_size, is_published'
         )
         .order('created_at', { ascending: false });
 
@@ -687,7 +806,7 @@
         const link = createElement(
           'a',
           'resource-link',
-          'Open Resource'
+          resource.file_name ? 'Open Uploaded File' : 'Open Resource'
         );
 
         link.href = safeUrl;
@@ -695,6 +814,7 @@
         link.rel = 'noopener noreferrer';
 
         card.append(title, category, description, type, link);
+
       } else {
         const warning = createElement(
           'p',
@@ -703,6 +823,16 @@
         );
 
         card.append(title, category, description, type, warning);
+      }
+
+      if (resource.file_name) {
+        card.appendChild(
+          createElement(
+            'small',
+            'resource-file-name',
+            `File: ${resource.file_name}`
+          )
+        );
       }
 
       const actions = createElement(
@@ -807,7 +937,11 @@
     const typeInput = resourceType.cloneNode(true);
     typeInput.removeAttribute('id');
     typeInput.removeAttribute('name');
-    setResourceTypeValue(typeInput, resource.resource_type || 'website');
+
+    setResourceTypeValue(
+      typeInput,
+      resource.resource_type || 'website'
+    );
 
     typeLabel.appendChild(typeInput);
 
@@ -854,6 +988,7 @@
           'Please enter a valid HTTP or HTTPS URL.',
           'error'
         );
+
         return;
       }
 
@@ -871,6 +1006,7 @@
           'Title and category are required.',
           'error'
         );
+
         return;
       }
 
@@ -913,7 +1049,6 @@
   // ==========================================
 
   async function deleteResource(resource) {
-
     if (!supabaseClient) return;
 
     const confirmed = confirm(
@@ -923,6 +1058,15 @@
     if (!confirmed) return;
 
     try {
+      // Remove uploaded file first, if one exists.
+
+      if (resource.storage_path) {
+        const { error: storageError } = await supabaseClient.storage
+          .from('saifnex-media')
+          .remove([resource.storage_path]);
+
+        if (storageError) throw storageError;
+      }
 
       const { error } = await supabaseClient
         .from('learning_resources')
@@ -940,255 +1084,325 @@
       );
 
     } catch (error) {
-
-      console.error(
-        'Delete resource error:',
-        error
-      );
+      console.error('Delete resource error:', error);
 
       setStatus(
         resourceStatus,
         getFriendlyError(error),
         'error'
       );
-
     }
-
   }
 
-
   // ==========================================
-  // ADD NEW RESOURCE
+  // ADD RESOURCE - URL OR DIRECT FILE UPLOAD
   // ==========================================
 
   if (resourceForm) {
+    resourceForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
 
-    resourceForm.addEventListener(
-      'submit',
-      async (event) => {
+      if (!supabaseClient) {
+        setStatus(
+          resourceStatus,
+          'Supabase is not configured.',
+          'error'
+        );
 
-        event.preventDefault();
+        return;
+      }
 
-        if (!supabaseClient) {
-          setStatus(
-            resourceStatus,
-            'Supabase is not configured.',
-            'error'
-          );
-          return;
-        }
+      if (!resourceForm.reportValidity()) return;
 
-        if (!resourceForm.reportValidity()) {
-          return;
-        }
+      const title = resourceTitle.value.trim();
+      const category = resourceCategory.value;
+      const description = resourceDescription.value.trim();
+      const selectedType = resourceType.value;
 
-        const title = resourceTitle.value.trim();
-        const category = resourceCategory.value;
-        const description = resourceDescription.value.trim();
-        const safeUrl = getSafeUrl(resourceUrl.value);
-        const selectedType = resourceType.value;
+      const file = resourceFile?.files?.[0] || null;
 
-        if (!title || !category || !safeUrl) {
+      const enteredUrl = resourceUrl.value.trim();
+      const safeUrl = enteredUrl ? getSafeUrl(enteredUrl) : null;
 
-          setStatus(
-            resourceStatus,
-            'Please enter valid resource details.',
-            'error'
-          );
+      if (!title || !category) {
+        setStatus(
+          resourceStatus,
+          'Title and category are required.',
+          'error'
+        );
 
-          return;
-        }
+        return;
+      }
 
+      if (!file && !safeUrl) {
+        setStatus(
+          resourceStatus,
+          'Please select a file or enter a valid Resource URL.',
+          'error'
+        );
+
+        return;
+      }
+
+      if (enteredUrl && !safeUrl) {
+        setStatus(
+          resourceStatus,
+          'Please enter a valid HTTP or HTTPS URL.',
+          'error'
+        );
+
+        return;
+      }
+
+      let uploadedPath = null;
+
+      setButtonLoading(
+        resourceSubmit,
+        true,
+        'Add Resource'
+      );
+
+      if (uploadProgress) {
+        uploadProgress.hidden = !file;
+        uploadProgress.textContent = 'Uploading your file...';
+      }
+
+      try {
         const resourceData = {
-
           title,
           category,
           description,
           resource_url: safeUrl,
-          resource_type: normalizeResourceType(selectedType)
-
+          resource_type: normalizeResourceType(selectedType),
+          storage_path: null,
+          file_name: null,
+          mime_type: null,
+          file_size: null,
+          is_published: true
         };
 
-        setButtonLoading(
-          resourceSubmit,
-          true,
-          'Add Resource'
-        );
+        // DIRECT FILE UPLOAD
+
+        if (file) {
+          const mediaInfo = getMediaInfo(file);
+
+          const fileName = createStorageFileName(file);
+
+          const storagePath = `resources/${fileName}`;
+
+          if (uploadProgress) {
+            uploadProgress.hidden = false;
+            uploadProgress.textContent =
+              'Uploading file to SAIFNEX Storage...';
+          }
+
+          const { data: uploadData, error: uploadError } =
+            await supabaseClient.storage
+              .from('saifnex-media')
+              .upload(storagePath, file, {
+                cacheControl: '3600',
+                upsert: false,
+                contentType: mediaInfo.mime
+              });
+
+          if (uploadError) throw uploadError;
+
+          uploadedPath = uploadData.path;
+
+          const { data: publicData } = supabaseClient.storage
+            .from('saifnex-media')
+            .getPublicUrl(uploadedPath);
+
+          const publicUrl = getSafeUrl(publicData?.publicUrl);
+
+          if (!publicUrl) {
+            throw new Error('Unable to generate public file URL.');
+          }
+
+          resourceData.resource_url = publicUrl;
+          resourceData.resource_type = mediaInfo.type;
+          resourceData.storage_path = uploadedPath;
+          resourceData.file_name = file.name;
+          resourceData.mime_type = mediaInfo.mime;
+          resourceData.file_size = file.size;
+        }
+
+        if (uploadProgress && file) {
+          uploadProgress.textContent =
+            'Saving resource information...';
+        }
+
+        // INSERT DATABASE RECORD
+
+        const { error: insertError } = await supabaseClient
+          .from('learning_resources')
+          .insert([resourceData]);
+
+        if (insertError) throw insertError;
+
+        resourceForm.reset();
+
+        if (uploadProgress) {
+          uploadProgress.hidden = true;
+        }
+
+        await loadResources();
 
         setStatus(
           resourceStatus,
-          'Adding resource...',
-          'info'
+          'Resource added successfully!',
+          'success'
         );
 
-        try {
+      } catch (error) {
+        console.error('Add resource error:', error);
 
-          const { error } = await supabaseClient
-            .from('learning_resources')
-            .insert([resourceData]);
+        // CLEAN UP FILE IF DATABASE INSERT FAILS
 
-          if (error) throw error;
+        if (uploadedPath) {
+          const { error: cleanupError } = await supabaseClient.storage
+            .from('saifnex-media')
+            .remove([uploadedPath]);
 
-          resourceForm.reset();
-
-          await loadResources();
-
-          setStatus(
-            resourceStatus,
-            'Resource added successfully!',
-            'success'
-          );
-
-        } catch (error) {
-
-          console.error(
-            'Add resource error:',
-            error
-          );
-
-          setStatus(
-            resourceStatus,
-            getFriendlyError(error),
-            'error'
-          );
-
-        } finally {
-
-          setButtonLoading(
-            resourceSubmit,
-            false,
-            'Add Resource'
-          );
-
+          if (cleanupError) {
+            console.error(
+              'Storage cleanup error:',
+              cleanupError
+            );
+          }
         }
 
+        if (uploadProgress) {
+          uploadProgress.hidden = true;
+        }
+
+        setStatus(
+          resourceStatus,
+          getFriendlyError(error),
+          'error'
+        );
+
+      } finally {
+        setButtonLoading(
+          resourceSubmit,
+          false,
+          'Add Resource'
+        );
       }
-    );
-
+    });
   }
-
 
   // ==========================================
   // MESSAGE SEARCH
   // ==========================================
 
   if (messageSearch) {
-
     messageSearch.addEventListener(
       'input',
       renderMessages
     );
-
   }
-
 
   // ==========================================
   // REFRESH DASHBOARD
   // ==========================================
 
   if (refreshButton) {
+    refreshButton.addEventListener('click', async () => {
+      setButtonLoading(
+        refreshButton,
+        true,
+        'Refresh'
+      );
 
-    refreshButton.addEventListener(
-      'click',
-      async () => {
+      try {
+        await Promise.all([
+          loadMessages(),
+          loadResources()
+        ]);
 
-        setButtonLoading(
-          refreshButton,
-          true,
-          'Refresh'
+        setStatus(
+          dashboardStatus,
+          'Dashboard refreshed successfully.',
+          'success'
         );
 
-        try {
+      } catch (error) {
+        console.error('Dashboard refresh error:', error);
 
-          await Promise.all([
-            loadMessages(),
-            loadResources()
-          ]);
+        setStatus(
+          dashboardStatus,
+          getFriendlyError(error),
+          'error'
+        );
 
-          setStatus(
-            dashboardStatus,
-            'Dashboard refreshed successfully.',
-            'success'
-          );
-
-        } catch (error) {
-
-          console.error('Dashboard refresh error:', error);
-
-          setStatus(
-            dashboardStatus,
-            getFriendlyError(error),
-            'error'
-          );
-
-        } finally {
-
-          setButtonLoading(
-            refreshButton,
-            false,
-            'Refresh'
-          );
-
-        }
-
+      } finally {
+        setButtonLoading(
+          refreshButton,
+          false,
+          'Refresh'
+        );
       }
-    );
-
+    });
   }
 
+  // ==========================================
+  // ADMIN LOGOUT
+  // ==========================================
 
-// ==========================================
-// ADMIN LOGOUT
-// ==========================================
+  if (logoutButton) {
+    logoutButton.addEventListener('click', async () => {
+      if (!supabaseClient) return;
 
-if (logoutButton) {
-  logoutButton.addEventListener('click', async () => {
-
-    if (!supabaseClient) return;
-
-    setButtonLoading(logoutButton, true, 'Logout');
-
-    try {
-      const { error } = await supabaseClient.auth.signOut();
-
-      if (error) throw error;
-
-      showLogin();
-
-      setStatus(
-        loginStatus,
-        'You have logged out successfully.',
-        'success'
+      setButtonLoading(
+        logoutButton,
+        true,
+        'Logout'
       );
 
-    } catch (error) {
-      console.error('Admin logout error:', error);
+      try {
+        const { error } = await supabaseClient.auth.signOut();
 
-      setStatus(
-        dashboardStatus,
-        getFriendlyError(error),
-        'error'
-      );
+        if (error) throw error;
 
-    } finally {
-      setButtonLoading(logoutButton, false, 'Logout');
-    }
-  });
-}
+        showLogin();
+
+        setStatus(
+          loginStatus,
+          'You have logged out successfully.',
+          'success'
+        );
+
+      } catch (error) {
+        console.error('Admin logout error:', error);
+
+        setStatus(
+          dashboardStatus,
+          getFriendlyError(error),
+          'error'
+        );
+
+      } finally {
+        setButtonLoading(
+          logoutButton,
+          false,
+          'Logout'
+        );
+      }
+    });
+  }
 
   // ==========================================
   // RESTORE ADMIN SESSION
   // ==========================================
 
   async function restoreAdminSession() {
-
     if (!supabaseClient) {
       showLogin();
       return;
     }
 
     try {
-
       const {
         data: { session },
         error
@@ -1204,7 +1418,6 @@ if (logoutButton) {
       const isAdmin = await verifyAdmin();
 
       if (!isAdmin) {
-
         await supabaseClient.auth.signOut();
 
         showLogin();
@@ -1226,7 +1439,6 @@ if (logoutButton) {
       ]);
 
     } catch (error) {
-
       console.error(
         'Restore admin session error:',
         error
@@ -1239,26 +1451,18 @@ if (logoutButton) {
         getFriendlyError(error),
         'error'
       );
-
     }
-
   }
-
 
   // ==========================================
   // INITIALIZE ADMIN PANEL
   // ==========================================
 
   if (!supabaseClient) {
-
     showLogin();
-
     checkConfiguration();
-
   } else {
-
     restoreAdminSession();
-
   }
 
 })();
