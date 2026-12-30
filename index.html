@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -215,57 +214,90 @@
 
     </section>
 
-    <!-- LEARNING HUB -->
-    <section class="section" id="learning" aria-labelledby="learning-title">
+    <!-- =========================================
+         SAIFNEX LEARNING HUB
+         Premium Category-Based Resource Center
+    ========================================= -->
 
-      <p class="eyebrow">EXPLORE • DISCOVER • LEARN</p>
+    <section
+      class="section learning-hub-section"
+      id="learning"
+      aria-labelledby="learning-title"
+    >
 
-      <h2 id="learning-title">
-        Learning <span>Hub</span>
-      </h2>
+      <!-- SECTION HEADER -->
+      <div class="learning-header">
 
-      <p>
-        Explore useful learning materials, study resources,
-        technology tools and creative content.
-      </p>
+        <p class="eyebrow">EXPLORE • DISCOVER • LEARN</p>
+
+        <h2 id="learning-title">
+          Learning <span>Hub</span>
+        </h2>
+
+        <p class="learning-intro">
+          Explore useful learning materials, study resources,
+          technology tools and creative content — all in one place.
+        </p>
+
+      </div>
 
       <!-- SEARCH -->
       <div class="learning-search">
 
-        <label for="learningSearch">Search Learning Resources</label>
+        <label for="learningSearch">
+          Search Learning Resources
+        </label>
 
-        <input
-          type="search"
-          id="learningSearch"
-          name="learningSearch"
-          placeholder="Search HTML, CSS, JavaScript..."
-          autocomplete="off"
-          aria-label="Search learning resources"
-        >
+        <div class="learning-search-box">
+
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle
+              cx="10.8"
+              cy="10.8"
+              r="6.8"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <path
+              d="M16 16L21 21"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+
+          <input
+            type="search"
+            id="learningSearch"
+            name="learningSearch"
+            placeholder="Search notes, videos, tools and more..."
+            autocomplete="off"
+            aria-label="Search learning resources"
+          >
+
+        </div>
 
       </div>
 
       <!-- STATUS -->
       <p
-        class="learning-status"
         id="learningStatus"
+        class="learning-status"
         role="status"
         aria-live="polite"
         aria-atomic="true"
-      >
-        Loading learning resources...
-      </p>
+      ></p>
 
-      <!-- FILTERS -->
+      <!-- CATEGORY FILTERS -->
       <div
         class="learning-filters"
         role="group"
-        aria-label="Filter learning resources"
+        aria-label="Learning resource categories"
       >
 
         <button
           type="button"
-          class="learning-filter active"
+          class="filter-btn active"
           data-category-filter="all"
           aria-pressed="true"
         >
@@ -274,8 +306,8 @@
 
         <button
           type="button"
-          class="learning-filter"
-          data-category-filter="notes &amp; pdfs"
+          class="filter-btn"
+          data-category-filter="Notes &amp; PDFs"
           aria-pressed="false"
         >
           Notes &amp; PDFs
@@ -283,8 +315,8 @@
 
         <button
           type="button"
-          class="learning-filter"
-          data-category-filter="learning"
+          class="filter-btn"
+          data-category-filter="Learning"
           aria-pressed="false"
         >
           Learning
@@ -292,8 +324,8 @@
 
         <button
           type="button"
-          class="learning-filter"
-          data-category-filter="video editing"
+          class="filter-btn"
+          data-category-filter="Video Editing"
           aria-pressed="false"
         >
           Video Editing
@@ -301,8 +333,8 @@
 
         <button
           type="button"
-          class="learning-filter"
-          data-category-filter="movies"
+          class="filter-btn"
+          data-category-filter="Movies"
           aria-pressed="false"
         >
           Movies
@@ -310,8 +342,8 @@
 
         <button
           type="button"
-          class="learning-filter"
-          data-category-filter="technology &amp; tools"
+          class="filter-btn"
+          data-category-filter="Technology &amp; Tools"
           aria-pressed="false"
         >
           Technology &amp; Tools
@@ -319,8 +351,8 @@
 
         <button
           type="button"
-          class="learning-filter"
-          data-category-filter="tips &amp; resources"
+          class="filter-btn"
+          data-category-filter="Tips &amp; Resources"
           aria-pressed="false"
         >
           Tips &amp; Resources
@@ -328,129 +360,248 @@
 
       </div>
 
-      <!-- CATEGORY CARDS -->
-      <div class="cards learning-category-cards">
+      <!-- CATEGORY OVERVIEW -->
+      <div
+        id="learningCategories"
+        class="learning-categories"
+      >
 
-        <!-- LEARNING -->
-        <article class="card learning-card" data-category="learning">
+        <!-- NOTES & PDFs -->
+        <article
+          class="card learning-card"
+          data-category="Notes &amp; PDFs"
+        >
 
-          <div class="card-icon learning-icon icon-learning" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none">
-              <path d="M10 22L32 11L54 22L32 33L10 22Z"
-                fill="#22C7FF" opacity=".3"/>
-              <path d="M10 22L32 11L54 22L32 33L10 22Z"
-                stroke="#67E8F9" stroke-width="3"
-                stroke-linejoin="round"/>
-              <path d="M18 27V40C18 45 26 49 32 49C38 49 46 45 46 40V27"
-                stroke="#FFFFFF" stroke-width="3"/>
-              <path d="M54 23V39" stroke="#67E8F9"
-                stroke-width="3" stroke-linecap="round"/>
-              <circle cx="54" cy="43" r="3" fill="#67E8F9"/>
-            </svg>
-          </div>
-
-          <h3>Learning</h3>
-
-          <p>
-            Programming, HTML, CSS, computer skills and educational courses.
-          </p>
-
-          <div class="learning-resource-list"></div>
-
-        </article>
-
-        <!-- NOTES & PDFS -->
-        <article class="card learning-card" data-category="notes &amp; pdfs">
-
-          <div class="card-icon learning-icon icon-notes" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none">
-              <path d="M16 10H40L50 20V52C50 55 48 57 45 57H16C13 57 11 55 11 52V15C11 12 13 10 16 10Z"
-                fill="#F59E0B" opacity=".2"/>
-              <path d="M16 10H40L50 20V52C50 55 48 57 45 57H16C13 57 11 55 11 52V15C11 12 13 10 16 10Z"
-                stroke="#FCD34D" stroke-width="3"/>
-              <path d="M39 11V21H49M20 31H41M20 38H41M20 45H35"
-                stroke="#FFFFFF" stroke-width="3"
-                stroke-linecap="round"/>
+          <div
+            class="card-icon learning-icon icon-notes"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 48 48" fill="none">
+              <path
+                d="M12 5H28L37 14V40H12V5Z"
+                stroke="#60A5FA"
+                stroke-width="2.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M28 5V14H37"
+                stroke="#60A5FA"
+                stroke-width="2.5"
+              />
+              <path
+                d="M18 23H31M18 29H31M18 35H27"
+                stroke="#BFDBFE"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
             </svg>
           </div>
 
           <h3>Notes &amp; PDFs</h3>
 
           <p>
-            Study notes, educational guides and PDF resources.
+            Study notes, PDF documents, assignments and educational material.
           </p>
 
-          <div class="learning-resource-list"></div>
+          <button
+            type="button"
+            class="primary-btn learning-open-btn"
+            data-category-open="Notes &amp; PDFs"
+          >
+            Explore Category
+            <span aria-hidden="true">→</span>
+          </button>
+
+        </article>
+
+        <!-- LEARNING -->
+        <article
+          class="card learning-card"
+          data-category="Learning"
+        >
+
+          <div
+            class="card-icon learning-icon icon-learning"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 48 48" fill="none">
+              <path
+                d="M5 17L24 7L43 17L24 27L5 17Z"
+                stroke="#34D399"
+                stroke-width="2.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M13 22V32C19 38 29 38 35 32V22"
+                stroke="#6EE7B7"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M43 17V30"
+                stroke="#A7F3D0"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+
+          <h3>Learning</h3>
+
+          <p>
+            Courses, tutorials, programming lessons and educational guides.
+          </p>
+
+          <button
+            type="button"
+            class="primary-btn learning-open-btn"
+            data-category-open="Learning"
+          >
+            Explore Category
+            <span aria-hidden="true">→</span>
+          </button>
 
         </article>
 
         <!-- VIDEO EDITING -->
-        <article class="card learning-card" data-category="video editing">
+        <article
+          class="card learning-card"
+          data-category="Video Editing"
+        >
 
-          <div class="card-icon learning-icon icon-editing" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none">
-              <rect x="9" y="14" width="46" height="36" rx="9"
-                fill="#F472B6" opacity=".2"/>
-              <rect x="12" y="17" width="40" height="30" rx="6"
-                stroke="#F9A8D4" stroke-width="3"/>
-              <path d="M27 25L40 32L27 39V25Z" fill="#FFFFFF"/>
-              <path d="M17 11V17M25 11V17M33 11V17M41 11V17M49 11V17"
-                stroke="#F9A8D4" stroke-width="3"/>
-              <path d="M17 47V53M25 47V53M33 47V53M41 47V53M49 47V53"
-                stroke="#F9A8D4" stroke-width="3"/>
+          <div
+            class="card-icon learning-icon icon-video"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect
+                x="5"
+                y="11"
+                width="38"
+                height="27"
+                rx="5"
+                stroke="#F472B6"
+                stroke-width="2.5"
+              />
+              <path
+                d="M20 18L31 24.5L20 31V18Z"
+                fill="#F9A8D4"
+              />
+              <path
+                d="M12 11V7M21 11V7M30 11V7M39 11V7"
+                stroke="#F9A8D4"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
             </svg>
           </div>
 
           <h3>Video Editing</h3>
 
           <p>
-            Editing tutorials, creative tips and practice resources.
+            Editing tutorials, creative tips and video production resources.
           </p>
 
-          <div class="learning-resource-list"></div>
+          <button
+            type="button"
+            class="primary-btn learning-open-btn"
+            data-category-open="Video Editing"
+          >
+            Explore Category
+            <span aria-hidden="true">→</span>
+          </button>
 
         </article>
 
         <!-- MOVIES -->
-        <article class="card learning-card" data-category="movies">
+        <article
+          class="card learning-card"
+          data-category="Movies"
+        >
 
-          <div class="card-icon learning-icon icon-movies" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none">
-              <rect x="10" y="13" width="44" height="38" rx="7"
-                fill="#A78BFA" opacity=".2"/>
-              <rect x="13" y="16" width="38" height="32" rx="5"
-                stroke="#C4B5FD" stroke-width="3"/>
-              <path d="M13 25H51M13 39H51"
-                stroke="#C4B5FD" stroke-width="3"/>
-              <path d="M25 16V25M39 16V25M25 39V48M39 39V48"
-                stroke="#C4B5FD" stroke-width="3"/>
-              <path d="M29 28L38 32L29 36V28Z" fill="#FFFFFF"/>
+          <div
+            class="card-icon learning-icon icon-movies"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect
+                x="5"
+                y="8"
+                width="38"
+                height="32"
+                rx="5"
+                stroke="#A78BFA"
+                stroke-width="2.5"
+              />
+              <path
+                d="M5 17H43M5 31H43"
+                stroke="#C4B5FD"
+                stroke-width="2.5"
+              />
+              <path
+                d="M15 8V17M33 8V17M15 31V40M33 31V40"
+                stroke="#C4B5FD"
+                stroke-width="2.5"
+              />
+              <path
+                d="M21 20L30 24L21 28V20Z"
+                fill="#DDD6FE"
+              />
             </svg>
           </div>
 
           <h3>Movies</h3>
 
           <p>
-            Movie information, reviews and official resources.
+            Movie information, reviews, trailers and official resources.
           </p>
 
-          <div class="learning-resource-list"></div>
+          <button
+            type="button"
+            class="primary-btn learning-open-btn"
+            data-category-open="Movies"
+          >
+            Explore Category
+            <span aria-hidden="true">→</span>
+          </button>
 
         </article>
 
-        <!-- TECHNOLOGY -->
-        <article class="card learning-card" data-category="technology &amp; tools">
+        <!-- TECHNOLOGY & TOOLS -->
+        <article
+          class="card learning-card"
+          data-category="Technology &amp; Tools"
+        >
 
-          <div class="card-icon learning-icon icon-tech" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none">
-              <rect x="12" y="12" width="40" height="40" rx="11"
-                fill="#34D399" opacity=".18"/>
-              <rect x="16" y="16" width="32" height="32" rx="8"
-                stroke="#6EE7B7" stroke-width="3"/>
-              <path d="M32 23V41M23 32H41M25.5 25.5L38.5 38.5M38.5 25.5L25.5 38.5"
-                stroke="#FFFFFF" stroke-width="3"
-                stroke-linecap="round"/>
-              <circle cx="32" cy="32" r="5" fill="#34D399"/>
+          <div
+            class="card-icon learning-icon icon-tech"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect
+                x="9"
+                y="9"
+                width="30"
+                height="30"
+                rx="7"
+                stroke="#34D399"
+                stroke-width="2.5"
+              />
+              <rect
+                x="16"
+                y="16"
+                width="16"
+                height="16"
+                rx="3"
+                stroke="#6EE7B7"
+                stroke-width="2.5"
+              />
+              <path
+                d="M17 4V9M24 4V9M31 4V9M17 39V44M24 39V44M31 39V44M4 17H9M4 24H9M4 31H9M39 17H44M39 24H44M39 31H44"
+                stroke="#A7F3D0"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
             </svg>
           </div>
 
@@ -460,25 +611,39 @@
             AI tools, useful websites, software and technology resources.
           </p>
 
-          <div class="learning-resource-list"></div>
+          <button
+            type="button"
+            class="primary-btn learning-open-btn"
+            data-category-open="Technology &amp; Tools"
+          >
+            Explore Category
+            <span aria-hidden="true">→</span>
+          </button>
 
         </article>
 
-        <!-- TIPS -->
-        <article class="card learning-card" data-category="tips &amp; resources">
+        <!-- TIPS & RESOURCES -->
+        <article
+          class="card learning-card"
+          data-category="Tips &amp; Resources"
+        >
 
-          <div class="card-icon learning-icon icon-tips" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none">
-              <path d="M32 10C21 10 14 18 14 28C14 35 18 39 23 44V49H41V44C46 39 50 35 50 28C50 18 43 10 32 10Z"
-                fill="#FBBF24" opacity=".2"/>
-              <path d="M32 10C21 10 14 18 14 28C14 35 18 39 23 44V49H41V44C46 39 50 35 50 28C50 18 43 10 32 10Z"
-                stroke="#FCD34D" stroke-width="3"/>
-              <path d="M24 54H40M26 49V54M38 49V54M32 19V29"
-                stroke="#FCD34D" stroke-width="3"
-                stroke-linecap="round"/>
-              <path d="M25 30L32 37L39 30"
-                stroke="#FFFFFF" stroke-width="3"
-                stroke-linecap="round" stroke-linejoin="round"/>
+          <div
+            class="card-icon learning-icon icon-tips"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 48 48" fill="none">
+              <path
+                d="M24 5C15 5 9 11 9 20C9 26 13 30 18 34V38H30V34C35 30 39 26 39 20C39 11 33 5 24 5Z"
+                stroke="#FBBF24"
+                stroke-width="2.5"
+              />
+              <path
+                d="M18 43H30M19 38V43M29 38V43M24 12V23"
+                stroke="#FCD34D"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
             </svg>
           </div>
 
@@ -488,13 +653,177 @@
             Helpful guides, productivity tips and useful digital resources.
           </p>
 
-          <div class="learning-resource-list"></div>
+          <button
+            type="button"
+            class="primary-btn learning-open-btn"
+            data-category-open="Tips &amp; Resources"
+          >
+            Explore Category
+            <span aria-hidden="true">→</span>
+          </button>
 
         </article>
 
       </div>
 
+      <!-- SEPARATE CATEGORY VIEWS -->
+      <div
+        id="learningCategoryViews"
+        class="learning-category-views"
+        hidden
+      >
+
+        <!-- NOTES -->
+        <section
+          class="learning-category-view"
+          data-category-view="Notes &amp; PDFs"
+          aria-label="Notes and PDFs resources"
+          hidden
+        >
+          <div class="learning-category-heading">
+            <h3>Notes &amp; PDFs</h3>
+            <p>Explore available notes and PDF resources.</p>
+          </div>
+
+          <div
+            class="learning-resource-list"
+            data-resource-category="Notes &amp; PDFs"
+          ></div>
+
+          <p class="learning-empty" hidden>
+            No notes or PDF resources available yet.
+          </p>
+        </section>
+
+        <!-- LEARNING -->
+        <section
+          class="learning-category-view"
+          data-category-view="Learning"
+          aria-label="Learning resources"
+          hidden
+        >
+          <div class="learning-category-heading">
+            <h3>Learning</h3>
+            <p>Explore available courses and educational materials.</p>
+          </div>
+
+          <div
+            class="learning-resource-list"
+            data-resource-category="Learning"
+          ></div>
+
+          <p class="learning-empty" hidden>
+            No learning resources available yet.
+          </p>
+        </section>
+
+        <!-- VIDEO EDITING -->
+        <section
+          class="learning-category-view"
+          data-category-view="Video Editing"
+          aria-label="Video editing resources"
+          hidden
+        >
+          <div class="learning-category-heading">
+            <h3>Video Editing</h3>
+            <p>Explore video editing tutorials and creative resources.</p>
+          </div>
+
+          <div
+            class="learning-resource-list"
+            data-resource-category="Video Editing"
+          ></div>
+
+          <p class="learning-empty" hidden>
+            No video editing resources available yet.
+          </p>
+        </section>
+
+        <!-- MOVIES -->
+        <section
+          class="learning-category-view"
+          data-category-view="Movies"
+          aria-label="Movie resources"
+          hidden
+        >
+          <div class="learning-category-heading">
+            <h3>Movies</h3>
+            <p>Explore movie information and official resources.</p>
+          </div>
+
+          <div
+            class="learning-resource-list"
+            data-resource-category="Movies"
+          ></div>
+
+          <p class="learning-empty" hidden>
+            No movie resources available yet.
+          </p>
+        </section>
+
+        <!-- TECHNOLOGY -->
+        <section
+          class="learning-category-view"
+          data-category-view="Technology &amp; Tools"
+          aria-label="Technology and tools resources"
+          hidden
+        >
+          <div class="learning-category-heading">
+            <h3>Technology &amp; Tools</h3>
+            <p>Explore useful technology, software and AI tools.</p>
+          </div>
+
+          <div
+            class="learning-resource-list"
+            data-resource-category="Technology &amp; Tools"
+          ></div>
+
+          <p class="learning-empty" hidden>
+            No technology or tools resources available yet.
+          </p>
+        </section>
+
+        <!-- TIPS -->
+        <section
+          class="learning-category-view"
+          data-category-view="Tips &amp; Resources"
+          aria-label="Tips and resources"
+          hidden
+        >
+          <div class="learning-category-heading">
+            <h3>Tips &amp; Resources</h3>
+            <p>Explore helpful guides and useful digital resources.</p>
+          </div>
+
+          <div
+            class="learning-resource-list"
+            data-resource-category="Tips &amp; Resources"
+          ></div>
+
+          <p class="learning-empty" hidden>
+            No tips or resources available yet.
+          </p>
+        </section>
+
+      </div>
+
+      <!-- BACK BUTTON -->
+      <div class="learning-back-wrap" hidden>
+
+        <button
+          type="button"
+          id="learningBackButton"
+          class="primary-btn learning-back-btn"
+        >
+          <span aria-hidden="true">←</span>
+          Back to All Categories
+        </button>
+
+      </div>
+
     </section>
+
+    <!-- END SAIFNEX LEARNING HUB -->
 
     <!-- SAIFNEX AI ASSISTANT -->
     <section
