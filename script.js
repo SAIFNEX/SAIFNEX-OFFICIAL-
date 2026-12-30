@@ -1,3 +1,4 @@
+
 'use strict';
 
 (() => {
@@ -8,9 +9,13 @@
   const SUPABASE_URL =
     'https://gfzprrxixfmgqrcogbbv.supabase.co';
 
-  // یہاں admin.js والی اپنی موجودہ Publishable Key رکھیں۔
   const SUPABASE_PUBLISHABLE_KEY =
     'sb_publishable_yi1kfV-hhuQIRJd8YgLTHw_8x44Osse';
+
+  const RESOURCE_TABLE = 'learning_resources';
+
+  const RESOURCE_COLUMNS =
+    'id, created_at, title, category, description, resource_url, resource_type';
 
   let supabaseClient = null;
 
@@ -50,6 +55,20 @@
     element.dataset.type = type;
   };
 
+  const setHidden = (element, hidden) => {
+    if (!element) return;
+
+    element.hidden = hidden;
+
+    // Ensures hidden elements remain hidden even if CSS
+    // contains an explicit display rule.
+    if (hidden) {
+      element.style.display = 'none';
+    } else {
+      element.style.removeProperty('display');
+    }
+  };
+
   const safeUrl = (value) => {
     try {
       const url = new URL(String(value || '').trim());
@@ -58,7 +77,9 @@
         return null;
       }
 
-      if (url.username || url.password) return null;
+      if (url.username || url.password) {
+        return null;
+      }
 
       return url.href;
     } catch {
@@ -74,11 +95,18 @@
     try {
       const parsed = new URL(url);
 
-      if (!parsed.hostname.includes('drive.google.com')) {
+      const allowedHosts = [
+        'drive.google.com',
+        'docs.google.com'
+      ];
+
+      if (!allowedHosts.includes(parsed.hostname.toLowerCase())) {
         return null;
       }
 
-      const filePath = parsed.pathname.match(/\/file\/d\/([^/]+)/);
+      const filePath = parsed.pathname.match(
+        /\/file\/d\/([^/]+)/
+      );
 
       return (
         (filePath && filePath[1]) ||
@@ -94,7 +122,11 @@
     const driveId = getGoogleDriveId(url);
 
     if (driveId) {
-      return `https://drive.google.com/file/d/${encodeURIComponent(driveId)}/preview`;
+      return (
+        'https://drive.google.com/file/d/' +
+        encodeURIComponent(driveId) +
+        '/preview'
+      );
     }
 
     return url;
@@ -103,20 +135,41 @@
   const isGoogleDriveUrl = (url) =>
     Boolean(getGoogleDriveId(url));
 
-  const isYouTubeUrl = (url) =>
-    /youtube\.com|youtu\.be/i.test(url);
+  const isYouTubeUrl = (url) => {
+    try {
+      const hostname = new URL(url).hostname.toLowerCase();
+
+      return [
+        'youtube.com',
+        'www.youtube.com',
+        'm.youtube.com',
+        'youtu.be',
+        'www.youtu.be'
+      ].includes(hostname);
+    } catch {
+      return false;
+    }
+  };
 
   const getYouTubeEmbedUrl = (url) => {
     try {
       const parsed = new URL(url);
+      const hostname = parsed.hostname.toLowerCase();
+
       let id = '';
 
-      if (parsed.hostname.includes('youtu.be')) {
-        id = parsed.pathname.slice(1);
-      } else if (parsed.pathname.includes('/watch')) {
+      if (
+        hostname === 'youtu.be' ||
+        hostname === 'www.youtu.be'
+      ) {
+        id = parsed.pathname.slice(1).split('/')[0];
+      } else if (parsed.pathname === '/watch') {
         id = parsed.searchParams.get('v') || '';
       } else {
-        const match = parsed.pathname.match(/\/(?:embed|shorts)\/([^/]+)/);
+        const match = parsed.pathname.match(
+          /^\/(?:embed|shorts)\/([^/]+)/
+        );
+
         id = match ? match[1] : '';
       }
 
@@ -134,51 +187,34 @@
 
   const getResourceType = (resource) => {
     const type = normalizeText(resource.resource_type);
-    const mime = normalizeText(resource.mime_type);
-    const name = normalizeText(resource.file_name);
     const url = normalizeText(resource.resource_url);
 
     if (
       type === 'video' ||
-      mime.startsWith('video/') ||
-      /\.(mp4|webm|ogg)(\?|$)/i.test(url) ||
-      /\.(mp4|webm|ogg)$/i.test(name)
-    ) return 'video';
+      /\.(mp4|webm|ogg)(\?|#|$)/i.test(url)
+    ) {
+      return 'video';
+    }
 
     if (
       type === 'pdf' ||
-      mime === 'application/pdf' ||
-      /\.pdf(\?|$)/i.test(url) ||
-      /\.pdf$/i.test(name)
-    ) return 'pdf';
+      /\.pdf(\?|#|$)/i.test(url)
+    ) {
+      return 'pdf';
+    }
 
-    if (
-      type === 'image' ||
-      mime.startsWith('image/') ||
-      /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(url)
-    ) return 'image';
-
-    if (
-      type === 'document' ||
-      /\.(doc|docx)$/i.test(name)
-    ) return 'document';
-
-    return type || 'website';
+    return 'website';
   };
 
   const getTypeLabel = (type) => {
     const labels = {
       pdf: 'PDF Document',
       video: 'Video',
-      image: 'Image',
-      document: 'Document',
       website: 'Website Link',
-      link: 'Website Link',
-      article: 'Article',
-      tool: 'Tool'
+      link: 'Website Link'
     };
 
-    return labels[type] || 'Resource';
+    return labels[type] || 'Website Link';
   };
 
   // =========================================
@@ -201,18 +237,33 @@
   if (menuToggle && mainNav) {
     const closeMenu = () => {
       mainNav.classList.remove('open');
-      menuToggle.setAttribute('aria-expanded', 'false');
-      menuToggle.setAttribute('aria-label', 'Open navigation menu');
+
+      menuToggle.setAttribute(
+        'aria-expanded',
+        'false'
+      );
+
+      menuToggle.setAttribute(
+        'aria-label',
+        'Open navigation menu'
+      );
     };
 
     menuToggle.addEventListener('click', () => {
       const open = !mainNav.classList.contains('open');
 
       mainNav.classList.toggle('open', open);
-      menuToggle.setAttribute('aria-expanded', String(open));
+
+      menuToggle.setAttribute(
+        'aria-expanded',
+        String(open)
+      );
+
       menuToggle.setAttribute(
         'aria-label',
-        open ? 'Close navigation menu' : 'Open navigation menu'
+        open
+          ? 'Close navigation menu'
+          : 'Open navigation menu'
       );
     });
 
@@ -221,94 +272,219 @@
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeMenu();
+      if (event.key === 'Escape') {
+        closeMenu();
+      }
     });
 
     window.addEventListener('resize', () => {
-      if (window.innerWidth > 760) closeMenu();
+      if (window.innerWidth > 760) {
+        closeMenu();
+      }
     });
   }
 
   // =========================================
-  // LEARNING HUB
+  // LEARNING HUB ELEMENTS
   // =========================================
 
   const learningSection = document.getElementById('learning');
-  const learningSearch = document.getElementById('learningSearch');
-  const learningStatus = document.getElementById('learningStatus');
 
-  const categoryContainer = learningSection
-    ? learningSection.querySelector('.learning-category-cards')
+  const learningSearch =
+    document.getElementById('learningSearch');
+
+  const learningStatus =
+    document.getElementById('learningStatus');
+
+  const learningCategories =
+    document.getElementById('learningCategories');
+
+  const learningCategoryViews =
+    document.getElementById('learningCategoryViews');
+
+  const learningBackButton =
+    document.getElementById('learningBackButton');
+
+  const backWrap = learningBackButton
+    ? learningBackButton.closest('.learning-back-wrap')
     : null;
 
-  // دونوں کلاسز سپورٹ ہوں گی تاکہ HTML selector کی غلطی نہ ہو۔
-  const categoryCards = categoryContainer
+  const categoryCards = learningCategories
     ? Array.from(
-        categoryContainer.querySelectorAll(
-          ':scope > .learning-card, :scope > .card'
+        learningCategories.querySelectorAll('.learning-card')
+      )
+    : [];
+
+  const categoryViews = learningCategoryViews
+    ? Array.from(
+        learningCategoryViews.querySelectorAll(
+          '.learning-category-view'
         )
       )
     : [];
 
-  let selectedCategory = 'all';
+  const filterButtons = learningSection
+    ? Array.from(
+        learningSection.querySelectorAll('.filter-btn')
+      )
+    : [];
 
   const categoryLists = new Map();
 
+  let selectedCategory = 'all';
+
   // =========================================
-  // CREATE EMPTY CATEGORY MESSAGE
+  // CATEGORY NAME HELPERS
   // =========================================
 
-  const createEmptyMessage = () => {
-    const message = document.createElement('div');
+  const getViewCategoryName = (view) => {
+    if (!view) return '';
 
-    message.className = 'learning-empty-message';
-    message.textContent = 'No media uploaded yet. New resources will appear here.';
+    const list = view.querySelector(
+      '.learning-resource-list'
+    );
 
-    return message;
+    return normalizeCategory(
+      view.dataset.categoryView ||
+      view.dataset.category ||
+      (list && list.dataset.resourceCategory) ||
+      ''
+    );
+  };
+
+  const getCardCategoryName = (card) => {
+    if (!card) return '';
+
+    const openButton = card.querySelector(
+      '[data-category-open]'
+    );
+
+    const heading = card.querySelector('h3');
+
+    return normalizeCategory(
+      (openButton && openButton.dataset.categoryOpen) ||
+      card.dataset.category ||
+      (heading && heading.textContent) ||
+      ''
+    );
   };
 
   // =========================================
-  // CREATE RESOURCE ACTIONS
+  // CATEGORY INITIALIZATION
   // =========================================
 
-  const createResourceActions = (url, type, fileName) => {
+  const initializeCategories = () => {
+    categoryLists.clear();
+
+    categoryViews.forEach((view) => {
+      const list = view.querySelector(
+        '.learning-resource-list'
+      );
+
+      if (!list) {
+        console.warn(
+          'SAIFNEX: Resource list missing in category view.',
+          view
+        );
+
+        return;
+      }
+
+      const categoryName = getViewCategoryName(view);
+
+      if (!categoryName) {
+        console.warn(
+          'SAIFNEX: Category name missing.',
+          view
+        );
+
+        return;
+      }
+
+      // Keep the HTML empty message if it already exists.
+      let emptyMessage = list.querySelector(
+        '.learning-empty'
+      );
+
+      if (!emptyMessage) {
+        emptyMessage = document.createElement('div');
+
+        emptyMessage.className = 'learning-empty';
+
+        emptyMessage.textContent =
+          'No resources available yet.';
+        
+        list.appendChild(emptyMessage);
+      }
+
+      setHidden(emptyMessage, true);
+
+      // Remove old dynamically rendered resources.
+      list.querySelectorAll('.learning-resource').forEach(
+        (resource) => resource.remove()
+      );
+
+      categoryLists.set(categoryName, {
+        view,
+        list,
+        emptyMessage
+      });
+    });
+  };
+
+  // =========================================
+  // RESOURCE ACTIONS
+  // =========================================
+
+  const createResourceActions = (url, type) => {
     const actions = document.createElement('div');
+
     actions.className = 'resource-actions';
 
     const openLink = document.createElement('a');
+
     openLink.className = 'resource-link';
     openLink.href = getDisplayUrl(url);
     openLink.target = '_blank';
     openLink.rel = 'noopener noreferrer';
 
     openLink.textContent =
-      type === 'pdf' ? 'Open PDF' :
-      type === 'video' ? 'Watch Video' :
-      type === 'image' ? 'View Image' :
-      'Open Resource';
+      type === 'pdf'
+        ? 'Open PDF'
+        : type === 'video'
+          ? 'Watch Video'
+          : 'Open Resource';
 
     actions.appendChild(openLink);
 
     const copyButton = document.createElement('button');
+
     copyButton.type = 'button';
     copyButton.className = 'resource-copy-link';
     copyButton.textContent = 'Copy Link';
 
     copyButton.addEventListener('click', async () => {
       try {
+        if (!navigator.clipboard) {
+          throw new Error('Clipboard unavailable');
+        }
+
         await navigator.clipboard.writeText(url);
+
         copyButton.textContent = 'Copied!';
 
-        setTimeout(() => {
-          copyButton.textContent = 'Copy Link';
-        }, 1800);
-      } catch {
-        copyButton.textContent = 'Copy failed';
+      } catch (error) {
+        console.warn(
+          'SAIFNEX: Could not copy resource URL.',
+          error
+        );
 
-        setTimeout(() => {
-          copyButton.textContent = 'Copy Link';
-        }, 1800);
+        copyButton.textContent = 'Copy failed';
       }
+
+      window.setTimeout(() => {
+        copyButton.textContent = 'Copy Link';
+      }, 1800);
     });
 
     actions.appendChild(copyButton);
@@ -322,60 +498,99 @@
 
   const createResourceCard = (resource) => {
     const article = document.createElement('article');
+
     article.className = 'learning-resource';
 
     const title = document.createElement('h4');
-    title.textContent = resource.title || 'Untitled Resource';
+
+    title.textContent =
+      resource.title || 'Untitled Resource';
 
     const description = document.createElement('p');
+
     description.textContent =
-      resource.description || 'Explore this useful resource.';
+      resource.description ||
+      'Explore this useful resource.';
 
     const type = getResourceType(resource);
 
     const typeLabel = document.createElement('p');
-    typeLabel.className = 'resource-type';
-    typeLabel.textContent = `Resource Type: ${getTypeLabel(type)}`;
 
-    article.append(title, description, typeLabel);
+    typeLabel.className = 'resource-type';
+
+    typeLabel.textContent =
+      `Resource Type: ${getTypeLabel(type)}`;
+
+    article.append(
+      title,
+      description,
+      typeLabel
+    );
 
     const url = safeUrl(resource.resource_url);
 
     if (!url) {
       const error = document.createElement('p');
-      error.textContent = 'This resource does not have a valid URL.';
+
+      error.className = 'resource-error';
+
+      error.textContent =
+        'This resource does not have a valid URL.';
+
       article.appendChild(error);
+
       return article;
     }
 
     const driveUrl = isGoogleDriveUrl(url);
     const youtubeUrl = isYouTubeUrl(url);
 
+    // =====================================
     // PDF PREVIEW
+    // =====================================
+
     if (type === 'pdf') {
-      const preview = document.createElement('iframe');
-
-      preview.className = 'learning-resource-pdf';
-      preview.src = getDisplayUrl(url);
-      preview.title = resource.title || 'PDF Preview';
-      preview.loading = 'lazy';
-
-      preview.setAttribute('allow', 'autoplay');
-
-      article.appendChild(preview);
-    }
-
-    // VIDEO
-    else if (type === 'video') {
-      if (driveUrl || youtubeUrl) {
+      if (driveUrl) {
         const preview = document.createElement('iframe');
 
-        preview.className = 'learning-resource-video-frame';
-        preview.src = driveUrl
-          ? getDisplayUrl(url)
-          : getYouTubeEmbedUrl(url);
+        preview.className = 'learning-resource-pdf';
 
-        preview.title = resource.title || 'Video Player';
+        preview.src = getDisplayUrl(url);
+
+        preview.title =
+          resource.title || 'PDF Preview';
+
+        preview.loading = 'lazy';
+
+        preview.setAttribute('allow', 'autoplay');
+
+        preview.setAttribute(
+          'referrerpolicy',
+          'strict-origin-when-cross-origin'
+        );
+
+        article.appendChild(preview);
+      }
+    }
+
+    // =====================================
+    // VIDEO PREVIEW
+    // =====================================
+
+    else if (type === 'video') {
+      if (youtubeUrl || driveUrl) {
+        const preview = document.createElement('iframe');
+
+        preview.className =
+          'learning-resource-video-frame';
+
+        preview.src = youtubeUrl
+          ? getYouTubeEmbedUrl(url)
+          : getDisplayUrl(url);
+
+        preview.title =
+          resource.title || 'Video Player';
+
         preview.loading = 'lazy';
 
         preview.setAttribute(
@@ -383,13 +598,24 @@
           'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
         );
 
-        preview.setAttribute('allowfullscreen', '');
+        preview.setAttribute(
+          'allowfullscreen',
+          ''
+        );
+
+        preview.setAttribute(
+          'referrerpolicy',
+          'strict-origin-when-cross-origin'
+        );
 
         article.appendChild(preview);
+
       } else {
         const video = document.createElement('video');
 
-        video.className = 'learning-resource-video';
+        video.className =
+          'learning-resource-video';
+
         video.controls = true;
         video.preload = 'metadata';
         video.playsInline = true;
@@ -399,64 +625,97 @@
       }
     }
 
-    // IMAGE
-    else if (type === 'image') {
-      const image = document.createElement('img');
-
-      image.className = 'learning-resource-image';
-      image.src = url;
-      image.alt = resource.title || 'Resource image';
-      image.loading = 'lazy';
-
-      article.appendChild(image);
-    }
+    // =====================================
+    // RESOURCE ACTIONS
+    // =====================================
 
     article.appendChild(
-      createResourceActions(url, type, resource.file_name)
+      createResourceActions(url, type)
     );
 
     return article;
   };
 
   // =========================================
-  // CATEGORY INITIALIZATION
+  // SHOW CATEGORY VIEW
   // =========================================
 
-  const initializeCategories = () => {
-    categoryLists.clear();
+  const showCategoryView = (categoryName) => {
+    const normalized = normalizeCategory(categoryName);
 
-    categoryCards.forEach((card) => {
-      const heading = card.querySelector('h3');
+    const category = categoryLists.get(normalized);
 
-      if (!heading) return;
-
-      const categoryName = normalizeCategory(
-        card.dataset.category || heading.textContent
+    if (!category) {
+      setStatus(
+        learningStatus,
+        'This category could not be found.',
+        'error'
       );
 
-      let list = card.querySelector('.learning-resource-list');
+      return;
+    }
 
-      if (!list) {
-        list = document.createElement('div');
-        list.className = 'learning-resource-list';
-        card.appendChild(list);
-      }
+    selectedCategory = normalized;
 
-      list.replaceChildren();
+    setHidden(learningCategories, true);
+    setHidden(learningCategoryViews, false);
 
-      const emptyMessage = createEmptyMessage();
-      list.appendChild(emptyMessage);
+    categoryViews.forEach((view) => {
+      const viewName = getViewCategoryName(view);
 
-      categoryLists.set(categoryName, {
-        card,
-        list,
-        emptyMessage
-      });
+      setHidden(view, viewName !== normalized);
+    });
+
+    setHidden(backWrap, false);
+
+    updateFilterButtons(normalized);
+
+    filterLearningResources();
+  };
+
+  // =========================================
+  // SHOW CATEGORY OVERVIEW
+  // =========================================
+
+  const showCategoryOverview = () => {
+    selectedCategory = 'all';
+
+    setHidden(learningCategories, false);
+    setHidden(learningCategoryViews, true);
+    setHidden(backWrap, true);
+
+    categoryViews.forEach((view) => {
+      setHidden(view, true);
+    });
+
+    updateFilterButtons('all');
+
+    filterLearningResources();
+  };
+
+  // =========================================
+  // FILTER BUTTON STATE
+  // =========================================
+
+  const updateFilterButtons = (activeCategory) => {
+    filterButtons.forEach((button) => {
+      const buttonCategory = normalizeCategory(
+        button.dataset.categoryFilter || 'all'
+      );
+
+      const active = buttonCategory === activeCategory;
+
+      button.classList.toggle('active', active);
+
+      button.setAttribute(
+        'aria-pressed',
+        String(active)
+      );
     });
   };
 
   // =========================================
-  // SEARCH AND CATEGORY FILTER
+  // SEARCH AND RESOURCE FILTERING
   // =========================================
 
   const filterLearningResources = () => {
@@ -467,13 +726,9 @@
     );
 
     let visibleResources = 0;
-    let visibleCategories = 0;
+    let matchingCategories = 0;
 
     categoryLists.forEach((item, categoryName) => {
-      const matchesCategory =
-        selectedCategory === 'all' ||
-        categoryName === selectedCategory;
-
       const resources = Array.from(
         item.list.querySelectorAll('.learning-resource')
       );
@@ -485,9 +740,9 @@
           !searchText ||
           normalizeText(resource.textContent).includes(searchText);
 
-        const show = matchesCategory && matchesSearch;
+        const show = matchesSearch;
 
-        resource.hidden = !show;
+        setHidden(resource, !show);
 
         if (show) {
           matchingResources++;
@@ -495,40 +750,118 @@
         }
       });
 
-      const empty = resources.length === 0;
+      const isSelected =
+        selectedCategory === 'all' ||
+        categoryName === selectedCategory;
 
-      item.emptyMessage.hidden = !(
-        empty &&
-        matchesCategory &&
-        !searchText
-      );
+      const showEmpty =
+        resources.length === 0 &&
+        isSelected &&
+        !searchText;
 
-      const heading = item.card.querySelector('h3');
+      setHidden(item.emptyMessage, !showEmpty);
 
-      const cardText = normalizeText(
-        heading ? heading.textContent : ''
-      );
+      const hasMatches = matchingResources > 0;
 
-      const categoryMatchesSearch =
-        !searchText ||
-        cardText.includes(searchText) ||
-        matchingResources > 0;
+      const showView =
+        selectedCategory === 'all'
+          ? hasMatches || showEmpty
+          : categoryName === selectedCategory;
 
-      const showCategory =
-        matchesCategory &&
-        categoryMatchesSearch;
+      setHidden(item.view, !showView);
 
-      item.card.hidden = !showCategory;
-
-      if (showCategory) visibleCategories++;
+      if (hasMatches) {
+        matchingCategories++;
+      }
     });
+
+    // Category cards are displayed in the overview.
+    categoryCards.forEach((card) => {
+      const categoryName = getCardCategoryName(card);
+
+      const category = categoryLists.get(categoryName);
+
+      if (!category) {
+        setHidden(card, true);
+        return;
+      }
+
+      const resources = Array.from(
+        category.list.querySelectorAll('.learning-resource')
+      );
+
+      const hasMatches = resources.some(
+        (resource) =>
+          !resource.hidden &&
+          normalizeText(resource.textContent).includes(searchText)
+      );
+
+      const heading = card.querySelector('h3');
+
+      const headingMatches =
+        searchText &&
+        heading &&
+        normalizeText(heading.textContent).includes(searchText);
+
+      const showCard =
+        selectedCategory === 'all' &&
+        (
+          !searchText ||
+          hasMatches ||
+          headingMatches
+        );
+
+      setHidden(card, !showCard);
+    });
+
+    // Search results show matching category views.
+    if (searchText && selectedCategory === 'all') {
+      setHidden(learningCategories, true);
+      setHidden(learningCategoryViews, false);
+      setHidden(backWrap, false);
+
+      categoryViews.forEach((view) => {
+        const categoryName = getViewCategoryName(view);
+
+        const category = categoryLists.get(categoryName);
+
+        if (!category) {
+          setHidden(view, true);
+          return;
+        }
+
+        const hasMatches = Array.from(
+          category.list.querySelectorAll('.learning-resource')
+        ).some(
+          (resource) =>
+            !resource.hidden &&
+            normalizeText(resource.textContent).includes(searchText)
+        );
+
+        setHidden(view, !hasMatches);
+      });
+
+    } else if (!searchText && selectedCategory === 'all') {
+      setHidden(learningCategories, false);
+      setHidden(learningCategoryViews, true);
+      setHidden(backWrap, true);
+    }
 
     if (searchText) {
       setStatus(
         learningStatus,
-        `${visibleResources} matching resource(s) found in ${visibleCategories} categor(ies).`,
+        `${visibleResources} matching resource(s) found in ${matchingCategories} categor(ies).`,
         'info'
       );
+
+      if (visibleResources === 0) {
+        setStatus(
+          learningStatus,
+          'No matching resources found.',
+          'info'
+        );
+      }
+
     } else {
       setStatus(
         learningStatus,
@@ -539,78 +872,56 @@
   };
 
   // =========================================
-  // LOAD RESOURCES FROM SUPABASE
+  // CATEGORY BUTTON EVENTS
   // =========================================
 
-  const loadLearningResources = async () => {
-    if (!learningSection) return;
+  if (learningSection) {
+    filterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const categoryName = normalizeCategory(
+          button.dataset.categoryFilter || 'all'
+        );
 
-    initializeCategories();
+        if (categoryName === 'all') {
+          if (learningSearch) {
+            learningSearch.value = '';
+          }
 
-    if (!supabaseClient) {
-      setStatus(
-        learningStatus,
-        'Supabase configuration is incomplete. Please check the Publishable Key.',
-        'error'
-      );
-
-      filterLearningResources();
-      return;
-    }
-
-    setStatus(
-      learningStatus,
-      'Loading learning resources...',
-      'info'
-    );
-
-    try {
-      const { data, error } = await supabaseClient
-        .from('learning_resources')
-        .select(
-          'id, title, category, description, resource_url, resource_type, created_at, file_name, mime_type, is_published'
-        )
-        .eq('is_published', true)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-
-      (data || []).forEach((resource) => {
-        const categoryName = normalizeCategory(resource.category);
-        const category = categoryLists.get(categoryName);
-
-        if (!category) {
-          console.warn(
-            'SAIFNEX: Category not found:',
-            resource.category
-          );
+          showCategoryOverview();
           return;
         }
 
-        category.list.appendChild(
-          createResourceCard(resource)
-        );
+        showCategoryView(categoryName);
       });
+    });
 
-      filterLearningResources();
+    // Category card open buttons.
+    learningSection
+      .querySelectorAll('[data-category-open]')
+      .forEach((button) => {
+        button.addEventListener('click', () => {
+          const categoryName = normalizeCategory(
+            button.dataset.categoryOpen
+          );
 
-      if (!data || data.length === 0) {
-        setStatus(
-          learningStatus,
-          'No learning resources available yet.',
-          'info'
-        );
+          showCategoryView(categoryName);
+        });
+      });
+  }
+
+  // =========================================
+  // BACK BUTTON
+  // =========================================
+
+  if (learningBackButton) {
+    learningBackButton.addEventListener('click', () => {
+      if (learningSearch) {
+        learningSearch.value = '';
       }
-    } catch (error) {
-      console.error('SAIFNEX Learning Hub Error:', error);
 
-      setStatus(
-        learningStatus,
-        'Resources could not be loaded. Please check Supabase permissions and table settings.',
-        'error'
-      );
-    }
-  };
+      showCategoryOverview();
+    });
+  }
 
   // =========================================
   // SEARCH EVENTS
@@ -629,43 +940,108 @@
   }
 
   // =========================================
-  // CATEGORY FILTER BUTTONS
+  // LOAD RESOURCES FROM SUPABASE
+  // =========================================
+
+  const loadLearningResources = async () => {
+    if (!learningSection) return;
+
+    initializeCategories();
+
+    if (!supabaseClient) {
+      setStatus(
+        learningStatus,
+        'Supabase configuration is incomplete. Please check the Publishable Key.',
+        'error'
+      );
+
+      return;
+    }
+
+    setStatus(
+      learningStatus,
+      'Loading learning resources...',
+      'info'
+    );
+
+    try {
+      const { data, error } = await supabaseClient
+        .from(RESOURCE_TABLE)
+        .select(RESOURCE_COLUMNS)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        throw error;
+      }
+
+      (data || []).forEach((resource) => {
+        const categoryName = normalizeCategory(
+          resource.category
+        );
+
+        const category = categoryLists.get(categoryName);
+
+        if (!category) {
+          console.warn(
+            'SAIFNEX: Category not found:',
+            resource.category
+          );
+
+          return;
+        }
+
+        const resourceCard = createResourceCard(resource);
+
+        category.list.appendChild(resourceCard);
+      });
+
+      filterLearningResources();
+
+      if (!data || data.length === 0) {
+        setStatus(
+          learningStatus,
+          'No learning resources available yet.',
+          'info'
+        );
+      }
+
+    } catch (error) {
+      console.error(
+        'SAIFNEX Learning Hub Error:',
+        error
+      );
+
+      setStatus(
+        learningStatus,
+        'Resources could not be loaded. Please check Supabase permissions and table settings.',
+        'error'
+      );
+    }
+  };
+
+  // =========================================
+  // START LEARNING HUB
   // =========================================
 
   if (learningSection) {
-    const filterButtons = learningSection.querySelectorAll(
-      '.learning-filter'
-    );
-
-    filterButtons.forEach((button) => {
-      button.addEventListener('click', () => {
-        selectedCategory = normalizeCategory(
-          button.dataset.categoryFilter || 'all'
-        );
-
-        filterButtons.forEach((item) => {
-          const active = item === button;
-
-          item.classList.toggle('active', active);
-          item.setAttribute('aria-pressed', String(active));
-        });
-
-        filterLearningResources();
-      });
-    });
+    initializeCategories();
+    showCategoryOverview();
+    loadLearningResources();
   }
-
-  loadLearningResources();
 
   // =========================================
   // CONTACT FORM
   // =========================================
 
-  const contactForm = document.getElementById('contactForm');
+  const contactForm =
+    document.getElementById('contactForm');
 
   if (contactForm) {
-    const submitButton = document.getElementById('contactSubmit');
-    const contactStatus = document.getElementById('contactStatus');
+    const submitButton =
+      document.getElementById('contactSubmit');
+
+    const contactStatus =
+      document.getElementById('contactStatus');
 
     const originalButtonText = submitButton
       ? submitButton.textContent
@@ -673,85 +1049,114 @@
 
     let isSubmitting = false;
 
-    contactForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
+    contactForm.addEventListener(
+      'submit',
+      async (event) => {
+        event.preventDefault();
 
-      if (isSubmitting) return;
+        if (isSubmitting) return;
 
-      if (!contactForm.reportValidity()) return;
+        if (!contactForm.reportValidity()) {
+          return;
+        }
 
-      if (!supabaseClient) {
-        setStatus(
-          contactStatus,
-          'Contact form is not configured yet.',
-          'error'
-        );
-        return;
-      }
+        if (!supabaseClient) {
+          setStatus(
+            contactStatus,
+            'Contact form is not configured yet.',
+            'error'
+          );
 
-      const formData = new FormData(contactForm);
+          return;
+        }
 
-      const messageData = {
-        full_name: String(formData.get('full_name') || '').trim(),
-        email: String(formData.get('email') || '').trim(),
-        subject: String(formData.get('subject') || '').trim(),
-        message: String(formData.get('message') || '').trim()
-      };
+        const formData = new FormData(contactForm);
 
-      if (
-        !messageData.full_name ||
-        !messageData.email ||
-        !messageData.subject ||
-        !messageData.message
-      ) {
-        setStatus(
-          contactStatus,
-          'Please complete all required fields.',
-          'error'
-        );
-        return;
-      }
+        const messageData = {
+          full_name: String(
+            formData.get('full_name') || ''
+          ).trim(),
 
-      isSubmitting = true;
+          email: String(
+            formData.get('email') || ''
+          ).trim(),
 
-      if (submitButton) {
-        submitButton.disabled = true;
-        submitButton.textContent = 'Sending...';
-      }
+          subject: String(
+            formData.get('subject') || ''
+          ).trim(),
 
-      setStatus(contactStatus, 'Sending your message...', 'info');
+          message: String(
+            formData.get('message') || ''
+          ).trim()
+        };
 
-      try {
-        const { error } = await supabaseClient
-          .from('contacts')
-          .insert([messageData]);
+        if (
+          !messageData.full_name ||
+          !messageData.email ||
+          !messageData.subject ||
+          !messageData.message
+        ) {
+          setStatus(
+            contactStatus,
+            'Please complete all required fields.',
+            'error'
+          );
 
-        if (error) throw error;
+          return;
+        }
 
-        contactForm.reset();
-
-        setStatus(
-          contactStatus,
-          'Your message has been sent successfully!',
-          'success'
-        );
-      } catch (error) {
-        console.error('SAIFNEX Contact Error:', error);
-
-        setStatus(
-          contactStatus,
-          'Message could not be sent. Please try again.',
-          'error'
-        );
-      } finally {
-        isSubmitting = false;
+        isSubmitting = true;
 
         if (submitButton) {
-          submitButton.disabled = false;
-          submitButton.textContent = originalButtonText;
+          submitButton.disabled = true;
+          submitButton.textContent = 'Sending...';
+        }
+
+        setStatus(
+          contactStatus,
+          'Sending your message...',
+          'info'
+        );
+
+        try {
+          const { error } = await supabaseClient
+            .from('contacts')
+            .insert([messageData]);
+
+          if (error) {
+            throw error;
+          }
+
+          contactForm.reset();
+
+          setStatus(
+            contactStatus,
+            'Your message has been sent successfully!',
+            'success'
+          );
+
+        } catch (error) {
+          console.error(
+            'SAIFNEX Contact Error:',
+            error
+          );
+
+          setStatus(
+            contactStatus,
+            'Message could not be sent. Please try again.',
+            'error'
+          );
+
+        } finally {
+          isSubmitting = false;
+
+          if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.textContent = originalButtonText;
+          }
         }
       }
-    });
+    );
   }
 
 })();
