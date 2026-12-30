@@ -202,6 +202,8 @@
 
           </div>
 
+          <!-- EXISTING RESOURCE URL -->
+
           <div class="form-group">
 
             <label for="resourceUrl">Resource URL</label>
@@ -209,8 +211,7 @@
             <input
               type="url"
               id="resourceUrl"
-              placeholder="https://example.com"
-              required>
+              placeholder="https://example.com">
 
           </div>
 
@@ -227,6 +228,38 @@
               <option value="video">Video</option>
 
             </select>
+
+          </div>
+
+          <!-- DIRECT MEDIA UPLOAD -->
+
+          <div class="form-group">
+
+            <label for="resourceFile">
+              Direct Media Upload
+            </label>
+
+            <input
+              type="file"
+              id="resourceFile"
+              accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.mp4,.webm">
+
+            <small>
+              Supported files: PDF, Word, Images and Videos.
+            </small>
+
+          </div>
+
+          <!-- UPLOAD PROGRESS -->
+
+          <div
+            id="uploadProgress"
+            class="upload-progress"
+            hidden
+            role="status"
+            aria-live="polite">
+
+            Uploading your file...
 
           </div>
 
