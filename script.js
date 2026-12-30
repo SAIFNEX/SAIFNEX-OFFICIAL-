@@ -60,8 +60,6 @@
 
     element.hidden = hidden;
 
-    // Ensures hidden elements remain hidden even if CSS
-    // contains an explicit display rule.
     if (hidden) {
       element.style.display = 'none';
     } else {
@@ -162,9 +160,13 @@
         hostname === 'youtu.be' ||
         hostname === 'www.youtu.be'
       ) {
-        id = parsed.pathname.slice(1).split('/')[0];
+        id = parsed.pathname
+          .split('/')
+          .filter(Boolean)[0] || '';
+
       } else if (parsed.pathname === '/watch') {
         id = parsed.searchParams.get('v') || '';
+
       } else {
         const match = parsed.pathname.match(
           /^\/(?:embed|shorts)\/([^/]+)/
@@ -173,9 +175,16 @@
         id = match ? match[1] : '';
       }
 
-      return id
-        ? `https://www.youtube.com/embed/${encodeURIComponent(id)}`
-        : null;
+      // Basic YouTube video ID validation.
+      if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) {
+        return null;
+      }
+
+      return (
+        'https://www.youtube.com/embed/' +
+        encodeURIComponent(id)
+      );
+
     } catch {
       return null;
     }
@@ -231,8 +240,11 @@
   // MOBILE NAVIGATION
   // =========================================
 
-  const menuToggle = document.getElementById('menuToggle');
-  const mainNav = document.getElementById('mainNav');
+  const menuToggle =
+    document.getElementById('menuToggle');
+
+  const mainNav =
+    document.getElementById('mainNav');
 
   if (menuToggle && mainNav) {
     const closeMenu = () => {
@@ -288,7 +300,8 @@
   // LEARNING HUB ELEMENTS
   // =========================================
 
-  const learningSection = document.getElementById('learning');
+  const learningSection =
+    document.getElementById('learning');
 
   const learningSearch =
     document.getElementById('learningSearch');
@@ -401,8 +414,8 @@
         return;
       }
 
-      // Keep the HTML empty message if it already exists.
-      let emptyMessage = list.querySelector(
+      // Support an empty message inside or outside the list.
+      let emptyMessage = view.querySelector(
         '.learning-empty'
       );
 
@@ -413,13 +426,16 @@
 
         emptyMessage.textContent =
           'No resources available yet.';
-        
+      }
+
+      // Keep the empty message inside its resource list.
+      if (emptyMessage.parentElement !== list) {
         list.appendChild(emptyMessage);
       }
 
       setHidden(emptyMessage, true);
 
-      // Remove old dynamically rendered resources.
+      // Clear previously rendered resource cards.
       list.querySelectorAll('.learning-resource').forEach(
         (resource) => resource.remove()
       );
@@ -550,27 +566,25 @@
     // =====================================
 
     if (type === 'pdf') {
-      if (driveUrl) {
-        const preview = document.createElement('iframe');
+      const preview = document.createElement('iframe');
 
-        preview.className = 'learning-resource-pdf';
+      preview.className = 'learning-resource-pdf';
 
-        preview.src = getDisplayUrl(url);
+      preview.src = getDisplayUrl(url);
 
-        preview.title =
-          resource.title || 'PDF Preview';
+      preview.title =
+        resource.title || 'PDF Preview';
 
-        preview.loading = 'lazy';
+      preview.loading = 'lazy';
 
-        preview.setAttribute('allow', 'autoplay');
+      preview.setAttribute(
+        'referrerpolicy',
+        'strict-origin-when-cross-origin'
+      );
 
-        preview.setAttribute(
-          'referrerpolicy',
-          'strict-origin-when-cross-origin'
-        );
+      preview.setAttribute('allow', 'autoplay');
 
-        article.appendChild(preview);
-      }
+      article.appendChild(preview);
     }
 
     // =====================================
@@ -578,15 +592,17 @@
     // =====================================
 
     else if (type === 'video') {
-      if (youtubeUrl || driveUrl) {
+      const youtubeEmbed = youtubeUrl
+        ? getYouTubeEmbedUrl(url)
+        : null;
+
+      if (youtubeEmbed || driveUrl) {
         const preview = document.createElement('iframe');
 
         preview.className =
           'learning-resource-video-frame';
 
-        preview.src = youtubeUrl
-          ? getYouTubeEmbedUrl(url)
-          : getDisplayUrl(url);
+        preview.src = youtubeEmbed || getDisplayUrl(url);
 
         preview.title =
           resource.title || 'Video Player';
@@ -634,6 +650,201 @@
     );
 
     return article;
+  };
+
+  // =========================================
+  // FILTER BUTTON STATE
+  // =========================================
+
+  const updateFilterButtons = (activeCategory) => {
+    filterButtons.forEach((button) => {
+      const buttonCategory = normalizeCategory(
+        button.dataset.categoryFilter || 'all'
+      );
+
+      const active = buttonCategory === activeCategory;
+
+      button.classList.toggle('active', active);
+
+      button.setAttribute(
+        'aria-pressed',
+        String(active)
+      );
+    });
+  };
+
+  // =========================================
+  // SEARCH AND RESOURCE FILTERING
+  // =========================================
+
+  const filterLearningResources = () => {
+    if (!learningSection) return;
+
+    const searchText = normalizeText(
+      learningSearch ? learningSearch.value : ''
+    );
+
+    let visibleResources = 0;
+    let matchingCategories = 0;
+
+    categoryLists.forEach((item, categoryName) => {
+      const resources = Array.from(
+        item.list.querySelectorAll('.learning-resource')
+      );
+
+      let matchingResources = 0;
+
+      resources.forEach((resource) => {
+        const matchesSearch =
+          !searchText ||
+          normalizeText(resource.textContent).includes(searchText);
+
+        setHidden(resource, !matchesSearch);
+
+        if (matchesSearch) {
+          matchingResources++;
+        }
+      });
+
+      const isSelected =
+        selectedCategory === 'all' ||
+        categoryName === selectedCategory;
+
+      const showEmpty =
+        resources.length === 0 &&
+        isSelected &&
+        !searchText;
+
+      setHidden(item.emptyMessage, !showEmpty);
+
+      const hasMatches = matchingResources > 0;
+
+      const showView =
+        selectedCategory === 'all'
+          ? hasMatches || showEmpty
+          : categoryName === selectedCategory;
+
+      setHidden(item.view, !showView);
+
+      // Count only the selected category when one is active.
+      if (
+        hasMatches &&
+        (
+          selectedCategory === 'all' ||
+          categoryName === selectedCategory
+        )
+      ) {
+        visibleResources += matchingResources;
+        matchingCategories++;
+      }
+    });
+
+    // =====================================
+    // CATEGORY CARD VISIBILITY
+    // =====================================
+
+    categoryCards.forEach((card) => {
+      const categoryName = getCardCategoryName(card);
+
+      const category = categoryLists.get(categoryName);
+
+      if (!category) {
+        setHidden(card, true);
+        return;
+      }
+
+      const resources = Array.from(
+        category.list.querySelectorAll('.learning-resource')
+      );
+
+      const hasMatches = resources.some(
+        (resource) =>
+          !resource.hidden &&
+          normalizeText(resource.textContent).includes(searchText)
+      );
+
+      const heading = card.querySelector('h3');
+
+      const headingMatches =
+        Boolean(
+          searchText &&
+          heading &&
+          normalizeText(heading.textContent).includes(searchText)
+        );
+
+      const showCard =
+        selectedCategory === 'all' &&
+        (
+          !searchText ||
+          hasMatches ||
+          headingMatches
+        );
+
+      setHidden(card, !showCard);
+    });
+
+    // =====================================
+    // OVERVIEW SEARCH RESULTS
+    // =====================================
+
+    if (searchText && selectedCategory === 'all') {
+      setHidden(learningCategories, true);
+      setHidden(learningCategoryViews, false);
+      setHidden(backWrap, false);
+
+      categoryViews.forEach((view) => {
+        const categoryName = getViewCategoryName(view);
+
+        const category = categoryLists.get(categoryName);
+
+        if (!category) {
+          setHidden(view, true);
+          return;
+        }
+
+        const hasMatches = Array.from(
+          category.list.querySelectorAll('.learning-resource')
+        ).some(
+          (resource) =>
+            !resource.hidden &&
+            normalizeText(resource.textContent).includes(searchText)
+        );
+
+        setHidden(view, !hasMatches);
+      });
+
+    } else if (!searchText && selectedCategory === 'all') {
+      setHidden(learningCategories, false);
+      setHidden(learningCategoryViews, true);
+      setHidden(backWrap, true);
+    }
+
+    // =====================================
+    // STATUS MESSAGE
+    // =====================================
+
+    if (searchText) {
+      if (visibleResources === 0) {
+        setStatus(
+          learningStatus,
+          'No matching resources found.',
+          'info'
+        );
+      } else {
+        setStatus(
+          learningStatus,
+          `${visibleResources} matching resource(s) found in ${matchingCategories} categor(ies).`,
+          'info'
+        );
+      }
+
+    } else {
+      setStatus(
+        learningStatus,
+        `${visibleResources} learning resource(s) available.`,
+        'info'
+      );
+    }
   };
 
   // =========================================
@@ -691,184 +902,6 @@
     updateFilterButtons('all');
 
     filterLearningResources();
-  };
-
-  // =========================================
-  // FILTER BUTTON STATE
-  // =========================================
-
-  const updateFilterButtons = (activeCategory) => {
-    filterButtons.forEach((button) => {
-      const buttonCategory = normalizeCategory(
-        button.dataset.categoryFilter || 'all'
-      );
-
-      const active = buttonCategory === activeCategory;
-
-      button.classList.toggle('active', active);
-
-      button.setAttribute(
-        'aria-pressed',
-        String(active)
-      );
-    });
-  };
-
-  // =========================================
-  // SEARCH AND RESOURCE FILTERING
-  // =========================================
-
-  const filterLearningResources = () => {
-    if (!learningSection) return;
-
-    const searchText = normalizeText(
-      learningSearch ? learningSearch.value : ''
-    );
-
-    let visibleResources = 0;
-    let matchingCategories = 0;
-
-    categoryLists.forEach((item, categoryName) => {
-      const resources = Array.from(
-        item.list.querySelectorAll('.learning-resource')
-      );
-
-      let matchingResources = 0;
-
-      resources.forEach((resource) => {
-        const matchesSearch =
-          !searchText ||
-          normalizeText(resource.textContent).includes(searchText);
-
-        const show = matchesSearch;
-
-        setHidden(resource, !show);
-
-        if (show) {
-          matchingResources++;
-          visibleResources++;
-        }
-      });
-
-      const isSelected =
-        selectedCategory === 'all' ||
-        categoryName === selectedCategory;
-
-      const showEmpty =
-        resources.length === 0 &&
-        isSelected &&
-        !searchText;
-
-      setHidden(item.emptyMessage, !showEmpty);
-
-      const hasMatches = matchingResources > 0;
-
-      const showView =
-        selectedCategory === 'all'
-          ? hasMatches || showEmpty
-          : categoryName === selectedCategory;
-
-      setHidden(item.view, !showView);
-
-      if (hasMatches) {
-        matchingCategories++;
-      }
-    });
-
-    // Category cards are displayed in the overview.
-    categoryCards.forEach((card) => {
-      const categoryName = getCardCategoryName(card);
-
-      const category = categoryLists.get(categoryName);
-
-      if (!category) {
-        setHidden(card, true);
-        return;
-      }
-
-      const resources = Array.from(
-        category.list.querySelectorAll('.learning-resource')
-      );
-
-      const hasMatches = resources.some(
-        (resource) =>
-          !resource.hidden &&
-          normalizeText(resource.textContent).includes(searchText)
-      );
-
-      const heading = card.querySelector('h3');
-
-      const headingMatches =
-        searchText &&
-        heading &&
-        normalizeText(heading.textContent).includes(searchText);
-
-      const showCard =
-        selectedCategory === 'all' &&
-        (
-          !searchText ||
-          hasMatches ||
-          headingMatches
-        );
-
-      setHidden(card, !showCard);
-    });
-
-    // Search results show matching category views.
-    if (searchText && selectedCategory === 'all') {
-      setHidden(learningCategories, true);
-      setHidden(learningCategoryViews, false);
-      setHidden(backWrap, false);
-
-      categoryViews.forEach((view) => {
-        const categoryName = getViewCategoryName(view);
-
-        const category = categoryLists.get(categoryName);
-
-        if (!category) {
-          setHidden(view, true);
-          return;
-        }
-
-        const hasMatches = Array.from(
-          category.list.querySelectorAll('.learning-resource')
-        ).some(
-          (resource) =>
-            !resource.hidden &&
-            normalizeText(resource.textContent).includes(searchText)
-        );
-
-        setHidden(view, !hasMatches);
-      });
-
-    } else if (!searchText && selectedCategory === 'all') {
-      setHidden(learningCategories, false);
-      setHidden(learningCategoryViews, true);
-      setHidden(backWrap, true);
-    }
-
-    if (searchText) {
-      setStatus(
-        learningStatus,
-        `${visibleResources} matching resource(s) found in ${matchingCategories} categor(ies).`,
-        'info'
-      );
-
-      if (visibleResources === 0) {
-        setStatus(
-          learningStatus,
-          'No matching resources found.',
-          'info'
-        );
-      }
-
-    } else {
-      setStatus(
-        learningStatus,
-        `${visibleResources} learning resource(s) available.`,
-        'info'
-      );
-    }
   };
 
   // =========================================
@@ -945,8 +978,6 @@
 
   const loadLearningResources = async () => {
     if (!learningSection) return;
-
-    initializeCategories();
 
     if (!supabaseClient) {
       setStatus(
