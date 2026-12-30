@@ -7,8 +7,12 @@
   // SAIFNEX SUPABASE CONFIGURATION
   // =====================================
 
-  const SUPABASE_URL = 'https://gfzprrxixfmgqrcogbbv.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_yi1kfV-hhuQIRJd8YgLTHw_8x44Osse';
+  const SUPABASE_URL =
+    'https://gfzprrxixfmgqrcogbbv.supabase.co';
+
+  // Add your existing Supabase Publishable Key locally.
+  const SUPABASE_PUBLISHABLE_KEY =
+    'PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE';
 
   // =====================================
   // SUPABASE INITIALIZATION
@@ -24,8 +28,10 @@
         url.protocol === 'https:' &&
         url.hostname.endsWith('.supabase.co') &&
         SUPABASE_PUBLISHABLE_KEY.trim() !== '' &&
-        !SUPABASE_PUBLISHABLE_KEY.includes('YOUR_')
+        !SUPABASE_PUBLISHABLE_KEY.includes('YOUR_') &&
+        !SUPABASE_PUBLISHABLE_KEY.includes('PASTE_')
       );
+
     } catch {
       return false;
     }
@@ -37,6 +43,7 @@
         SUPABASE_URL,
         SUPABASE_PUBLISHABLE_KEY
       );
+
     } catch (error) {
       console.error(
         'SAIFNEX Supabase Initialization Error:',
@@ -57,11 +64,124 @@
       .replace(/\s+/g, ' ');
   };
 
-  const setStatus = (element, message, type = 'info') => {
+  const setStatus = (
+    element,
+    message,
+    type = 'info'
+  ) => {
+
     if (!element) return;
 
     element.textContent = message;
     element.dataset.type = type;
+
+  };
+
+  // =====================================
+  // SAFE RESOURCE URL
+  // =====================================
+
+  const getSafeResourceUrl = (value) => {
+
+    if (!value) return null;
+
+    try {
+
+      const url = new URL(value);
+
+      if (
+        url.protocol !== 'https:' &&
+        url.protocol !== 'http:'
+      ) {
+        return null;
+      }
+
+      if (url.username || url.password) {
+        return null;
+      }
+
+      return url.href;
+
+    } catch {
+      return null;
+    }
+
+  };
+
+  // =====================================
+  // RESOURCE TYPE LABELS
+  // =====================================
+
+  const getResourceTypeLabel = (type) => {
+
+    const value = normalizeText(type);
+
+    const labels = {
+      website: 'Website Link',
+      link: 'Website Link',
+      pdf: 'PDF Document',
+      video: 'Video',
+      article: 'Article',
+      document: 'Document',
+      tool: 'Tool',
+      image: 'Image'
+    };
+
+    return labels[value] || 'Resource';
+
+  };
+
+  // =====================================
+  // RESOURCE TYPE DETECTION
+  // =====================================
+
+  const getResourceDisplayType = (resource) => {
+
+    const type = normalizeText(
+      resource.resource_type
+    );
+
+    const mime = normalizeText(
+      resource.mime_type
+    );
+
+    const fileName = normalizeText(
+      resource.file_name
+    );
+
+    if (
+      type === 'video' ||
+      mime.startsWith('video/') ||
+      /\.(mp4|webm)$/i.test(fileName)
+    ) {
+      return 'video';
+    }
+
+    if (
+      type === 'image' ||
+      mime.startsWith('image/') ||
+      /\.(jpg|jpeg|png|webp)$/i.test(fileName)
+    ) {
+      return 'image';
+    }
+
+    if (
+      type === 'pdf' ||
+      mime === 'application/pdf' ||
+      /\.pdf$/i.test(fileName)
+    ) {
+      return 'pdf';
+    }
+
+    if (
+      type === 'document' ||
+      /\.(doc|docx)$/i.test(fileName)
+    ) {
+      return 'document';
+    }
+
+    return type || 'website';
+
   };
 
   // =====================================
@@ -71,21 +191,29 @@
   const yearElement = document.getElementById('year');
 
   if (yearElement) {
+
     yearElement.textContent = String(
       new Date().getFullYear()
     );
+
   }
 
   // =====================================
   // MOBILE NAVIGATION
   // =====================================
 
-  const menuToggle = document.getElementById('menuToggle');
-  const mainNav = document.getElementById('mainNav');
+  const menuToggle = document.getElementById(
+    'menuToggle'
+  );
+
+  const mainNav = document.getElementById(
+    'mainNav'
+  );
 
   if (menuToggle && mainNav) {
 
     const closeMenu = (returnFocus = false) => {
+
       mainNav.classList.remove('open');
 
       menuToggle.setAttribute(
@@ -101,12 +229,19 @@
       if (returnFocus) {
         menuToggle.focus();
       }
+
     };
 
     const toggleMenu = () => {
-      const isOpen = !mainNav.classList.contains('open');
 
-      mainNav.classList.toggle('open', isOpen);
+      const isOpen = !mainNav.classList.contains(
+        'open'
+      );
+
+      mainNav.classList.toggle(
+        'open',
+        isOpen
+      );
 
       menuToggle.setAttribute(
         'aria-expanded',
@@ -119,6 +254,7 @@
           ? 'Close navigation menu'
           : 'Open navigation menu'
       );
+
     };
 
     menuToggle.addEventListener(
@@ -126,7 +262,9 @@
       toggleMenu
     );
 
-    mainNav.querySelectorAll('a[href^="#"]').forEach((link) => {
+    mainNav.querySelectorAll(
+      'a[href^="#"]'
+    ).forEach((link) => {
 
       link.addEventListener('click', () => {
         closeMenu();
@@ -134,36 +272,45 @@
 
     });
 
-    document.addEventListener('keydown', (event) => {
+    document.addEventListener(
+      'keydown',
+      (event) => {
 
-      if (
-        event.key === 'Escape' &&
-        mainNav.classList.contains('open')
-      ) {
-        closeMenu(true);
+        if (
+          event.key === 'Escape' &&
+          mainNav.classList.contains('open')
+        ) {
+          closeMenu(true);
+        }
+
       }
+    );
 
-    });
+    document.addEventListener(
+      'click',
+      (event) => {
 
-    document.addEventListener('click', (event) => {
+        if (
+          mainNav.classList.contains('open') &&
+          !mainNav.contains(event.target) &&
+          !menuToggle.contains(event.target)
+        ) {
+          closeMenu();
+        }
 
-      if (
-        mainNav.classList.contains('open') &&
-        !mainNav.contains(event.target) &&
-        !menuToggle.contains(event.target)
-      ) {
-        closeMenu();
       }
+    );
 
-    });
+    window.addEventListener(
+      'resize',
+      () => {
 
-    window.addEventListener('resize', () => {
+        if (window.innerWidth > 760) {
+          closeMenu();
+        }
 
-      if (window.innerWidth > 760) {
-        closeMenu();
       }
-
-    });
+    );
 
   }
 
@@ -171,7 +318,9 @@
   // LEARNING HUB ELEMENTS
   // =====================================
 
-  const learningSection = document.getElementById('learning');
+  const learningSection = document.getElementById(
+    'learning'
+  );
 
   const learningSearch = document.getElementById(
     'learningSearch'
@@ -189,7 +338,9 @@
 
   const categoryCards = categoryContainer
     ? Array.from(
-        categoryContainer.querySelectorAll(':scope > .card')
+        categoryContainer.querySelectorAll(
+          ':scope > .card'
+        )
       )
     : [];
 
@@ -206,6 +357,456 @@
   };
 
   // =====================================
+  // COPY RESOURCE LINK
+  // =====================================
+
+  const copyResourceLink = async (
+    url,
+    button
+  ) => {
+
+    if (!url) return;
+
+    const originalText = button.textContent;
+
+    try {
+
+      if (
+        navigator.clipboard &&
+        window.isSecureContext
+      ) {
+
+        await navigator.clipboard.writeText(url);
+
+      } else {
+
+        const temporaryInput =
+          document.createElement('textarea');
+
+        temporaryInput.value = url;
+
+        temporaryInput.style.position = 'fixed';
+        temporaryInput.style.opacity = '0';
+
+        document.body.appendChild(
+          temporaryInput
+        );
+
+        temporaryInput.select();
+
+        const copied = document.execCommand(
+          'copy'
+        );
+
+        temporaryInput.remove();
+
+        if (!copied) {
+          throw new Error('Copy failed.');
+        }
+
+      }
+
+      button.textContent = 'Copied!';
+
+      window.setTimeout(() => {
+        button.textContent = originalText;
+      }, 1800);
+
+    } catch (error) {
+
+      console.error(
+        'SAIFNEX Copy Link Error:',
+        error
+      );
+
+      button.textContent = 'Copy Failed';
+
+      window.setTimeout(() => {
+        button.textContent = originalText;
+      }, 1800);
+
+    }
+
+  };
+
+  // =====================================
+  // RESOURCE ACTION BUTTONS
+  // =====================================
+
+  const createResourceActions = (
+    url,
+    fileName,
+    displayType
+  ) => {
+
+    const actions = document.createElement('div');
+
+    actions.className = 'resource-actions';
+
+    // Open button.
+    const openLink = document.createElement('a');
+
+    openLink.href = url;
+    openLink.target = '_blank';
+    openLink.rel = 'noopener noreferrer';
+    openLink.className = 'resource-link';
+
+    openLink.textContent =
+      displayType === 'video'
+        ? 'Watch Video'
+        : displayType === 'image'
+          ? 'View Image'
+          : displayType === 'pdf'
+            ? 'Open PDF'
+            : 'Open Resource';
+
+    actions.appendChild(openLink);
+
+    // Download button.
+    if (
+      displayType === 'video' ||
+      displayType === 'image' ||
+      displayType === 'pdf' ||
+      displayType === 'document'
+    ) {
+
+      const downloadLink =
+        document.createElement('a');
+
+      downloadLink.href = url;
+
+      downloadLink.className =
+        'resource-download-link';
+
+      downloadLink.textContent = 'Download';
+
+      downloadLink.setAttribute(
+        'download',
+        fileName || ''
+      );
+
+      downloadLink.target = '_blank';
+
+      downloadLink.rel =
+        'noopener noreferrer';
+
+      actions.appendChild(downloadLink);
+
+    }
+
+    // Copy link button.
+    const copyButton =
+      document.createElement('button');
+
+    copyButton.type = 'button';
+
+    copyButton.className =
+      'resource-copy-link';
+
+    copyButton.textContent = 'Copy Link';
+
+    copyButton.addEventListener(
+      'click',
+      () => {
+        copyResourceLink(
+          url,
+          copyButton
+        );
+      }
+    );
+
+    actions.appendChild(copyButton);
+
+    return actions;
+
+  };
+
+  // =====================================
+  // CREATE RESOURCE CARD
+  // =====================================
+
+  const createResourceCard = (resource) => {
+
+    const article = document.createElement(
+      'article'
+    );
+
+    article.className = 'learning-resource';
+
+    const heading = document.createElement('h4');
+
+    heading.textContent =
+      resource.title || 'Untitled Resource';
+
+    const description = document.createElement('p');
+
+    description.textContent =
+      resource.description ||
+      'Explore this useful resource.';
+
+    const type = document.createElement('p');
+
+    type.className = 'resource-type';
+
+    const displayType =
+      getResourceDisplayType(resource);
+
+    type.textContent =
+      'Resource Type: ' +
+      getResourceTypeLabel(displayType);
+
+    article.appendChild(heading);
+    article.appendChild(description);
+    article.appendChild(type);
+
+    // Validate URL.
+    const safeUrl = getSafeResourceUrl(
+      resource.resource_url
+    );
+
+    if (!safeUrl) {
+      return article;
+    }
+
+    // =====================================
+    // VIDEO PLAYER
+    // =====================================
+
+    if (displayType === 'video') {
+
+      const video = document.createElement(
+        'video'
+      );
+
+      video.className = 'learning-resource-video';
+
+      video.controls = true;
+      video.preload = 'metadata';
+      video.playsInline = true;
+
+      video.src = safeUrl;
+
+      video.setAttribute(
+        'aria-label',
+        resource.title || 'Learning video'
+      );
+
+      article.appendChild(video);
+
+    }
+
+    // =====================================
+    // IMAGE DISPLAY
+    // =====================================
+
+    else if (displayType === 'image') {
+
+      const image = document.createElement('img');
+
+      image.className = 'learning-resource-image';
+
+      image.src = safeUrl;
+
+      image.alt =
+        resource.title || 'Learning resource image';
+
+      image.loading = 'lazy';
+
+      image.decoding = 'async';
+
+      article.appendChild(image);
+
+    }
+
+    // =====================================
+    // PDF PREVIEW
+    // =====================================
+
+    else if (displayType === 'pdf') {
+
+      const preview = document.createElement(
+        'iframe'
+      );
+
+      preview.className =
+        'learning-resource-pdf';
+
+      preview.src = safeUrl;
+
+      preview.title =
+        resource.title || 'PDF Preview';
+
+      preview.loading = 'lazy';
+
+      preview.setAttribute(
+        'loading',
+        'lazy'
+      );
+
+      article.appendChild(preview);
+
+    }
+
+    // =====================================
+    // RESOURCE ACTIONS
+    // =====================================
+
+    article.appendChild(
+      createResourceActions(
+        safeUrl,
+        resource.file_name,
+        displayType
+      )
+    );
+
+    return article;
+
+  };
+
+  // =====================================
+  // LOAD LEARNING RESOURCES
+  // =====================================
+
+  const loadLearningResources = async () => {
+
+    if (!learningSection) return;
+
+    if (!supabaseClient) {
+
+      setStatus(
+        learningStatus,
+        'Learning resources are unavailable. Please configure Supabase to load resources.',
+        'error'
+      );
+
+      return;
+
+    }
+
+    setStatus(
+      learningStatus,
+      'Loading learning resources...',
+      'info'
+    );
+
+    try {
+
+      const { data, error } = await supabaseClient
+        .from('learning_resources')
+        .select(
+          'id, title, category, description, resource_url, resource_type, created_at, storage_path, file_name, mime_type, file_size, is_published'
+        )
+        .eq('is_published', true)
+        .order(
+          'created_at',
+          { ascending: false }
+        );
+
+      if (error) {
+        throw error;
+      }
+
+      // Prepare category lists.
+      const categoryLists = new Map();
+
+      categoryCards.forEach((card) => {
+
+        const heading = card.querySelector('h3');
+
+        if (!heading) return;
+
+        const categoryName = normalizeCategory(
+          heading.textContent
+        );
+
+        let list = card.querySelector(
+          '.learning-resource-list'
+        );
+
+        if (!list) {
+
+          list = document.createElement('div');
+
+          list.className =
+            'learning-resource-list';
+
+          card.appendChild(list);
+
+        }
+
+        list.replaceChildren();
+
+        categoryLists.set(
+          categoryName,
+          list
+        );
+
+      });
+
+      // Add resources to matching categories.
+      let displayedCount = 0;
+
+      (data || []).forEach((resource) => {
+
+        const categoryName = normalizeCategory(
+          resource.category
+        );
+
+        const list = categoryLists.get(
+          categoryName
+        );
+
+        if (!list) {
+
+          console.warn(
+            'SAIFNEX: Unknown resource category:',
+            resource.category
+          );
+
+          return;
+
+        }
+
+        list.appendChild(
+          createResourceCard(resource)
+        );
+
+        displayedCount++;
+
+      });
+
+      loadedResourceCount = displayedCount;
+
+      filterLearningResources();
+
+      if (displayedCount === 0) {
+
+        setStatus(
+          learningStatus,
+          'No learning resources available yet.',
+          'info'
+        );
+
+      }
+
+    } catch (error) {
+
+      console.error(
+        'SAIFNEX Learning Hub Error:',
+        error
+      );
+
+      setStatus(
+        learningStatus,
+        'Learning resources could not be loaded. Please check your Supabase table, permissions and internet connection.',
+        'error'
+      );
+
+    }
+
+  };
+
+  // =====================================
   // LEARNING RESOURCE SEARCH & FILTER
   // =====================================
 
@@ -214,7 +815,9 @@
     if (!learningSection) return;
 
     const searchText = normalizeText(
-      learningSearch ? learningSearch.value : ''
+      learningSearch
+        ? learningSearch.value
+        : ''
     );
 
     let visibleResources = 0;
@@ -222,7 +825,9 @@
 
     categoryCards.forEach((categoryCard) => {
 
-      const heading = categoryCard.querySelector('h3');
+      const heading = categoryCard.querySelector(
+        'h3'
+      );
 
       const categoryName = normalizeCategory(
         heading ? heading.textContent : ''
@@ -236,7 +841,6 @@
         '.learning-resource-list'
       );
 
-      // Search category heading and description.
       const categoryText = Array.from(
         categoryCard.children
       )
@@ -250,7 +854,9 @@
 
       const matchesCategoryText =
         !searchText ||
-        normalizeText(categoryText).includes(searchText);
+        normalizeText(categoryText).includes(
+          searchText
+        );
 
       const resources = resourceList
         ? Array.from(
@@ -273,13 +879,16 @@
           resourceText.includes(searchText);
 
         const shouldShowResource =
-          matchesCategory && matchesSearch;
+          matchesCategory &&
+          matchesSearch;
 
         resource.hidden = !shouldShowResource;
 
         if (shouldShowResource) {
+
           matchingResources++;
           visibleResources++;
+
         }
 
       });
@@ -300,7 +909,6 @@
 
     });
 
-    // Update learning status.
     if (learningStatus) {
 
       if (searchText) {
@@ -349,277 +957,49 @@
 
   if (learningSection) {
 
-    const filterButtons = learningSection.querySelectorAll(
-      '.learning-filter'
-    );
+    const filterButtons =
+      learningSection.querySelectorAll(
+        '.learning-filter'
+      );
 
     filterButtons.forEach((button) => {
 
-      button.addEventListener('click', () => {
+      button.addEventListener(
+        'click',
+        () => {
 
-        selectedLearningCategory = normalizeCategory(
-          button.dataset.categoryFilter
-        );
+          selectedLearningCategory =
+            normalizeCategory(
+              button.dataset.categoryFilter
+            );
 
-        filterButtons.forEach((filterButton) => {
+          filterButtons.forEach(
+            (filterButton) => {
 
-          const isActive = filterButton === button;
+              const isActive =
+                filterButton === button;
 
-          filterButton.classList.toggle(
-            'active',
-            isActive
+              filterButton.classList.toggle(
+                'active',
+                isActive
+              );
+
+              filterButton.setAttribute(
+                'aria-pressed',
+                String(isActive)
+              );
+
+            }
           );
 
-          filterButton.setAttribute(
-            'aria-pressed',
-            String(isActive)
-          );
+          filterLearningResources();
 
-        });
-
-        filterLearningResources();
-
-      });
+        }
+      );
 
     });
 
   }
-
-  // =====================================
-  // RESOURCE TYPE LABELS
-  // =====================================
-
-  const getResourceTypeLabel = (type) => {
-
-    const value = normalizeText(type);
-
-    const labels = {
-      website: 'Website Link',
-      link: 'Website Link',
-      pdf: 'PDF',
-      video: 'Video',
-      article: 'Article',
-      document: 'Document',
-      tool: 'Tool'
-    };
-
-    return labels[value] || 'Resource';
-
-  };
-
-  // =====================================
-  // CREATE RESOURCE CARD
-  // =====================================
-
-  const createResourceCard = (resource) => {
-
-    const article = document.createElement('article');
-
-    article.className = 'learning-resource';
-
-    const heading = document.createElement('h4');
-
-    heading.textContent =
-      resource.title || 'Untitled Resource';
-
-    const description = document.createElement('p');
-
-    description.textContent =
-      resource.description ||
-      'Explore this useful resource.';
-
-    const type = document.createElement('p');
-
-    type.className = 'resource-type';
-
-    type.textContent =
-      'Resource Type: ' +
-      getResourceTypeLabel(resource.resource_type);
-
-    article.appendChild(heading);
-    article.appendChild(description);
-    article.appendChild(type);
-
-    // Validate resource URL before creating a link.
-    if (resource.resource_url) {
-
-      try {
-
-        const url = new URL(resource.resource_url);
-
-        const isSafeProtocol =
-          url.protocol === 'https:' ||
-          url.protocol === 'http:';
-
-        const hasNoCredentials =
-          !url.username &&
-          !url.password;
-
-        if (isSafeProtocol && hasNoCredentials) {
-
-          const link = document.createElement('a');
-
-          link.href = url.href;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.className = 'resource-link';
-          link.textContent = 'Open Resource';
-
-          article.appendChild(link);
-
-        }
-
-      } catch (error) {
-
-        console.warn(
-          'SAIFNEX: Invalid resource URL.',
-          error
-        );
-
-      }
-
-    }
-
-    return article;
-
-  };
-
-  // =====================================
-  // LOAD LEARNING RESOURCES
-  // =====================================
-
-  const loadLearningResources = async () => {
-
-    if (!learningSection) return;
-
-    if (!supabaseClient) {
-
-      setStatus(
-        learningStatus,
-        'Learning resources are unavailable. Please configure Supabase to load resources.',
-        'error'
-      );
-
-      return;
-
-    }
-
-    setStatus(
-      learningStatus,
-      'Loading learning resources...',
-      'info'
-    );
-
-    try {
-
-      const { data, error } = await supabaseClient
-        .from('learning_resources')
-        .select(
-          'id, title, category, description, resource_url, resource_type, created_at'
-        )
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        throw error;
-      }
-
-      // Prepare category lists.
-      const categoryLists = new Map();
-
-      categoryCards.forEach((card) => {
-
-        const heading = card.querySelector('h3');
-
-        if (!heading) return;
-
-        const categoryName = normalizeCategory(
-          heading.textContent
-        );
-
-        let list = card.querySelector(
-          '.learning-resource-list'
-        );
-
-        if (!list) {
-
-          list = document.createElement('div');
-
-          list.className = 'learning-resource-list';
-
-          card.appendChild(list);
-
-        }
-
-        list.replaceChildren();
-
-        categoryLists.set(
-          categoryName,
-          list
-        );
-
-      });
-
-      // Add resources to matching categories.
-      let displayedCount = 0;
-
-      (data || []).forEach((resource) => {
-
-        const categoryName = normalizeCategory(
-          resource.category
-        );
-
-        const list = categoryLists.get(categoryName);
-
-        if (!list) {
-
-          console.warn(
-            'SAIFNEX: Unknown resource category:',
-            resource.category
-          );
-
-          return;
-
-        }
-
-        list.appendChild(
-          createResourceCard(resource)
-        );
-
-        displayedCount++;
-
-      });
-
-      loadedResourceCount = displayedCount;
-
-      // Apply currently selected filters.
-      filterLearningResources();
-
-      if (displayedCount === 0) {
-
-        setStatus(
-          learningStatus,
-          'No learning resources available yet.',
-          'info'
-        );
-
-      }
-
-    } catch (error) {
-
-      console.error(
-        'SAIFNEX Learning Hub Error:',
-        error
-      );
-
-      setStatus(
-        learningStatus,
-        'Learning resources could not be loaded. Please check your Supabase table, permissions and internet connection.',
-        'error'
-      );
-
-    }
-
-  };
 
   loadLearningResources();
 
@@ -671,7 +1051,9 @@
 
         }
 
-        const formData = new FormData(contactForm);
+        const formData = new FormData(
+          contactForm
+        );
 
         const messageData = {
 
@@ -693,7 +1075,6 @@
 
         };
 
-        // Basic client-side validation.
         if (
           !messageData.full_name ||
           !messageData.email ||
@@ -764,7 +1145,9 @@
           if (submitButton) {
 
             submitButton.disabled = false;
-            submitButton.textContent = originalButtonText;
+
+            submitButton.textContent =
+              originalButtonText;
 
           }
 
@@ -773,7 +1156,6 @@
       }
     );
 
-    // Explain missing configuration before submission.
     if (!supabaseClient) {
 
       setStatus(
@@ -790,26 +1172,40 @@
   // SAIFNEX AI ASSISTANT
   // =====================================
 
-  const aiChatForm = document.getElementById('aiChatForm');
-  const aiChatInput = document.getElementById('aiChatInput');
-  const aiChatMessages = document.getElementById('aiChatMessages');
-  const aiSendButton = document.getElementById('aiSendButton');
-  const aiChatStatus = document.getElementById('aiChatStatus');
+  const aiChatForm = document.getElementById(
+    'aiChatForm'
+  );
+
+  const aiChatInput = document.getElementById(
+    'aiChatInput'
+  );
+
+  const aiChatMessages = document.getElementById(
+    'aiChatMessages'
+  );
+
+  const aiSendButton = document.getElementById(
+    'aiSendButton'
+  );
+
+  const aiChatStatus = document.getElementById(
+    'aiChatStatus'
+  );
 
   const AI_ASSISTANT_ENABLED = false;
 
-if (
+  if (
     AI_ASSISTANT_ENABLED &&
     aiChatForm &&
     aiChatInput &&
     aiChatMessages &&
     aiSendButton
-){
+  ) {
 
-    // Conversation remains in the current page session.
     const aiConversation = [];
 
     const MAX_MESSAGE_LENGTH = 1200;
+
     const MAX_HISTORY_MESSAGES = 12;
 
     let aiIsSending = false;
@@ -820,43 +1216,55 @@ if (
       'info'
     );
 
-    // Create chat message safely using textContent.
-    const addAIMessage = (role, message) => {
+    const addAIMessage = (
+      role,
+      message
+    ) => {
 
-      const messageElement = document.createElement('div');
+      const messageElement =
+        document.createElement('div');
 
       messageElement.className =
         role === 'user'
           ? 'ai-message ai-message-user'
           : 'ai-message ai-message-assistant';
 
-      const avatar = document.createElement('div');
+      const avatar =
+        document.createElement('div');
 
-      avatar.className = 'ai-message-avatar';
+      avatar.className =
+        'ai-message-avatar';
 
       avatar.textContent =
-        role === 'user' ? 'You' : 'SN';
+        role === 'user'
+          ? 'You'
+          : 'SN';
 
-      const content = document.createElement('div');
+      const content =
+        document.createElement('div');
 
-      content.className = 'ai-message-content';
+      content.className =
+        'ai-message-content';
 
       content.textContent = message;
 
       messageElement.appendChild(avatar);
       messageElement.appendChild(content);
 
-      aiChatMessages.appendChild(messageElement);
+      aiChatMessages.appendChild(
+        messageElement
+      );
 
       aiChatMessages.scrollTop =
         aiChatMessages.scrollHeight;
 
     };
 
-    // Send message to the Supabase Edge Function.
     const sendAIMessage = async (message) => {
 
-      const cleanMessage = String(message || '')
+      const cleanMessage = String(
+        message || ''
+      )
         .trim()
         .slice(0, MAX_MESSAGE_LENGTH);
 
@@ -881,7 +1289,10 @@ if (
       aiSendButton.disabled = true;
       aiChatInput.disabled = true;
 
-      addAIMessage('user', cleanMessage);
+      addAIMessage(
+        'user',
+        cleanMessage
+      );
 
       aiChatInput.value = '';
 
@@ -898,34 +1309,40 @@ if (
 
       try {
 
-        // Keep only the latest conversation messages.
         const messages = aiConversation.slice(
           -MAX_HISTORY_MESSAGES
         );
 
-        const { data, error } = await supabaseClient.functions.invoke(
-          'saifnex-ai',
-          {
-            body: {
-              messages
+        const { data, error } =
+          await supabaseClient.functions.invoke(
+            'saifnex-ai',
+            {
+              body: {
+                messages
+              }
             }
-          }
-        );
+          );
 
         if (error) {
           throw error;
         }
 
         const reply =
-          data && typeof data.reply === 'string'
+          data &&
+          typeof data.reply === 'string'
             ? data.reply.trim()
             : '';
 
         if (!reply) {
-          throw new Error('Empty AI response.');
+          throw new Error(
+            'Empty AI response.'
+          );
         }
 
-        addAIMessage('assistant', reply);
+        addAIMessage(
+          'assistant',
+          reply
+        );
 
         aiConversation.push({
           role: 'assistant',
@@ -945,7 +1362,6 @@ if (
           error
         );
 
-        // Remove the failed user message from conversation history.
         aiConversation.pop();
 
         addAIMessage(
@@ -972,36 +1388,39 @@ if (
 
     };
 
-    // Chat form submission.
     aiChatForm.addEventListener(
       'submit',
       async (event) => {
 
         event.preventDefault();
 
-        await sendAIMessage(aiChatInput.value);
+        await sendAIMessage(
+          aiChatInput.value
+        );
 
       }
     );
 
-    // Quick prompt buttons.
-    document.querySelectorAll('[data-ai-prompt]').forEach(
-      (button) => {
+    document.querySelectorAll(
+      '[data-ai-prompt]'
+    ).forEach((button) => {
 
-        button.addEventListener('click', async () => {
+      button.addEventListener(
+        'click',
+        async () => {
 
-          const prompt = button.dataset.aiPrompt || '';
+          const prompt =
+            button.dataset.aiPrompt || '';
 
           if (prompt.trim()) {
             await sendAIMessage(prompt);
           }
 
-        });
+        }
+      );
 
-      }
-    );
+    });
 
-    // Enter to send, Shift + Enter for a new line.
     aiChatInput.addEventListener(
       'keydown',
       (event) => {
@@ -1014,7 +1433,10 @@ if (
 
           event.preventDefault();
 
-          if (typeof aiChatForm.requestSubmit === 'function') {
+          if (
+            typeof aiChatForm.requestSubmit ===
+            'function'
+          ) {
             aiChatForm.requestSubmit();
           }
 
