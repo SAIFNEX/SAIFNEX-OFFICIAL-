@@ -651,3 +651,80 @@
   box-shadow: none;
 }
 
+/* =========================================
+   SAIFNEX - PROFESSIONAL RESOURCE ACTIONS
+========================================= */
+
+/* EDIT BUTTON */
+
+.admin-page .edit-btn,
+#resourcesList .card > button:not(.delete-btn) {
+  min-height: 42px;
+  padding: 10px 19px;
+  color: #ffffff;
+  background: linear-gradient(110deg, #087dff, #0755c9);
+  border: 1px solid rgba(34, 199, 255, 0.35);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(8, 125, 255, 0.12);
+  transition: all 0.2s ease;
+}
+
+.admin-page .edit-btn:hover,
+#resourcesList .card > button:not(.delete-btn):hover {
+  background: linear-gradient(110deg, #22c7ff, #087dff);
+  box-shadow: 0 7px 20px rgba(8, 125, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+/* DELETE BUTTON */
+
+.admin-page .delete-btn {
+  min-height: 42px;
+  padding: 10px 19px;
+  color: #ffffff;
+  background: linear-gradient(110deg, #ef4444, #991b1b);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.12);
+  transition: all 0.2s ease;
+}
+
+.admin-page .delete-btn:hover {
+  background: linear-gradient(110deg, #ff5555, #c62828);
+  box-shadow: 0 7px 20px rgba(239, 68, 68, 0.25);
+  transform: translateY(-2px);
+}
+
+/* BUTTON ACTIVE AND DISABLED STATES */
+
+.admin-page .edit-btn:active,
+.admin-page .delete-btn:active {
+  transform: translateY(0);
+}
+
+.admin-page .edit-btn:disabled,
+.admin-page .delete-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* MOBILE ACTION BUTTONS */
+
+@media (max-width: 600px) {
+  #resourcesList .card > button {
+    width: 100%;
+    min-height: 45px;
+    margin: 8px 0 0;
+  }
+}
+
