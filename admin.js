@@ -2,10 +2,9 @@
 'use strict';
 
 (() => {
-  // =====================================================
+  // =========================================
   // SAIFNEX ADMIN DASHBOARD
-  // External Links Resource Management System
-  // =====================================================
+  // =========================================
 
   const SUPABASE_URL =
     'https://gfzprrxixfmgqrcogbbv.supabase.co';
@@ -13,7 +12,8 @@
   const SUPABASE_PUBLISHABLE_KEY =
     'sb_publishable_yi1kfV-hhuQIRJd8YgLTHw_8x44Osse';
 
-  const BUCKET_NAME = 'saifnex-media';
+  const TABLE_RESOURCES = 'learning_resources';
+  const TABLE_CONTACTS = 'contacts';
 
   const CATEGORIES = [
     'Notes & PDFs',
@@ -24,137 +24,87 @@
     'Tips & Resources'
   ];
 
-  const RESOURCE_TYPES = [
-    'link',
-    'pdf',
-    'video'
-  ];
+  const RESOURCE_TYPES = ['link', 'pdf', 'video'];
 
-  // =====================================================
-  // SUPABASE INITIALIZATION
-  // =====================================================
+  const RESOURCE_COLUMNS =
+    'id, created_at, title, category, description, resource_url, resource_type';
 
-  let supabaseClient = null;
+  // =========================================
+  // INITIALIZATION
+  // =========================================
 
-  try {
-    if (
-      window.supabase &&
-      SUPABASE_URL.startsWith('https://') &&
-      SUPABASE_PUBLISHABLE_KEY.length > 20
-    ) {
-      supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_PUBLISHABLE_KEY
-      );
-    }
-  } catch (error) {
-    console.error('SAIFNEX Supabase Initialization:', error);
+  if (!window.supabase) {
+    console.error('SAIFNEX: Supabase library not loaded.');
+    return;
   }
 
-  // =====================================================
-  // ELEMENT REFERENCES
-  // =====================================================
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  const $ = (id) => document.getElementById(id);
 
   const el = {
-    loginSection: document.getElementById('adminLoginSection'),
-    loginForm: document.getElementById('adminLoginForm'),
-    email: document.getElementById('adminEmail'),
-    password: document.getElementById('adminPassword'),
-    loginButton: document.getElementById('adminLoginButton'),
-    loginStatus: document.getElementById('loginStatus'),
+    loginSection: $('adminLoginSection'),
+    loginForm: $('adminLoginForm'),
+    email: $('adminEmail'),
+    password: $('adminPassword'),
+    loginButton: $('adminLoginButton'),
+    loginStatus: $('loginStatus'),
 
-    dashboard: document.getElementById('adminDashboard'),
-    totalMessages: document.getElementById('totalMessages'),
-    unreadMessages: document.getElementById('unreadMessages'),
+    dashboard: $('adminDashboard'),
+    totalMessages: $('totalMessages'),
+    unreadMessages: $('unreadMessages'),
 
-    resourceForm: document.getElementById('resourceForm'),
-    resourceTitle: document.getElementById('resourceTitle'),
-    resourceCategory: document.getElementById('resourceCategory'),
-    resourceDescription: document.getElementById('resourceDescription'),
-    resourceUrl: document.getElementById('resourceUrl'),
-    resourceType: document.getElementById('resourceType'),
-    resourceFile: document.getElementById('resourceFile'),
-    uploadProgress: document.getElementById('uploadProgress'),
-    resourceSubmit: document.getElementById('resourceSubmit'),
-    resourceStatus: document.getElementById('resourceStatus'),
-    resourcesList: document.getElementById('resourcesList'),
+    resourceForm: $('resourceForm'),
+    resourceTitle: $('resourceTitle'),
+    resourceCategory: $('resourceCategory'),
+    resourceDescription: $('resourceDescription'),
+    resourceUrl: $('resourceUrl'),
+    resourceType: $('resourceType'),
+    resourceFile: $('resourceFile'),
+    uploadProgress: $('uploadProgress'),
+    resourceSubmit: $('resourceSubmit'),
+    resourceStatus: $('resourceStatus'),
+    resourcesList: $('resourcesList'),
 
-    refreshMessages: document.getElementById('refreshMessages'),
-    dashboardStatus: document.getElementById('dashboardStatus'),
-    messageSearch: document.getElementById('messageSearch'),
-    messagesList: document.getElementById('messagesList'),
+    refreshMessages: $('refreshMessages'),
+    dashboardStatus: $('dashboardStatus'),
+    messageSearch: $('messageSearch'),
+    messagesList: $('messagesList'),
 
-    logout: document.getElementById('adminLogout')
+    logout: $('adminLogout')
   };
 
-  // =====================================================
-  // APPLICATION STATE
-  // =====================================================
-
-  let currentUser = null;
-  let resources = [];
-  let messages = [];
-
-  // Will be set to false if contacts.is_read is unavailable.
+  let currentMessages = [];
   let supportsReadStatus = true;
+  let loadingMessages = false;
+  let loadingResources = false;
 
-  let isSavingResource = false;
-  let isLoadingDashboard = false;
-
-  // =====================================================
+  // =========================================
   // GENERAL HELPERS
-  // =====================================================
+  // =========================================
 
   function setStatus(element, message, type = 'info') {
     if (!element) return;
 
     element.textContent = message;
-    element.dataset.type = type;
+    element.dataset.status = type;
   }
 
-  function setButtonLoading(button, loading, normalText) {
+  function setLoading(button, loading, loadingText, originalText) {
     if (!button) return;
 
     button.disabled = loading;
-    button.textContent = loading
-      ? 'Please wait...'
-      : normalText;
-  }
-
-  function normalizeText(value) {
-    return String(value || '')
-      .normalize('NFKC')
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, ' ');
-  }
-
-  function safeUrl(value) {
-    try {
-      const url = new URL(String(value || '').trim());
-
-      if (
-        !['http:', 'https:'].includes(url.protocol) ||
-        url.username ||
-        url.password
-      ) {
-        return null;
-      }
-
-      return url.href;
-    } catch {
-      return null;
-    }
+    button.textContent = loading ? loadingText : originalText;
   }
 
   function createElement(tag, className, text) {
     const node = document.createElement(tag);
 
     if (className) node.className = className;
-
-    if (text !== undefined && text !== null) {
-      node.textContent = String(text);
-    }
+    if (text !== undefined) node.textContent = text;
 
     return node;
   }
@@ -171,411 +121,38 @@
     return date.toLocaleString();
   }
 
-  function showLogin() {
-    if (el.loginSection) el.loginSection.hidden = false;
-    if (el.dashboard) el.dashboard.hidden = true;
-  }
+  function isValidUrl(value) {
+    try {
+      const url = new URL(value);
 
-  function showDashboard() {
-    if (el.loginSection) el.loginSection.hidden = true;
-    if (el.dashboard) el.dashboard.hidden = false;
-  }
-
-  function clearLoginForm() {
-    if (el.loginForm) el.loginForm.reset();
-  }
-
-  // =====================================================
-  // EXTERNAL LINK ONLY MODE
-  // =====================================================
-
-  function configureExternalLinkMode() {
-    if (el.resourceFile) {
-      el.resourceFile.value = '';
-      el.resourceFile.disabled = true;
-      el.resourceFile.required = false;
-      el.resourceFile.hidden = true;
-    }
-
-    if (el.uploadProgress) {
-      el.uploadProgress.hidden = true;
-    }
-
-    if (el.resourceUrl) {
-      el.resourceUrl.required = true;
-      el.resourceUrl.placeholder =
-        'Paste a public Google Drive, YouTube, or website URL';
-    }
-  }
-
-  // =====================================================
-  // ADMIN AUTHORIZATION
-  // =====================================================
-
-  function isAuthorizedAdmin(user) {
-    return Boolean(
-      user &&
-      user.app_metadata &&
-      user.app_metadata.role === 'admin'
-    );
-  }
-
-  async function handleUnauthorizedUser() {
-    currentUser = null;
-    showLogin();
-
-    setStatus(
-      el.loginStatus,
-      'This account does not have administrator access.',
-      'error'
-    );
-
-    if (supabaseClient) {
-      await supabaseClient.auth.signOut();
-    }
-  }
-
-  async function establishAdminSession(user) {
-    if (!isAuthorizedAdmin(user)) {
-      await handleUnauthorizedUser();
+      return (
+        url.protocol === 'https:' ||
+        url.protocol === 'http:'
+      );
+    } catch {
       return false;
     }
-
-    currentUser = user;
-    showDashboard();
-
-    setStatus(
-      el.loginStatus,
-      '',
-      'info'
-    );
-
-    await loadDashboardData();
-
-    return true;
   }
 
-  // =====================================================
-  // LOGIN
-  // =====================================================
-
-  if (el.loginForm) {
-    el.loginForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-
-      if (!supabaseClient) {
-        setStatus(
-          el.loginStatus,
-          'Supabase is not configured correctly.',
-          'error'
-        );
-        return;
-      }
-
-      const email = String(el.email?.value || '').trim();
-      const password = String(el.password?.value || '');
-
-      if (!email || !password) {
-        setStatus(
-          el.loginStatus,
-          'Please enter your email and password.',
-          'error'
-        );
-        return;
-      }
-
-      setButtonLoading(
-        el.loginButton,
-        true,
-        'Login'
-      );
-
-      setStatus(
-        el.loginStatus,
-        'Verifying administrator account...',
-        'info'
-      );
-
-      try {
-        const { data, error } =
-          await supabaseClient.auth.signInWithPassword({
-            email,
-            password
-          });
-
-        if (error) throw error;
-
-        if (!isAuthorizedAdmin(data.user)) {
-          await handleUnauthorizedUser();
-          return;
-        }
-
-        await establishAdminSession(data.user);
-        clearLoginForm();
-
-      } catch (error) {
-        console.error('SAIFNEX Admin Login:', error);
-
-        setStatus(
-          el.loginStatus,
-          'Login failed. Please check your credentials and try again.',
-          'error'
-        );
-      } finally {
-        setButtonLoading(
-          el.loginButton,
-          false,
-          'Login'
-        );
-      }
-    });
+  function normalizeText(value) {
+    return String(value || '').trim();
   }
 
-  // =====================================================
-  // SESSION RESTORATION
-  // =====================================================
+  function makeExternalLink(url, label) {
+    const link = createElement('a', '', label);
 
-  async function restoreSession() {
-    if (!supabaseClient) {
-      showLogin();
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
 
-      setStatus(
-        el.loginStatus,
-        'Unable to connect to Supabase.',
-        'error'
-      );
-
-      return;
-    }
-
-    try {
-      const { data, error } =
-        await supabaseClient.auth.getSession();
-
-      if (error) throw error;
-
-      const user = data.session?.user;
-
-      if (!user) {
-        showLogin();
-        return;
-      }
-
-      await establishAdminSession(user);
-
-    } catch (error) {
-      console.error('SAIFNEX Session Error:', error);
-
-      showLogin();
-
-      setStatus(
-        el.loginStatus,
-        'Could not restore your admin session. Please log in again.',
-        'error'
-      );
-    }
+    return link;
   }
 
-  // =====================================================
-  // DASHBOARD DATA
-  // =====================================================
-
-  async function loadDashboardData() {
-    if (!supabaseClient || !currentUser || isLoadingDashboard) {
-      return;
-    }
-
-    isLoadingDashboard = true;
-
-    setStatus(
-      el.dashboardStatus,
-      'Loading dashboard...',
-      'info'
-    );
-
-    try {
-      await Promise.all([
-        loadResources(),
-        loadMessages()
-      ]);
-
-      updateDashboardStats();
-
-      setStatus(
-        el.dashboardStatus,
-        'Dashboard data loaded.',
-        'success'
-      );
-
-    } catch (error) {
-      console.error('SAIFNEX Dashboard Error:', error);
-
-      setStatus(
-        el.dashboardStatus,
-        'Some dashboard information could not be loaded.',
-        'error'
-      );
-    } finally {
-      isLoadingDashboard = false;
-    }
-  }
-
-  // =====================================================
-  // RESOURCE VALIDATION
-  // =====================================================
-
-  function validateResource(data) {
-    if (!data.title) {
-      return 'Please enter a resource title.';
-    }
-
-    if (!CATEGORIES.includes(data.category)) {
-      return 'Please select a valid category.';
-    }
-
-    if (!RESOURCE_TYPES.includes(data.resource_type)) {
-      return 'Please select a valid resource type.';
-    }
-
-    if (!data.resource_url) {
-      return 'Please enter a resource URL.';
-    }
-
-    if (!safeUrl(data.resource_url)) {
-      return 'Please enter a valid HTTP or HTTPS URL.';
-    }
-
-    return null;
-  }
-
-  // =====================================================
-  // ADD RESOURCE
-  // =====================================================
-
-  if (el.resourceForm) {
-    el.resourceForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-
-      if (!supabaseClient || !currentUser) {
-        setStatus(
-          el.resourceStatus,
-          'Please log in as an administrator first.',
-          'error'
-        );
-        return;
-      }
-
-      if (isSavingResource) return;
-
-      const resourceData = {
-        title: String(el.resourceTitle?.value || '').trim(),
-        category: String(el.resourceCategory?.value || '').trim(),
-        description: String(el.resourceDescription?.value || '').trim(),
-        resource_url: String(el.resourceUrl?.value || '').trim(),
-        resource_type: String(el.resourceType?.value || '').trim()
-      };
-
-      const validationError = validateResource(resourceData);
-
-      if (validationError) {
-        setStatus(
-          el.resourceStatus,
-          validationError,
-          'error'
-        );
-        return;
-      }
-
-      isSavingResource = true;
-
-      setButtonLoading(
-        el.resourceSubmit,
-        true,
-        'Add Resource'
-      );
-
-      setStatus(
-        el.resourceStatus,
-        'Adding resource...',
-        'info'
-      );
-
-      try {
-        // Only confirmed learning_resources columns are inserted.
-        const { data, error } = await supabaseClient
-          .from('learning_resources')
-          .insert([resourceData])
-          .select(
-            'id, created_at, title, category, description, resource_url, resource_type'
-          );
-
-        if (error) throw error;
-
-        if (data?.length) {
-          resources.unshift(data[0]);
-          renderResources();
-        } else {
-          await loadResources();
-        }
-
-        el.resourceForm.reset();
-
-        setStatus(
-          el.resourceStatus,
-          'Resource added successfully.',
-          'success'
-        );
-
-      } catch (error) {
-        console.error('SAIFNEX Add Resource:', error);
-
-        setStatus(
-          el.resourceStatus,
-          'Could not add resource. Check the database permissions and try again.',
-          'error'
-        );
-      } finally {
-        isSavingResource = false;
-
-        setButtonLoading(
-          el.resourceSubmit,
-          false,
-          'Add Resource'
-        );
-      }
-    });
-  }
-
-  // =====================================================
-  // LOAD RESOURCES
-  // =====================================================
-
-  async function loadResources() {
-    if (!supabaseClient || !el.resourcesList) return;
-
-    const { data, error } = await supabaseClient
-      .from('learning_resources')
-      .select(
-        'id, created_at, title, category, description, resource_url, resource_type'
-      )
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-
-    resources = data || [];
-
-    renderResources();
-  }
-
-  // =====================================================
-  // RESOURCE CARD
-  // =====================================================
-
-  function createActionButton(label, className, callback) {
+  function createActionButton(text, className, callback) {
     const button = createElement(
       'button',
       className,
-      label
+      text
     );
 
     button.type = 'button';
@@ -584,251 +161,603 @@
     return button;
   }
 
-  function renderResourceCard(resource) {
-    const card = createElement(
-      'article',
-      'admin-resource-card'
-    );
+  // =========================================
+  // EXTERNAL URL ONLY MODE
+  // =========================================
 
-    const heading = createElement(
-      'h3',
-      'admin-resource-title',
-      resource.title || 'Untitled Resource'
-    );
+  function configureExternalLinksOnly() {
+    if (el.resourceFile) {
+      const fileGroup = el.resourceFile.closest('.form-group');
 
-    const category = createElement(
-      'p',
-      'admin-resource-category',
-      `Category: ${resource.category || 'Not specified'}`
-    );
+      if (fileGroup) {
+        fileGroup.hidden = true;
+      }
 
-    const type = createElement(
-      'p',
-      'admin-resource-type',
-      `Type: ${resource.resource_type || 'link'}`
-    );
-
-    const description = createElement(
-      'p',
-      'admin-resource-description',
-      resource.description || 'No description provided.'
-    );
-
-    const date = createElement(
-      'small',
-      'admin-resource-date',
-      formatDate(resource.created_at)
-    );
-
-    card.append(
-      heading,
-      category,
-      type,
-      description,
-      date
-    );
-
-    const url = safeUrl(resource.resource_url);
-
-    if (url) {
-      const openLink = createElement(
-        'a',
-        'admin-resource-open',
-        'Open Resource'
-      );
-
-      openLink.href = url;
-      openLink.target = '_blank';
-      openLink.rel = 'noopener noreferrer';
-
-      card.appendChild(openLink);
+      el.resourceFile.disabled = true;
+      el.resourceFile.required = false;
+      el.resourceFile.value = '';
     }
 
-    const actions = createElement(
-      'div',
-      'admin-resource-actions'
+    if (el.uploadProgress) {
+      el.uploadProgress.hidden = true;
+    }
+
+    const note = createElement(
+      'p',
+      'contact-status',
+      'Direct file uploads are disabled. Add a public Google Drive, YouTube, or other resource URL above.'
     );
 
-    actions.appendChild(
-      createActionButton(
-        'Edit',
-        'admin-edit-button',
-        () => editResource(resource)
-      )
-    );
+    if (el.resourceForm) {
+      const existingNote = el.resourceForm.querySelector(
+        '[data-external-link-note]'
+      );
 
-    actions.appendChild(
-      createActionButton(
-        'Delete',
-        'admin-delete-button',
-        () => deleteResource(resource)
-      )
-    );
-
-    card.appendChild(actions);
-
-    return card;
+      if (!existingNote && el.resourceType) {
+        note.dataset.externalLinkNote = 'true';
+        el.resourceType.closest('.form-group')?.after(note);
+      }
+    }
   }
 
-  function renderResources() {
+  // =========================================
+  // AUTHENTICATION
+  // =========================================
+
+  function showLogin(message = '') {
+    if (el.loginSection) {
+      el.loginSection.hidden = false;
+    }
+
+    if (el.dashboard) {
+      el.dashboard.hidden = true;
+    }
+
+    setStatus(el.loginStatus, message);
+  }
+
+  function showDashboard() {
+    if (el.loginSection) {
+      el.loginSection.hidden = true;
+    }
+
+    if (el.dashboard) {
+      el.dashboard.hidden = false;
+    }
+  }
+
+  async function verifyAdmin(user) {
+    return Boolean(
+      user &&
+      user.app_metadata &&
+      user.app_metadata.role === 'admin'
+    );
+  }
+
+  async function rejectUnauthorizedUser() {
+    await db.auth.signOut();
+    showLogin('Access denied. Admin permissions are required.');
+  }
+
+  async function handleLogin(event) {
+    event.preventDefault();
+
+    const email = normalizeText(el.email?.value);
+    const password = el.password?.value || '';
+
+    if (!email || !password) {
+      setStatus(
+        el.loginStatus,
+        'Please enter your email and password.',
+        'error'
+      );
+      return;
+    }
+
+    setLoading(
+      el.loginButton,
+      true,
+      'Signing in...',
+      'Login to Dashboard'
+    );
+
+    setStatus(el.loginStatus, 'Verifying admin access...');
+
+    try {
+      const { data, error } = await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      const user = data.user;
+
+      if (!(await verifyAdmin(user))) {
+        await rejectUnauthorizedUser();
+        return;
+      }
+
+      el.loginForm?.reset();
+      showDashboard();
+
+      setStatus(el.dashboardStatus, 'Admin login successful.');
+
+      await loadDashboardData();
+
+    } catch (error) {
+      console.error('SAIFNEX login error:', error);
+
+      setStatus(
+        el.loginStatus,
+        error.message || 'Login failed. Please try again.',
+        'error'
+      );
+
+    } finally {
+      setLoading(
+        el.loginButton,
+        false,
+        'Signing in...',
+        'Login to Dashboard'
+      );
+    }
+  }
+
+  async function restoreSession() {
+    try {
+      const { data, error } = await db.auth.getSession();
+
+      if (error) throw error;
+
+      const session = data.session;
+
+      if (!session) {
+        showLogin();
+        return;
+      }
+
+      if (!(await verifyAdmin(session.user))) {
+        await rejectUnauthorizedUser();
+        return;
+      }
+
+      showDashboard();
+      await loadDashboardData();
+
+    } catch (error) {
+      console.error('SAIFNEX session error:', error);
+      showLogin('Unable to restore your session. Please log in again.');
+    }
+  }
+
+  async function logout() {
+    setLoading(el.logout, true, 'Logging out...', 'Logout');
+
+    try {
+      const { error } = await db.auth.signOut();
+
+      if (error) throw error;
+
+      currentMessages = [];
+      showLogin('You have been logged out successfully.');
+
+    } catch (error) {
+      console.error('SAIFNEX logout error:', error);
+
+      setStatus(
+        el.dashboardStatus,
+        error.message || 'Logout failed.',
+        'error'
+      );
+
+    } finally {
+      setLoading(el.logout, false, 'Logging out...', 'Logout');
+    }
+  }
+
+  // =========================================
+  // AUTHORIZATION CHECK
+  // =========================================
+
+  async function requireAdmin() {
+    const { data, error } = await db.auth.getUser();
+
+    if (error || !(await verifyAdmin(data?.user))) {
+      await rejectUnauthorizedUser();
+      return false;
+    }
+
+    return true;
+  }
+
+  // =========================================
+  // DASHBOARD DATA
+  // =========================================
+
+  async function loadDashboardData() {
+    if (!(await requireAdmin())) return;
+
+    await Promise.allSettled([
+      loadResources(),
+      loadMessages()
+    ]);
+  }
+
+  // =========================================
+  // RESOURCE MANAGEMENT
+  // =========================================
+
+  function validateResource(data) {
+    if (!data.title || data.title.length > 150) {
+      return 'Enter a valid resource title (maximum 150 characters).';
+    }
+
+    if (!CATEGORIES.includes(data.category)) {
+      return 'Please select a valid category.';
+    }
+
+    if (!RESOURCE_TYPES.includes(data.type)) {
+      return 'Please select a valid resource type.';
+    }
+
+    if (!data.url || !isValidUrl(data.url)) {
+      return 'Enter a valid public HTTP or HTTPS resource URL.';
+    }
+
+    if (data.description.length > 1000) {
+      return 'Description cannot exceed 1000 characters.';
+    }
+
+    return '';
+  }
+
+  async function addResource(event) {
+    event.preventDefault();
+
+    if (!(await requireAdmin())) return;
+
+    const resource = {
+      title: normalizeText(el.resourceTitle?.value),
+      category: normalizeText(el.resourceCategory?.value),
+      description: normalizeText(el.resourceDescription?.value),
+      url: normalizeText(el.resourceUrl?.value),
+      type: normalizeText(el.resourceType?.value)
+    };
+
+    const validationError = validateResource(resource);
+
+    if (validationError) {
+      setStatus(el.resourceStatus, validationError, 'error');
+      return;
+    }
+
+    setLoading(
+      el.resourceSubmit,
+      true,
+      'Adding Resource...',
+      'Add Resource'
+    );
+
+    setStatus(el.resourceStatus, 'Saving resource...');
+
+    try {
+      const { error } = await db
+        .from(TABLE_RESOURCES)
+        .insert({
+          title: resource.title,
+          category: resource.category,
+          description: resource.description,
+          resource_url: resource.url,
+          resource_type: resource.type
+        });
+
+      if (error) throw error;
+
+      el.resourceForm.reset();
+
+      setStatus(
+        el.resourceStatus,
+        'Resource added successfully.',
+        'success'
+      );
+
+      await loadResources();
+
+    } catch (error) {
+      console.error('SAIFNEX resource insert error:', error);
+
+      setStatus(
+        el.resourceStatus,
+        error.message || 'Unable to add resource.',
+        'error'
+      );
+
+    } finally {
+      setLoading(
+        el.resourceSubmit,
+        false,
+        'Adding Resource...',
+        'Add Resource'
+      );
+    }
+  }
+
+  async function loadResources() {
+    if (loadingResources) return;
+
+    loadingResources = true;
+
+    try {
+      const { data, error } = await db
+        .from(TABLE_RESOURCES)
+        .select(RESOURCE_COLUMNS)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      renderResources(data || []);
+
+    } catch (error) {
+      console.error('SAIFNEX resource loading error:', error);
+
+      if (el.resourcesList) {
+        el.resourcesList.replaceChildren(
+          createElement(
+            'p',
+            'contact-status',
+            'Unable to load resources. Check database permissions and connection.'
+          )
+        );
+      }
+
+    } finally {
+      loadingResources = false;
+    }
+  }
+
+  function renderResources(resources) {
     if (!el.resourcesList) return;
 
     el.resourcesList.replaceChildren();
 
     if (!resources.length) {
-      el.resourcesList.appendChild(
+      el.resourcesList.append(
         createElement(
           'p',
-          'admin-empty-state',
-          'No resources have been added yet.'
+          'contact-status',
+          'No resources available yet.'
         )
       );
-
       return;
     }
 
-    resources.forEach(resource => {
-      el.resourcesList.appendChild(
-        renderResourceCard(resource)
+    resources.forEach((resource) => {
+      const card = createElement('article', 'card');
+
+      const title = createElement(
+        'h3',
+        '',
+        resource.title || 'Untitled Resource'
       );
+
+      const category = createElement(
+        'p',
+        '',
+        `Category: ${resource.category || 'Not specified'}`
+      );
+
+      const type = createElement(
+        'p',
+        '',
+        `Type: ${(resource.resource_type || 'link').toUpperCase()}`
+      );
+
+      const description = createElement(
+        'p',
+        '',
+        resource.description || 'No description provided.'
+      );
+
+      const date = createElement(
+        'small',
+        '',
+        `Added: ${formatDate(resource.created_at)}`
+      );
+
+      card.append(title, category, type, description, date);
+
+      if (
+        resource.resource_url &&
+        isValidUrl(resource.resource_url)
+      ) {
+        card.append(
+          makeExternalLink(
+            resource.resource_url,
+            'Open Resource'
+          )
+        );
+      }
+
+      const actions = createElement('div', '');
+
+      const editButton = createActionButton(
+        'Edit',
+        'primary-btn',
+        () => showResourceEditor(resource, card)
+      );
+
+      const deleteButton = createActionButton(
+        'Delete',
+        'delete-btn',
+        () => deleteResource(resource)
+      );
+
+      actions.append(editButton, deleteButton);
+      card.append(actions);
+
+      el.resourcesList.append(card);
     });
   }
 
-  // =====================================================
-  // EDIT RESOURCE
-  // =====================================================
+  function showResourceEditor(resource, card) {
+    if (card.querySelector('.resource-edit-form')) return;
 
-  async function editResource(resource) {
-    if (!supabaseClient || !currentUser) return;
+    const form = createElement('form', 'resource-edit-form');
 
-    const title = window.prompt(
-      'Enter resource title:',
-      resource.title || ''
+    const titleInput = createElement('input');
+    titleInput.type = 'text';
+    titleInput.maxLength = 150;
+    titleInput.required = true;
+    titleInput.value = resource.title || '';
+    titleInput.setAttribute('aria-label', 'Resource title');
+
+    const categorySelect = createElement('select');
+    categorySelect.required = true;
+    categorySelect.setAttribute('aria-label', 'Resource category');
+
+    CATEGORIES.forEach((category) => {
+      const option = createElement('option', '', category);
+      option.value = category;
+      categorySelect.append(option);
+    });
+
+    categorySelect.value = resource.category;
+
+    const descriptionInput = createElement('textarea');
+    descriptionInput.maxLength = 1000;
+    descriptionInput.rows = 3;
+    descriptionInput.value = resource.description || '';
+    descriptionInput.setAttribute('aria-label', 'Resource description');
+
+    const urlInput = createElement('input');
+    urlInput.type = 'url';
+    urlInput.required = true;
+    urlInput.value = resource.resource_url || '';
+    urlInput.setAttribute('aria-label', 'Resource URL');
+
+    const typeSelect = createElement('select');
+    typeSelect.required = true;
+    typeSelect.setAttribute('aria-label', 'Resource type');
+
+    [
+      ['link', 'Website Link'],
+      ['pdf', 'PDF'],
+      ['video', 'Video']
+    ].forEach(([value, label]) => {
+      const option = createElement('option', '', label);
+      option.value = value;
+      typeSelect.append(option);
+    });
+
+    typeSelect.value = resource.resource_type || 'link';
+
+    const saveButton = createElement(
+      'button',
+      'primary-btn',
+      'Save Changes'
+    );
+    saveButton.type = 'submit';
+
+    const cancelButton = createElement(
+      'button',
+      'delete-btn',
+      'Cancel'
+    );
+    cancelButton.type = 'button';
+
+    cancelButton.addEventListener('click', () => {
+      form.remove();
+    });
+
+    form.append(
+      titleInput,
+      categorySelect,
+      descriptionInput,
+      urlInput,
+      typeSelect,
+      saveButton,
+      cancelButton
     );
 
-    if (title === null) return;
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
 
-    const category = window.prompt(
-      `Enter category exactly as shown:\n${CATEGORIES.join('\n')}`,
-      resource.category || ''
-    );
+      if (!(await requireAdmin())) return;
 
-    if (category === null) return;
+      const updated = {
+        title: normalizeText(titleInput.value),
+        category: categorySelect.value,
+        description: normalizeText(descriptionInput.value),
+        url: normalizeText(urlInput.value),
+        type: typeSelect.value
+      };
 
-    const description = window.prompt(
-      'Enter resource description:',
-      resource.description || ''
-    );
+      const validationError = validateResource(updated);
 
-    if (description === null) return;
-
-    const url = window.prompt(
-      'Enter public resource URL:',
-      resource.resource_url || ''
-    );
-
-    if (url === null) return;
-
-    const type = window.prompt(
-      'Enter resource type: link, pdf, or video',
-      resource.resource_type || 'link'
-    );
-
-    if (type === null) return;
-
-    const updated = {
-      title: title.trim(),
-      category: category.trim(),
-      description: description.trim(),
-      resource_url: url.trim(),
-      resource_type: type.trim().toLowerCase()
-    };
-
-    const validationError = validateResource(updated);
-
-    if (validationError) {
-      window.alert(validationError);
-      return;
-    }
-
-    if (!window.confirm('Save these resource changes?')) {
-      return;
-    }
-
-    setStatus(
-      el.resourceStatus,
-      'Updating resource...',
-      'info'
-    );
-
-    try {
-      const { data, error } = await supabaseClient
-        .from('learning_resources')
-        .update(updated)
-        .eq('id', resource.id)
-        .select(
-          'id, created_at, title, category, description, resource_url, resource_type'
-        );
-
-      if (error) throw error;
-
-      if (!data?.length) {
-        throw new Error('No resource was updated. Check admin permissions.');
+      if (validationError) {
+        setStatus(el.resourceStatus, validationError, 'error');
+        return;
       }
 
-      await loadResources();
+      saveButton.disabled = true;
+      saveButton.textContent = 'Saving...';
 
-      setStatus(
-        el.resourceStatus,
-        'Resource updated successfully.',
-        'success'
-      );
+      try {
+        const { error } = await db
+          .from(TABLE_RESOURCES)
+          .update({
+            title: updated.title,
+            category: updated.category,
+            description: updated.description,
+            resource_url: updated.url,
+            resource_type: updated.type
+          })
+          .eq('id', resource.id);
 
-    } catch (error) {
-      console.error('SAIFNEX Edit Resource:', error);
+        if (error) throw error;
 
-      setStatus(
-        el.resourceStatus,
-        'Could not update resource.',
-        'error'
-      );
-    }
+        setStatus(
+          el.resourceStatus,
+          'Resource updated successfully.',
+          'success'
+        );
+
+        await loadResources();
+
+      } catch (error) {
+        console.error('SAIFNEX resource update error:', error);
+
+        setStatus(
+          el.resourceStatus,
+          error.message || 'Unable to update resource.',
+          'error'
+        );
+
+        saveButton.disabled = false;
+        saveButton.textContent = 'Save Changes';
+      }
+    });
+
+    card.append(form);
   }
 
-  // =====================================================
-  // DELETE RESOURCE
-  // =====================================================
-
   async function deleteResource(resource) {
-    if (!supabaseClient || !currentUser) return;
+    if (!(await requireAdmin())) return;
 
     const confirmed = window.confirm(
-      `Delete "${resource.title}" permanently?`
+      `Delete "${resource.title}" from Learning Hub?`
     );
 
     if (!confirmed) return;
 
-    setStatus(
-      el.resourceStatus,
-      'Deleting resource...',
-      'info'
-    );
-
     try {
-      // External URLs are not deleted from their original services.
-      // Only the database record is deleted.
-      const { error } = await supabaseClient
-        .from('learning_resources')
+      const { error } = await db
+        .from(TABLE_RESOURCES)
         .delete()
         .eq('id', resource.id);
 
       if (error) throw error;
-
-      resources = resources.filter(
-        item => item.id !== resource.id
-      );
-
-      renderResources();
 
       setStatus(
         el.resourceStatus,
@@ -836,260 +765,249 @@
         'success'
       );
 
+      await loadResources();
+
     } catch (error) {
-      console.error('SAIFNEX Delete Resource:', error);
+      console.error('SAIFNEX resource delete error:', error);
 
       setStatus(
         el.resourceStatus,
-        'Could not delete resource. Check admin permissions.',
+        error.message || 'Unable to delete resource.',
         'error'
       );
     }
   }
 
-  // =====================================================
-  // LOAD CONTACT MESSAGES
-  // =====================================================
+  // =========================================
+  // CONTACT MESSAGES
+  // =========================================
 
   async function loadMessages() {
-    if (!supabaseClient || !el.messagesList) return;
+    if (loadingMessages) return;
 
-    let result = await supabaseClient
-      .from('contacts')
-      .select(
-        'id, created_at, full_name, email, subject, message, is_read'
-      )
-      .order('created_at', { ascending: false });
+    loadingMessages = true;
 
-    if (result.error) {
-      const errorText = String(
-        result.error.message || ''
-      ).toLowerCase();
+    try {
+      let query = db
+        .from(TABLE_CONTACTS)
+        .select(
+          supportsReadStatus
+            ? 'id, created_at, full_name, email, subject, message, is_read'
+            : 'id, created_at, full_name, email, subject, message'
+        )
+        .order('created_at', { ascending: false });
 
-      // Graceful fallback if contacts.is_read does not exist.
+      let { data, error } = await query;
+
       if (
-        errorText.includes('is_read') ||
-        errorText.includes('column')
+        error &&
+        supportsReadStatus &&
+        /is_read|column/i.test(error.message || '')
       ) {
         supportsReadStatus = false;
 
-        result = await supabaseClient
-          .from('contacts')
+        const fallback = await db
+          .from(TABLE_CONTACTS)
           .select(
             'id, created_at, full_name, email, subject, message'
           )
           .order('created_at', { ascending: false });
+
+        data = fallback.data;
+        error = fallback.error;
       }
-    }
 
-    if (result.error) throw result.error;
+      if (error) throw error;
 
-    messages = result.data || [];
+      currentMessages = data || [];
 
-    renderMessages();
-    updateDashboardStats();
-  }
+      renderMessages();
 
-  // =====================================================
-  // MESSAGE CARD
-  // =====================================================
+      updateMessageStatistics();
 
-  function renderMessageCard(message) {
-    const isRead = Boolean(message.is_read);
+    } catch (error) {
+      console.error('SAIFNEX messages loading error:', error);
 
-    const card = createElement(
-      'article',
-      `admin-message-card ${isRead ? 'is-read' : 'is-unread'}`
-    );
-
-    const heading = createElement(
-      'h3',
-      'admin-message-name',
-      message.full_name || 'Unknown Sender'
-    );
-
-    const email = createElement(
-      'p',
-      'admin-message-email',
-      message.email || 'No email'
-    );
-
-    const subject = createElement(
-      'p',
-      'admin-message-subject',
-      `Subject: ${message.subject || 'No subject'}`
-    );
-
-    const body = createElement(
-      'p',
-      'admin-message-body',
-      message.message || ''
-    );
-
-    const date = createElement(
-      'small',
-      'admin-message-date',
-      formatDate(message.created_at)
-    );
-
-    const status = createElement(
-      'span',
-      'admin-message-status',
-      supportsReadStatus
-        ? (isRead ? 'Read' : 'Unread')
-        : 'Status unavailable'
-    );
-
-    card.append(
-      heading,
-      email,
-      subject,
-      body,
-      date,
-      status
-    );
-
-    const actions = createElement(
-      'div',
-      'admin-message-actions'
-    );
-
-    if (supportsReadStatus) {
-      actions.appendChild(
-        createActionButton(
-          isRead ? 'Mark Unread' : 'Mark Read',
-          'admin-read-button',
-          () => toggleMessageRead(message)
-        )
+      setStatus(
+        el.dashboardStatus,
+        error.message || 'Unable to load contact messages.',
+        'error'
       );
+
+      if (el.messagesList) {
+        el.messagesList.replaceChildren(
+          createElement(
+            'p',
+            'contact-status',
+            'Unable to load messages. Check database permissions.'
+          )
+        );
+      }
+
+    } finally {
+      loadingMessages = false;
     }
-
-    actions.appendChild(
-      createActionButton(
-        'Delete',
-        'admin-delete-button',
-        () => deleteMessage(message)
-      )
-    );
-
-    card.appendChild(actions);
-
-    return card;
   }
 
-  // =====================================================
-  // RENDER MESSAGES
-  // =====================================================
+  function updateMessageStatistics() {
+    if (el.totalMessages) {
+      el.totalMessages.textContent = String(currentMessages.length);
+    }
+
+    const unread = supportsReadStatus
+      ? currentMessages.filter((message) => !message.is_read).length
+      : 0;
+
+    if (el.unreadMessages) {
+      el.unreadMessages.textContent = String(unread);
+    }
+  }
 
   function renderMessages() {
     if (!el.messagesList) return;
 
-    el.messagesList.replaceChildren();
+    const search = normalizeText(el.messageSearch?.value).toLowerCase();
 
-    const search = normalizeText(
-      el.messageSearch?.value || ''
-    );
-
-    const filtered = messages.filter(message => {
-      const searchable = normalizeText([
+    const filtered = currentMessages.filter((message) => {
+      const searchable = [
         message.full_name,
         message.email,
         message.subject,
         message.message
-      ].join(' '));
+      ].join(' ').toLowerCase();
 
       return searchable.includes(search);
     });
 
+    el.messagesList.replaceChildren();
+
     if (!filtered.length) {
-      el.messagesList.appendChild(
+      el.messagesList.append(
         createElement(
           'p',
-          'admin-empty-state',
+          'contact-status',
           search
-            ? 'No matching messages found.'
-            : 'No messages available yet.'
+            ? 'No messages match your search.'
+            : 'No contact messages available.'
         )
       );
-
       return;
     }
 
-    filtered.forEach(message => {
-      el.messagesList.appendChild(
-        renderMessageCard(message)
+    filtered.forEach((message) => {
+      const card = createElement(
+        'article',
+        `card ${supportsReadStatus
+          ? (message.is_read ? 'message-read' : 'message-unread')
+          : ''}`
       );
+
+      const name = createElement(
+        'h3',
+        '',
+        message.full_name || 'Unknown Sender'
+      );
+
+      const email = createElement(
+        'p',
+        '',
+        `Email: ${message.email || 'Not provided'}`
+      );
+
+      const subject = createElement(
+        'p',
+        '',
+        `Subject: ${message.subject || 'No subject'}`
+      );
+
+      const body = createElement(
+        'p',
+        '',
+        message.message || 'No message content.'
+      );
+
+      const date = createElement(
+        'small',
+        '',
+        `Received: ${formatDate(message.created_at)}`
+      );
+
+      card.append(name, email, subject, body, date);
+
+      if (supportsReadStatus) {
+        const status = createElement(
+          'small',
+          '',
+          message.is_read ? 'Status: Read' : 'Status: Unread'
+        );
+
+        card.append(status);
+
+        const readButton = createActionButton(
+          message.is_read ? 'Mark Unread' : 'Mark Read',
+          'primary-btn',
+          () => toggleMessageRead(message)
+        );
+
+        card.append(readButton);
+      }
+
+      const deleteButton = createActionButton(
+        'Delete Message',
+        'delete-btn',
+        () => deleteMessage(message)
+      );
+
+      card.append(deleteButton);
+
+      el.messagesList.append(card);
     });
   }
 
-  // =====================================================
-  // MARK MESSAGE READ / UNREAD
-  // =====================================================
-
   async function toggleMessageRead(message) {
-    if (!supabaseClient || !supportsReadStatus) return;
+    if (!supportsReadStatus) return;
 
-    const nextValue = !Boolean(message.is_read);
+    if (!(await requireAdmin())) return;
+
+    const newStatus = !message.is_read;
 
     try {
-      const { error } = await supabaseClient
-        .from('contacts')
-        .update({ is_read: nextValue })
+      const { error } = await db
+        .from(TABLE_CONTACTS)
+        .update({ is_read: newStatus })
         .eq('id', message.id);
 
       if (error) throw error;
 
-      message.is_read = nextValue;
-
-      renderMessages();
-      updateDashboardStats();
-
-      setStatus(
-        el.dashboardStatus,
-        nextValue
-          ? 'Message marked as read.'
-          : 'Message marked as unread.',
-        'success'
-      );
+      await loadMessages();
 
     } catch (error) {
-      console.error('SAIFNEX Message Status:', error);
+      console.error('SAIFNEX message status error:', error);
 
       setStatus(
         el.dashboardStatus,
-        'Could not update message status. Check the contacts table and permissions.',
+        error.message || 'Unable to update message status.',
         'error'
       );
     }
   }
 
-  // =====================================================
-  // DELETE MESSAGE
-  // =====================================================
-
   async function deleteMessage(message) {
-    if (!supabaseClient || !currentUser) return;
+    if (!(await requireAdmin())) return;
 
     const confirmed = window.confirm(
-      'Are you sure you want to delete this message?'
+      `Delete the message from "${message.full_name || 'Unknown Sender'}"?`
     );
 
     if (!confirmed) return;
 
     try {
-      const { error } = await supabaseClient
-        .from('contacts')
+      const { error } = await db
+        .from(TABLE_CONTACTS)
         .delete()
         .eq('id', message.id);
 
       if (error) throw error;
-
-      messages = messages.filter(
-        item => item.id !== message.id
-      );
-
-      renderMessages();
-      updateDashboardStats();
 
       setStatus(
         el.dashboardStatus,
@@ -1097,168 +1015,64 @@
         'success'
       );
 
+      await loadMessages();
+
     } catch (error) {
-      console.error('SAIFNEX Delete Message:', error);
+      console.error('SAIFNEX message delete error:', error);
 
       setStatus(
         el.dashboardStatus,
-        'Could not delete message. Check admin permissions.',
+        error.message || 'Unable to delete message.',
         'error'
       );
     }
   }
 
-  // =====================================================
-  // DASHBOARD STATISTICS
-  // =====================================================
+  // =========================================
+  // EVENT LISTENERS
+  // =========================================
 
-  function updateDashboardStats() {
-    if (el.totalMessages) {
-      el.totalMessages.textContent = String(messages.length);
-    }
+  el.loginForm?.addEventListener('submit', handleLogin);
 
-    if (el.unreadMessages) {
-      const unread = supportsReadStatus
-        ? messages.filter(message => !message.is_read).length
-        : '—';
+  el.resourceForm?.addEventListener('submit', addResource);
 
-      el.unreadMessages.textContent = String(unread);
-    }
-  }
+  el.refreshMessages?.addEventListener('click', async () => {
+    if (!(await requireAdmin())) return;
 
-  // =====================================================
-  // SEARCH MESSAGES
-  // =====================================================
-
-  if (el.messageSearch) {
-    el.messageSearch.addEventListener(
-      'input',
-      renderMessages
+    setLoading(
+      el.refreshMessages,
+      true,
+      'Refreshing...',
+      'Refresh'
     );
-  }
 
-  // =====================================================
-  // REFRESH DASHBOARD
-  // =====================================================
-
-  if (el.refreshMessages) {
-    el.refreshMessages.addEventListener('click', async () => {
-      if (!currentUser) return;
-
-      setButtonLoading(
+    try {
+      await loadDashboardData();
+      setStatus(
+        el.dashboardStatus,
+        'Dashboard data refreshed.',
+        'success'
+      );
+    } finally {
+      setLoading(
         el.refreshMessages,
-        true,
-        'Refresh Messages'
+        false,
+        'Refreshing...',
+        'Refresh'
       );
+    }
+  });
 
-      try {
-        await loadMessages();
+  el.messageSearch?.addEventListener('input', renderMessages);
 
-        setStatus(
-          el.dashboardStatus,
-          'Messages refreshed.',
-          'success'
-        );
-      } catch (error) {
-        console.error('SAIFNEX Refresh Messages:', error);
+  el.logout?.addEventListener('click', logout);
 
-        setStatus(
-          el.dashboardStatus,
-          'Could not refresh messages.',
-          'error'
-        );
-      } finally {
-        setButtonLoading(
-          el.refreshMessages,
-          false,
-          'Refresh Messages'
-        );
-      }
-    });
-  }
-
-  // =====================================================
-  // LOGOUT
-  // =====================================================
-
-  if (el.logout) {
-    el.logout.addEventListener('click', async () => {
-      if (!supabaseClient) return;
-
-      const confirmed = window.confirm(
-        'Are you sure you want to log out?'
-      );
-
-      if (!confirmed) return;
-
-      setButtonLoading(
-        el.logout,
-        true,
-        'Logout'
-      );
-
-      try {
-        const { error } = await supabaseClient.auth.signOut();
-
-        if (error) throw error;
-
-        currentUser = null;
-        resources = [];
-        messages = [];
-
-        if (el.resourcesList) {
-          el.resourcesList.replaceChildren();
-        }
-
-        if (el.messagesList) {
-          el.messagesList.replaceChildren();
-        }
-
-        updateDashboardStats();
-        showLogin();
-
-        setStatus(
-          el.loginStatus,
-          'You have been logged out successfully.',
-          'success'
-        );
-
-      } catch (error) {
-        console.error('SAIFNEX Logout:', error);
-
-        setStatus(
-          el.dashboardStatus,
-          'Logout failed. Please try again.',
-          'error'
-        );
-      } finally {
-        setButtonLoading(
-          el.logout,
-          false,
-          'Logout'
-        );
-      }
-    });
-  }
-
-  // =====================================================
-  // INITIALIZATION
-  // =====================================================
+  // =========================================
+  // START APPLICATION
+  // =========================================
 
   function initialize() {
-    configureExternalLinkMode();
-    showLogin();
-
-    if (!supabaseClient) {
-      setStatus(
-        el.loginStatus,
-        'Supabase could not be initialized. Check the configuration.',
-        'error'
-      );
-
-      return;
-    }
-
+    configureExternalLinksOnly();
     restoreSession();
   }
 
