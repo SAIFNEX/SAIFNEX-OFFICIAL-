@@ -9,7 +9,7 @@
   const SUPABASE_URL = 'https://gfzprrxixfmgqrcogbbv.supabase.co';
 
   // اپنی موجودہ Supabase Publishable Key یہاں رکھیں۔
-  const SUPABASE_PUBLISHABLE_KEY = 'PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_yi1kfV-hhuQIRJd8YgLTHw_8x44Osse';
 
   // ==========================================
   // SUPABASE INITIALIZATION
