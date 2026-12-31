@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -13,6 +14,129 @@
 
   <link rel="stylesheet" href="styles.css">
 
+  <!-- PREMIUM OWNER BRANDING STYLE -->
+  <style>
+    .saif-owner-bar {
+      position: relative;
+      z-index: 1001;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 16px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+
+      background:
+        radial-gradient(
+          ellipse at center,
+          rgba(8, 125, 255, .17),
+          transparent 72%
+        ),
+        linear-gradient(
+          110deg,
+          #030710,
+          #0b1930,
+          #142747,
+          #030710
+        );
+
+      border-bottom: 1px solid rgba(34, 199, 255, .4);
+
+      box-shadow:
+        0 4px 20px rgba(0, 0, 0, .3),
+        inset 0 -1px 0 rgba(34, 199, 255, .08);
+
+      color: #b8c7dc;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      line-height: 1.6;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .saif-owner-bar strong {
+      display: inline-block;
+      padding: 3px 10px;
+
+      color: #eafaff;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 2px;
+
+      background: linear-gradient(
+        100deg,
+        rgba(8, 125, 255, .2),
+        rgba(34, 199, 255, .13)
+      );
+
+      border: 1px solid rgba(34, 199, 255, .4);
+      border-radius: 5px;
+
+      text-shadow:
+        0 0 7px rgba(34, 199, 255, .8),
+        0 0 16px rgba(8, 125, 255, .5);
+
+      box-shadow:
+        0 0 12px rgba(8, 125, 255, .15),
+        inset 0 0 10px rgba(34, 199, 255, .06);
+    }
+
+    .saif-owner-bar .owner-divider {
+      margin: 0 5px;
+      color: #22c7ff;
+      opacity: .8;
+    }
+
+    .saif-owner-bar .owner-platform {
+      color: #91aac9;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+    }
+
+    @media (max-width: 480px) {
+      .saif-owner-bar {
+        padding: 9px 7px;
+        gap: 5px;
+        font-size: 8px;
+        letter-spacing: 1px;
+      }
+
+      .saif-owner-bar strong {
+        padding: 3px 7px;
+        font-size: 10px;
+        letter-spacing: 1.2px;
+      }
+
+      .saif-owner-bar .owner-platform {
+        font-size: 8px;
+        letter-spacing: 1px;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .saif-owner-bar strong {
+        animation: saifOwnerGlow 3s ease-in-out infinite alternate;
+      }
+
+      @keyframes saifOwnerGlow {
+        from {
+          text-shadow: 0 0 6px rgba(34, 199, 255, .45);
+        }
+
+        to {
+          text-shadow:
+            0 0 9px rgba(34, 199, 255, .9),
+            0 0 18px rgba(8, 125, 255, .55);
+        }
+      }
+    }
+  </style>
+
   <!-- Supabase Library -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 
@@ -24,6 +148,14 @@
 
   <!-- ACCESSIBILITY -->
   <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- PREMIUM OWNER BRANDING -->
+  <div class="saif-owner-bar">
+    <span>CREATED &amp; OWNED BY</span>
+    <strong>SAIFULLAH SAJID</strong>
+    <span class="owner-divider" aria-hidden="true">|</span>
+    <span class="owner-platform">SAIFNEX OFFICIAL PLATFORM</span>
+  </div>
 
   <!-- HEADER -->
   <header class="site-header">
@@ -108,164 +240,82 @@
 
       <div class="cards">
 
-        <!-- WEB DEVELOPMENT -->
         <article class="card service-card">
-
           <div class="card-icon service-icon icon-web" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none">
-              <rect x="8" y="10" width="48" height="39" rx="8"
-                fill="#087DFF" opacity=".22"/>
-              <rect x="11" y="12" width="42" height="34" rx="6"
-                stroke="#42C8FF" stroke-width="3"/>
+              <rect x="8" y="10" width="48" height="39" rx="8" fill="#087DFF" opacity=".22"/>
+              <rect x="11" y="12" width="42" height="34" rx="6" stroke="#42C8FF" stroke-width="3"/>
               <path d="M11 21H53" stroke="#42C8FF" stroke-width="3"/>
               <circle cx="18" cy="17" r="1.5" fill="#42C8FF"/>
               <circle cx="24" cy="17" r="1.5" fill="#42C8FF"/>
-              <path d="M25 29L19 34L25 39M39 29L45 34L39 39M35 27L29 41"
-                stroke="#FFFFFF" stroke-width="3"
-                stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M23 53H41" stroke="#42C8FF" stroke-width="3"
-                stroke-linecap="round"/>
+              <path d="M25 29L19 34L25 39M39 29L45 34L39 39M35 27L29 41" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M23 53H41" stroke="#42C8FF" stroke-width="3" stroke-linecap="round"/>
             </svg>
           </div>
-
           <h3>Web Development</h3>
-
-          <p>
-            Modern, responsive and user-friendly website experiences.
-          </p>
-
+          <p>Modern, responsive and user-friendly website experiences.</p>
         </article>
 
-        <!-- SOFTWARE SOLUTIONS -->
         <article class="card service-card">
-
           <div class="card-icon service-icon icon-software" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none">
-              <rect x="10" y="10" width="44" height="44" rx="12"
-                fill="#A78BFA" opacity=".2"/>
-              <rect x="15" y="15" width="34" height="34" rx="8"
-                stroke="#C4B5FD" stroke-width="3"/>
-              <path d="M24 26L19 32L24 38M40 26L45 32L40 38M36 23L28 41"
-                stroke="#FFFFFF" stroke-width="3"
-                stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="10" y="10" width="44" height="44" rx="12" fill="#A78BFA" opacity=".2"/>
+              <rect x="15" y="15" width="34" height="34" rx="8" stroke="#C4B5FD" stroke-width="3"/>
+              <path d="M24 26L19 32L24 38M40 26L45 32L40 38M36 23L28 41" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
-
           <h3>Software Solutions</h3>
-
-          <p>
-            Smart digital solutions and useful software experiences.
-          </p>
-
+          <p>Smart digital solutions and useful software experiences.</p>
         </article>
 
-        <!-- GRAPHIC DESIGN -->
         <article class="card service-card">
-
           <div class="card-icon service-icon icon-design" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none">
-              <rect x="9" y="9" width="46" height="46" rx="12"
-                fill="#F472B6" opacity=".2"/>
-              <path d="M19 43L40 18L48 25L27 50L17 52L19 43Z"
-                stroke="#F9A8D4" stroke-width="3"
-                stroke-linejoin="round"/>
-              <path d="M35 24L43 31M17 52L27 50"
-                stroke="#FFFFFF" stroke-width="3"
-                stroke-linecap="round"/>
+              <rect x="9" y="9" width="46" height="46" rx="12" fill="#F472B6" opacity=".2"/>
+              <path d="M19 43L40 18L48 25L27 50L17 52L19 43Z" stroke="#F9A8D4" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M35 24L43 31M17 52L27 50" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
             </svg>
           </div>
-
           <h3>Graphic Design</h3>
-
-          <p>
-            Creative visuals, branding and attractive digital designs.
-          </p>
-
+          <p>Creative visuals, branding and attractive digital designs.</p>
         </article>
 
-        <!-- VIDEO EDITING -->
         <article class="card service-card">
-
           <div class="card-icon service-icon icon-video" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none">
-              <rect x="9" y="14" width="46" height="36" rx="9"
-                fill="#F59E0B" opacity=".18"/>
-              <rect x="12" y="17" width="40" height="30" rx="6"
-                stroke="#FBBF24" stroke-width="3"/>
+              <rect x="9" y="14" width="46" height="36" rx="9" fill="#F59E0B" opacity=".18"/>
+              <rect x="12" y="17" width="40" height="30" rx="6" stroke="#FBBF24" stroke-width="3"/>
               <path d="M27 24L41 32L27 40V24Z" fill="#FFFFFF"/>
-              <path d="M17 11V17M25 11V17M33 11V17M41 11V17M49 11V17"
-                stroke="#FBBF24" stroke-width="3"
-                stroke-linecap="round"/>
-              <path d="M17 47V53M25 47V53M33 47V53M41 47V53M49 47V53"
-                stroke="#FBBF24" stroke-width="3"
-                stroke-linecap="round"/>
+              <path d="M17 11V17M25 11V17M33 11V17M41 11V17M49 11V17M17 47V53M25 47V53M33 47V53M41 47V53M49 47V53" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
             </svg>
           </div>
-
           <h3>Video Editing</h3>
-
-          <p>
-            Engaging video content, editing and creative visual storytelling.
-          </p>
-
+          <p>Engaging video content, editing and creative visual storytelling.</p>
         </article>
 
       </div>
-
     </section>
 
-    <!-- =========================================
-         SAIFNEX LEARNING HUB
-         Premium Category-Based Resource Center
-    ========================================= -->
+    <!-- LEARNING HUB -->
+    <section class="section learning-hub-section" id="learning" aria-labelledby="learning-title">
 
-    <section
-      class="section learning-hub-section"
-      id="learning"
-      aria-labelledby="learning-title"
-    >
-
-      <!-- SECTION HEADER -->
       <div class="learning-header">
-
         <p class="eyebrow">EXPLORE • DISCOVER • LEARN</p>
-
-        <h2 id="learning-title">
-          Learning <span>Hub</span>
-        </h2>
-
+        <h2 id="learning-title">Learning <span>Hub</span></h2>
         <p class="learning-intro">
           Explore useful learning materials, study resources,
           technology tools and creative content — all in one place.
         </p>
-
       </div>
 
       <!-- SEARCH -->
       <div class="learning-search">
-
-        <label for="learningSearch">
-          Search Learning Resources
-        </label>
-
+        <label for="learningSearch">Search Learning Resources</label>
         <div class="learning-search-box">
-
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle
-              cx="10.8"
-              cy="10.8"
-              r="6.8"
-              stroke="currentColor"
-              stroke-width="2"
-            />
-            <path
-              d="M16 16L21 21"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-            />
+            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"/>
+            <path d="M16 16L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
           </svg>
-
           <input
             type="search"
             id="learningSearch"
@@ -274,571 +324,211 @@
             autocomplete="off"
             aria-label="Search learning resources"
           >
-
         </div>
-
       </div>
 
-      <!-- STATUS -->
-      <p
-        id="learningStatus"
-        class="learning-status"
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-      ></p>
+      <p id="learningStatus" class="learning-status" role="status" aria-live="polite" aria-atomic="true"></p>
 
       <!-- CATEGORY FILTERS -->
-      <div
-        class="learning-filters"
-        role="group"
-        aria-label="Learning resource categories"
-      >
+      <div class="learning-filters" role="group" aria-label="Learning resource categories">
 
-        <button
-          type="button"
-          class="filter-btn active"
-          data-category-filter="all"
-          aria-pressed="true"
-        >
+        <button type="button" class="filter-btn active" data-category-filter="all" aria-pressed="true">
           All Resources
         </button>
 
-        <button
-          type="button"
-          class="filter-btn"
-          data-category-filter="Notes &amp; PDFs"
-          aria-pressed="false"
-        >
+        <button type="button" class="filter-btn" data-category-filter="Notes &amp; PDFs" aria-pressed="false">
           Notes &amp; PDFs
         </button>
 
-        <button
-          type="button"
-          class="filter-btn"
-          data-category-filter="Learning"
-          aria-pressed="false"
-        >
+        <button type="button" class="filter-btn" data-category-filter="Learning" aria-pressed="false">
           Learning
         </button>
 
-        <button
-          type="button"
-          class="filter-btn"
-          data-category-filter="Video Editing"
-          aria-pressed="false"
-        >
+        <button type="button" class="filter-btn" data-category-filter="Video Editing" aria-pressed="false">
           Video Editing
         </button>
 
-        <button
-          type="button"
-          class="filter-btn"
-          data-category-filter="Movies"
-          aria-pressed="false"
-        >
+        <button type="button" class="filter-btn" data-category-filter="Movies" aria-pressed="false">
           Movies
         </button>
 
-        <button
-          type="button"
-          class="filter-btn"
-          data-category-filter="Technology &amp; Tools"
-          aria-pressed="false"
-        >
+        <button type="button" class="filter-btn" data-category-filter="Technology &amp; Tools" aria-pressed="false">
           Technology &amp; Tools
         </button>
 
-        <button
-          type="button"
-          class="filter-btn"
-          data-category-filter="Tips &amp; Resources"
-          aria-pressed="false"
-        >
+        <button type="button" class="filter-btn" data-category-filter="Tips &amp; Resources" aria-pressed="false">
           Tips &amp; Resources
         </button>
 
       </div>
 
       <!-- CATEGORY OVERVIEW -->
-      <div
-        id="learningCategories"
-        class="learning-categories"
-      >
+      <div id="learningCategories" class="learning-categories">
 
-        <!-- NOTES & PDFs -->
-        <article
-          class="card learning-card"
-          data-category="Notes &amp; PDFs"
-        >
-
-          <div
-            class="card-icon learning-icon icon-notes"
-            aria-hidden="true"
-          >
+        <article class="card learning-card" data-category="Notes &amp; PDFs">
+          <div class="card-icon learning-icon icon-notes" aria-hidden="true">
             <svg viewBox="0 0 48 48" fill="none">
-              <path
-                d="M12 5H28L37 14V40H12V5Z"
-                stroke="#60A5FA"
-                stroke-width="2.5"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M28 5V14H37"
-                stroke="#60A5FA"
-                stroke-width="2.5"
-              />
-              <path
-                d="M18 23H31M18 29H31M18 35H27"
-                stroke="#BFDBFE"
-                stroke-width="2.5"
-                stroke-linecap="round"
-              />
+              <path d="M12 5H28L37 14V40H12V5Z" stroke="#60A5FA" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M28 5V14H37M18 23H31M18 29H31M18 35H27" stroke="#BFDBFE" stroke-width="2.5" stroke-linecap="round"/>
             </svg>
           </div>
-
           <h3>Notes &amp; PDFs</h3>
-
-          <p>
-            Study notes, PDF documents, assignments and educational material.
-          </p>
-
-          <button
-            type="button"
-            class="primary-btn learning-open-btn"
-            data-category-open="Notes &amp; PDFs"
-          >
-            Explore Category
-            <span aria-hidden="true">→</span>
+          <p>Study notes, PDF documents, assignments and educational material.</p>
+          <button type="button" class="primary-btn learning-open-btn" data-category-open="Notes &amp; PDFs">
+            Explore Category <span aria-hidden="true">→</span>
           </button>
-
         </article>
 
-        <!-- LEARNING -->
-        <article
-          class="card learning-card"
-          data-category="Learning"
-        >
-
-          <div
-            class="card-icon learning-icon icon-learning"
-            aria-hidden="true"
-          >
+        <article class="card learning-card" data-category="Learning">
+          <div class="card-icon learning-icon icon-learning" aria-hidden="true">
             <svg viewBox="0 0 48 48" fill="none">
-              <path
-                d="M5 17L24 7L43 17L24 27L5 17Z"
-                stroke="#34D399"
-                stroke-width="2.5"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M13 22V32C19 38 29 38 35 32V22"
-                stroke="#6EE7B7"
-                stroke-width="2.5"
-                stroke-linecap="round"
-              />
-              <path
-                d="M43 17V30"
-                stroke="#A7F3D0"
-                stroke-width="2.5"
-                stroke-linecap="round"
-              />
+              <path d="M5 17L24 7L43 17L24 27L5 17Z" stroke="#34D399" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M13 22V32C19 38 29 38 35 32V22M43 17V30" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round"/>
             </svg>
           </div>
-
           <h3>Learning</h3>
-
-          <p>
-            Courses, tutorials, programming lessons and educational guides.
-          </p>
-
-          <button
-            type="button"
-            class="primary-btn learning-open-btn"
-            data-category-open="Learning"
-          >
-            Explore Category
-            <span aria-hidden="true">→</span>
+          <p>Courses, tutorials, programming lessons and educational guides.</p>
+          <button type="button" class="primary-btn learning-open-btn" data-category-open="Learning">
+            Explore Category <span aria-hidden="true">→</span>
           </button>
-
         </article>
 
-        <!-- VIDEO EDITING -->
-        <article
-          class="card learning-card"
-          data-category="Video Editing"
-        >
-
-          <div
-            class="card-icon learning-icon icon-video"
-            aria-hidden="true"
-          >
+        <article class="card learning-card" data-category="Video Editing">
+          <div class="card-icon learning-icon icon-video" aria-hidden="true">
             <svg viewBox="0 0 48 48" fill="none">
-              <rect
-                x="5"
-                y="11"
-                width="38"
-                height="27"
-                rx="5"
-                stroke="#F472B6"
-                stroke-width="2.5"
-              />
-              <path
-                d="M20 18L31 24.5L20 31V18Z"
-                fill="#F9A8D4"
-              />
-              <path
-                d="M12 11V7M21 11V7M30 11V7M39 11V7"
-                stroke="#F9A8D4"
-                stroke-width="2.5"
-                stroke-linecap="round"
-              />
+              <rect x="5" y="11" width="38" height="27" rx="5" stroke="#F472B6" stroke-width="2.5"/>
+              <path d="M20 18L31 24.5L20 31V18Z" fill="#F9A8D4"/>
+              <path d="M12 11V7M21 11V7M30 11V7M39 11V7" stroke="#F9A8D4" stroke-width="2.5" stroke-linecap="round"/>
             </svg>
           </div>
-
           <h3>Video Editing</h3>
-
-          <p>
-            Editing tutorials, creative tips and video production resources.
-          </p>
-
-          <button
-            type="button"
-            class="primary-btn learning-open-btn"
-            data-category-open="Video Editing"
-          >
-            Explore Category
-            <span aria-hidden="true">→</span>
+          <p>Editing tutorials, creative tips and video production resources.</p>
+          <button type="button" class="primary-btn learning-open-btn" data-category-open="Video Editing">
+            Explore Category <span aria-hidden="true">→</span>
           </button>
-
         </article>
 
-        <!-- MOVIES -->
-        <article
-          class="card learning-card"
-          data-category="Movies"
-        >
-
-          <div
-            class="card-icon learning-icon icon-movies"
-            aria-hidden="true"
-          >
+        <article class="card learning-card" data-category="Movies">
+          <div class="card-icon learning-icon icon-movies" aria-hidden="true">
             <svg viewBox="0 0 48 48" fill="none">
-              <rect
-                x="5"
-                y="8"
-                width="38"
-                height="32"
-                rx="5"
-                stroke="#A78BFA"
-                stroke-width="2.5"
-              />
-              <path
-                d="M5 17H43M5 31H43"
-                stroke="#C4B5FD"
-                stroke-width="2.5"
-              />
-              <path
-                d="M15 8V17M33 8V17M15 31V40M33 31V40"
-                stroke="#C4B5FD"
-                stroke-width="2.5"
-              />
-              <path
-                d="M21 20L30 24L21 28V20Z"
-                fill="#DDD6FE"
-              />
+              <rect x="5" y="8" width="38" height="32" rx="5" stroke="#A78BFA" stroke-width="2.5"/>
+              <path d="M5 17H43M5 31H43M15 8V17M33 8V17M15 31V40M33 31V40" stroke="#C4B5FD" stroke-width="2.5"/>
+              <path d="M21 20L30 24L21 28V20Z" fill="#DDD6FE"/>
             </svg>
           </div>
-
           <h3>Movies</h3>
-
-          <p>
-            Movie information, reviews, trailers and official resources.
-          </p>
-
-          <button
-            type="button"
-            class="primary-btn learning-open-btn"
-            data-category-open="Movies"
-          >
-            Explore Category
-            <span aria-hidden="true">→</span>
+          <p>Explore movie posters, descriptions and available viewing links.</p>
+          <button type="button" class="primary-btn learning-open-btn" data-category-open="Movies">
+            Explore Category <span aria-hidden="true">→</span>
           </button>
-
         </article>
 
-        <!-- TECHNOLOGY & TOOLS -->
-        <article
-          class="card learning-card"
-          data-category="Technology &amp; Tools"
-        >
-
-          <div
-            class="card-icon learning-icon icon-tech"
-            aria-hidden="true"
-          >
+        <article class="card learning-card" data-category="Technology &amp; Tools">
+          <div class="card-icon learning-icon icon-tech" aria-hidden="true">
             <svg viewBox="0 0 48 48" fill="none">
-              <rect
-                x="9"
-                y="9"
-                width="30"
-                height="30"
-                rx="7"
-                stroke="#34D399"
-                stroke-width="2.5"
-              />
-              <rect
-                x="16"
-                y="16"
-                width="16"
-                height="16"
-                rx="3"
-                stroke="#6EE7B7"
-                stroke-width="2.5"
-              />
-              <path
-                d="M17 4V9M24 4V9M31 4V9M17 39V44M24 39V44M31 39V44M4 17H9M4 24H9M4 31H9M39 17H44M39 24H44M39 31H44"
-                stroke="#A7F3D0"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
+              <rect x="9" y="9" width="30" height="30" rx="7" stroke="#34D399" stroke-width="2.5"/>
+              <rect x="16" y="16" width="16" height="16" rx="3" stroke="#6EE7B7" stroke-width="2.5"/>
+              <path d="M17 4V9M24 4V9M31 4V9M17 39V44M24 39V44M31 39V44M4 17H9M4 24H9M4 31H9M39 17H44M39 24H44M39 31H44" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
             </svg>
           </div>
-
           <h3>Technology &amp; Tools</h3>
-
-          <p>
-            AI tools, useful websites, software and technology resources.
-          </p>
-
-          <button
-            type="button"
-            class="primary-btn learning-open-btn"
-            data-category-open="Technology &amp; Tools"
-          >
-            Explore Category
-            <span aria-hidden="true">→</span>
+          <p>AI tools, useful websites, software and technology resources.</p>
+          <button type="button" class="primary-btn learning-open-btn" data-category-open="Technology &amp; Tools">
+            Explore Category <span aria-hidden="true">→</span>
           </button>
-
         </article>
 
-        <!-- TIPS & RESOURCES -->
-        <article
-          class="card learning-card"
-          data-category="Tips &amp; Resources"
-        >
-
-          <div
-            class="card-icon learning-icon icon-tips"
-            aria-hidden="true"
-          >
+        <article class="card learning-card" data-category="Tips &amp; Resources">
+          <div class="card-icon learning-icon icon-tips" aria-hidden="true">
             <svg viewBox="0 0 48 48" fill="none">
-              <path
-                d="M24 5C15 5 9 11 9 20C9 26 13 30 18 34V38H30V34C35 30 39 26 39 20C39 11 33 5 24 5Z"
-                stroke="#FBBF24"
-                stroke-width="2.5"
-              />
-              <path
-                d="M18 43H30M19 38V43M29 38V43M24 12V23"
-                stroke="#FCD34D"
-                stroke-width="2.5"
-                stroke-linecap="round"
-              />
+              <path d="M24 5C15 5 9 11 9 20C9 26 13 30 18 34V38H30V34C35 30 39 26 39 20C39 11 33 5 24 5Z" stroke="#FBBF24" stroke-width="2.5"/>
+              <path d="M18 43H30M19 38V43M29 38V43M24 12V23" stroke="#FCD34D" stroke-width="2.5" stroke-linecap="round"/>
             </svg>
           </div>
-
           <h3>Tips &amp; Resources</h3>
-
-          <p>
-            Helpful guides, productivity tips and useful digital resources.
-          </p>
-
-          <button
-            type="button"
-            class="primary-btn learning-open-btn"
-            data-category-open="Tips &amp; Resources"
-          >
-            Explore Category
-            <span aria-hidden="true">→</span>
+          <p>Helpful guides, productivity tips and useful digital resources.</p>
+          <button type="button" class="primary-btn learning-open-btn" data-category-open="Tips &amp; Resources">
+            Explore Category <span aria-hidden="true">→</span>
           </button>
-
         </article>
 
       </div>
 
-      <!-- SEPARATE CATEGORY VIEWS -->
-      <div
-        id="learningCategoryViews"
-        class="learning-category-views"
-        hidden
-      >
+      <!-- CATEGORY VIEWS -->
+      <div id="learningCategoryViews" class="learning-category-views" hidden>
 
-        <!-- NOTES -->
-        <section
-          class="learning-category-view"
-          data-category-view="Notes &amp; PDFs"
-          aria-label="Notes and PDFs resources"
-          hidden
-        >
+        <section class="learning-category-view" data-category-view="Notes &amp; PDFs" aria-label="Notes and PDFs resources" hidden>
           <div class="learning-category-heading">
             <h3>Notes &amp; PDFs</h3>
             <p>Explore available notes and PDF resources.</p>
           </div>
-
-          <div
-            class="learning-resource-list"
-            data-resource-category="Notes &amp; PDFs"
-          ></div>
-
-          <p class="learning-empty" hidden>
-            No notes or PDF resources available yet.
-          </p>
+          <div class="learning-resource-list" data-resource-category="Notes &amp; PDFs"></div>
+          <p class="learning-empty" hidden>No notes or PDF resources available yet.</p>
         </section>
 
-        <!-- LEARNING -->
-        <section
-          class="learning-category-view"
-          data-category-view="Learning"
-          aria-label="Learning resources"
-          hidden
-        >
+        <section class="learning-category-view" data-category-view="Learning" aria-label="Learning resources" hidden>
           <div class="learning-category-heading">
             <h3>Learning</h3>
             <p>Explore available courses and educational materials.</p>
           </div>
-
-          <div
-            class="learning-resource-list"
-            data-resource-category="Learning"
-          ></div>
-
-          <p class="learning-empty" hidden>
-            No learning resources available yet.
-          </p>
+          <div class="learning-resource-list" data-resource-category="Learning"></div>
+          <p class="learning-empty" hidden>No learning resources available yet.</p>
         </section>
 
-        <!-- VIDEO EDITING -->
-        <section
-          class="learning-category-view"
-          data-category-view="Video Editing"
-          aria-label="Video editing resources"
-          hidden
-        >
+        <section class="learning-category-view" data-category-view="Video Editing" aria-label="Video editing resources" hidden>
           <div class="learning-category-heading">
             <h3>Video Editing</h3>
             <p>Explore video editing tutorials and creative resources.</p>
           </div>
-
-          <div
-            class="learning-resource-list"
-            data-resource-category="Video Editing"
-          ></div>
-
-          <p class="learning-empty" hidden>
-            No video editing resources available yet.
-          </p>
+          <div class="learning-resource-list" data-resource-category="Video Editing"></div>
+          <p class="learning-empty" hidden>No video editing resources available yet.</p>
         </section>
 
-        <!-- MOVIES -->
-        <section
-          class="learning-category-view"
-          data-category-view="Movies"
-          aria-label="Movie resources"
-          hidden
-        >
+        <section class="learning-category-view" data-category-view="Movies" aria-label="Movie resources" hidden>
           <div class="learning-category-heading">
             <h3>Movies</h3>
-            <p>Explore movie information and official resources.</p>
+            <p>Explore movie posters, descriptions and available viewing links.</p>
           </div>
-
-          <div
-            class="learning-resource-list"
-            data-resource-category="Movies"
-          ></div>
-
-          <p class="learning-empty" hidden>
-            No movie resources available yet.
-          </p>
+          <div class="learning-resource-list" data-resource-category="Movies"></div>
+          <p class="learning-empty" hidden>No movie resources available yet.</p>
         </section>
 
-        <!-- TECHNOLOGY -->
-        <section
-          class="learning-category-view"
-          data-category-view="Technology &amp; Tools"
-          aria-label="Technology and tools resources"
-          hidden
-        >
+        <section class="learning-category-view" data-category-view="Technology &amp; Tools" aria-label="Technology and tools resources" hidden>
           <div class="learning-category-heading">
             <h3>Technology &amp; Tools</h3>
             <p>Explore useful technology, software and AI tools.</p>
           </div>
-
-          <div
-            class="learning-resource-list"
-            data-resource-category="Technology &amp; Tools"
-          ></div>
-
-          <p class="learning-empty" hidden>
-            No technology or tools resources available yet.
-          </p>
+          <div class="learning-resource-list" data-resource-category="Technology &amp; Tools"></div>
+          <p class="learning-empty" hidden>No technology or tools resources available yet.</p>
         </section>
 
-        <!-- TIPS -->
-        <section
-          class="learning-category-view"
-          data-category-view="Tips &amp; Resources"
-          aria-label="Tips and resources"
-          hidden
-        >
+        <section class="learning-category-view" data-category-view="Tips &amp; Resources" aria-label="Tips and resources" hidden>
           <div class="learning-category-heading">
             <h3>Tips &amp; Resources</h3>
             <p>Explore helpful guides and useful digital resources.</p>
           </div>
-
-          <div
-            class="learning-resource-list"
-            data-resource-category="Tips &amp; Resources"
-          ></div>
-
-          <p class="learning-empty" hidden>
-            No tips or resources available yet.
-          </p>
+          <div class="learning-resource-list" data-resource-category="Tips &amp; Resources"></div>
+          <p class="learning-empty" hidden>No tips or resources available yet.</p>
         </section>
 
       </div>
 
       <!-- BACK BUTTON -->
       <div class="learning-back-wrap" hidden>
-
-        <button
-          type="button"
-          id="learningBackButton"
-          class="primary-btn learning-back-btn"
-        >
+        <button type="button" id="learningBackButton" class="primary-btn learning-back-btn">
           <span aria-hidden="true">←</span>
           Back to All Categories
         </button>
-
       </div>
 
     </section>
 
-    <!-- END SAIFNEX LEARNING HUB -->
+    <!-- AI ASSISTANT -->
+    <section class="section ai-assistant-section" id="ai-assistant" aria-labelledby="ai-title">
 
-    <!-- SAIFNEX AI ASSISTANT -->
-    <section
-      class="section ai-assistant-section"
-      id="ai-assistant"
-      aria-labelledby="ai-title"
-    >
+      <p class="eyebrow">INTELLIGENCE • CREATIVITY • INNOVATION</p>
 
-      <p class="eyebrow">
-        INTELLIGENCE • CREATIVITY • INNOVATION
-      </p>
-
-      <h2 id="ai-title">
-        SAIFNEX <span>AI Assistant</span>
-      </h2>
+      <h2 id="ai-title">SAIFNEX <span>AI Assistant</span></h2>
 
       <p class="ai-description">
         Your intelligent digital companion for learning,
@@ -847,15 +537,11 @@
 
       <div class="ai-chat-container">
 
-        <!-- AI HEADER -->
         <div class="ai-chat-header">
-
           <div class="ai-brand-icon" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none">
-              <rect x="8" y="8" width="48" height="48" rx="15"
-                fill="#087DFF" opacity=".22"/>
-              <path d="M32 13L37 25L50 32L37 37L32 51L27 37L14 32L27 25L32 13Z"
-                fill="#22C7FF"/>
+              <rect x="8" y="8" width="48" height="48" rx="15" fill="#087DFF" opacity=".22"/>
+              <path d="M32 13L37 25L50 32L37 37L32 51L27 37L14 32L27 25L32 13Z" fill="#22C7FF"/>
               <circle cx="32" cy="32" r="5" fill="#FFFFFF"/>
             </svg>
           </div>
@@ -869,25 +555,13 @@
             <span aria-hidden="true"></span>
             Coming Soon
           </span>
-
         </div>
 
-        <!-- CHAT MESSAGES -->
-        <div
-          class="ai-chat-messages"
-          id="aiChatMessages"
-          role="log"
-          aria-live="polite"
-          aria-relevant="additions"
-          aria-label="AI conversation"
-        >
-
+        <div class="ai-chat-messages" id="aiChatMessages" role="log" aria-live="polite" aria-relevant="additions" aria-label="AI conversation">
           <div class="ai-message ai-message-bot">
             <div class="ai-message-avatar" aria-hidden="true">AI</div>
-
             <div class="ai-message-content">
               <p>Welcome to SAIFNEX AI Assistant!</p>
-
               <p>
                 I can help you explore programming,
                 understand technology, learn new skills
@@ -895,85 +569,29 @@
               </p>
             </div>
           </div>
-
         </div>
 
-        <!-- QUICK PROMPTS -->
         <div class="ai-quick-prompts">
-
           <p>Try asking:</p>
-
           <div class="ai-prompt-list">
-
-            <button
-              type="button"
-              class="ai-prompt"
-              data-ai-prompt="Explain HTML in simple words."
-              disabled
-            >
-              Learn HTML
-            </button>
-
-            <button
-              type="button"
-              class="ai-prompt"
-              data-ai-prompt="Help me understand JavaScript basics."
-              disabled
-            >
-              JavaScript Help
-            </button>
-
-            <button
-              type="button"
-              class="ai-prompt"
-              data-ai-prompt="Give me creative website project ideas."
-              disabled
-            >
-              Project Ideas
-            </button>
-
+            <button type="button" class="ai-prompt" data-ai-prompt="Explain HTML in simple words." disabled>Learn HTML</button>
+            <button type="button" class="ai-prompt" data-ai-prompt="Help me understand JavaScript basics." disabled>JavaScript Help</button>
+            <button type="button" class="ai-prompt" data-ai-prompt="Give me creative website project ideas." disabled>Project Ideas</button>
           </div>
-
         </div>
 
-        <!-- AI INPUT -->
         <form id="aiChatForm" class="ai-chat-form">
-
-          <input
-            type="text"
-            id="aiChatInput"
-            placeholder="AI Assistant coming soon..."
-            aria-label="Write a message"
-            disabled
-          >
-
-          <button
-            type="submit"
-            id="aiSendButton"
-            class="ai-send-button"
-            disabled
-            aria-label="Send message"
-          >
-            Send
-          </button>
-
+          <input type="text" id="aiChatInput" placeholder="AI Assistant coming soon..." aria-label="Write a message" disabled>
+          <button type="submit" id="aiSendButton" class="ai-send-button" disabled aria-label="Send message">Send</button>
         </form>
 
-        <p
-          id="aiChatStatus"
-          class="ai-chat-status"
-          role="status"
-          aria-live="polite"
-        >
+        <p id="aiChatStatus" class="ai-chat-status" role="status" aria-live="polite">
           AI Assistant is currently under development.
         </p>
 
-        <p class="ai-disclaimer">
-          SAIFNEX AI Assistant — Coming Soon.
-        </p>
+        <p class="ai-disclaimer">SAIFNEX AI Assistant — Coming Soon.</p>
 
       </div>
-
     </section>
 
     <!-- CONTACT -->
@@ -981,81 +599,39 @@
 
       <p class="eyebrow">GET IN TOUCH</p>
 
-      <h2 id="contact-title">
-        Contact <span>SAIFNEX</span>
-      </h2>
+      <h2 id="contact-title">Contact <span>SAIFNEX</span></h2>
 
-      <p>
-        Have a question or need assistance?
-        Send us a message.
-      </p>
+      <p>Have a question or need assistance? Send us a message.</p>
 
       <form id="contactForm" class="contact-form">
 
         <div class="form-group">
           <label for="contactName">Full Name</label>
-
-          <input
-            type="text"
-            id="contactName"
-            name="full_name"
-            placeholder="Enter your full name"
-            required
-          >
+          <input type="text" id="contactName" name="full_name" placeholder="Enter your full name" required>
         </div>
 
         <div class="form-group">
           <label for="contactEmail">Email Address</label>
-
-          <input
-            type="email"
-            id="contactEmail"
-            name="email"
-            placeholder="Enter your email"
-            required
-          >
+          <input type="email" id="contactEmail" name="email" placeholder="Enter your email" required>
         </div>
 
         <div class="form-group">
           <label for="contactSubject">Subject</label>
-
-          <input
-            type="text"
-            id="contactSubject"
-            name="subject"
-            placeholder="Enter message subject"
-            required
-          >
+          <input type="text" id="contactSubject" name="subject" placeholder="Enter message subject" required>
         </div>
 
         <div class="form-group">
           <label for="contactMessage">Message</label>
-
-          <textarea
-            id="contactMessage"
-            name="message"
-            placeholder="Write your message here..."
-            required
-          ></textarea>
+          <textarea id="contactMessage" name="message" placeholder="Write your message here..." required></textarea>
         </div>
 
-        <button
-          type="submit"
-          id="contactSubmit"
-          class="primary-btn contact-submit"
-        >
+        <button type="submit" id="contactSubmit" class="primary-btn contact-submit">
           <span>Send Message</span>
         </button>
 
-        <p
-          id="contactStatus"
-          class="form-status"
-          role="status"
-          aria-live="polite"
-        ></p>
+        <p id="contactStatus" class="form-status" role="status" aria-live="polite"></p>
 
       </form>
-
     </section>
 
   </main>
@@ -1064,24 +640,14 @@
   <footer class="site-footer">
 
     <div class="container">
-
       <div class="footer-content">
 
         <a href="#home" class="footer-brand">
-
-          <img
-            src="saifnex-logo.png"
-            alt="SAIFNEX Logo"
-            class="footer-logo"
-          >
-
+          <img src="saifnex-logo.png" alt="SAIFNEX Logo" class="footer-logo">
           <span>SAIFNEX</span>
-
         </a>
 
-        <p class="footer-tagline">
-          CREATE BEYOND LIMITS.
-        </p>
+        <p class="footer-tagline">CREATE BEYOND LIMITS.</p>
 
         <p class="footer-description">
           Learn, Create, Grow and Explore with SAIFNEX.
@@ -1097,20 +663,14 @@
         </div>
 
         <div class="footer-bottom">
-
           <p>
             &copy; <span id="year"></span> SAIFNEX.
             All rights reserved.
           </p>
-
-          <p>
-            Designed with creativity and innovation.
-          </p>
-
+          <p>Designed with creativity and innovation.</p>
         </div>
 
       </div>
-
     </div>
 
   </footer>
