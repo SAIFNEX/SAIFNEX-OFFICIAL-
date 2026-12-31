@@ -2,9 +2,10 @@
 'use strict';
 
 (() => {
-  // =========================================
-  // SAIFNEX ADMIN PANEL
-  // =========================================
+  // =====================================================
+  // SAIFNEX — PROFESSIONAL ADMIN PANEL
+  // Secure Authentication | Resources | Posters | Messages
+  // =====================================================
 
   const SUPABASE_URL =
     'https://gfzprrxixfmgqrcogbbv.supabase.co';
@@ -15,6 +16,9 @@
   const TABLE_RESOURCES = 'learning_resources';
   const TABLE_CONTACTS = 'contacts';
   const STORAGE_BUCKET = 'saifnex-media';
+
+  const MAX_POSTER_SIZE = 100 * 1024;
+  const MAX_ORIGINAL_IMAGE_SIZE = 15 * 1024 * 1024;
 
   const CATEGORIES = [
     'Notes & PDFs',
@@ -32,17 +36,23 @@
     'Web Series'
   ];
 
-  const RESOURCE_TYPES = ['link', 'pdf', 'video'];
+  const RESOURCE_TYPES = [
+    'link',
+    'pdf',
+    'video'
+  ];
 
   const RESOURCE_COLUMNS =
     'id, created_at, title, category, subcategory, description, resource_url, resource_type, image_url';
 
-  // =========================================
+  // =====================================================
   // INITIALIZATION
-  // =========================================
+  // =====================================================
 
   if (!window.supabase) {
-    console.error('Supabase library is not loaded.');
+    console.error(
+      'SAIFNEX: Supabase library is not loaded.'
+    );
     return;
   }
 
@@ -93,23 +103,25 @@
   };
 
   let currentMessages = [];
+
   let supportsReadStatus = true;
   let loadingMessages = false;
   let loadingResources = false;
+
   let editingResourceId = null;
   let editingResourceImage = '';
 
   let selectedPosterFile = null;
   let posterPreviewObjectUrl = null;
 
-  // =========================================
+  // =====================================================
   // GENERAL HELPERS
-  // =========================================
+  // =====================================================
 
   function setStatus(element, message, type = 'info') {
     if (!element) return;
 
-    element.textContent = message;
+    element.textContent = message || '';
     element.dataset.type = type;
   }
 
@@ -125,7 +137,10 @@
   function createElement(tag, className, text) {
     const node = document.createElement(tag);
 
-    if (className) node.className = className;
+    if (className) {
+      node.className = className;
+    }
+
     if (text !== undefined && text !== null) {
       node.textContent = String(text);
     }
@@ -180,14 +195,19 @@
     );
 
     button.type = 'button';
+
     button.addEventListener('click', callback);
 
     return button;
   }
 
-  // =========================================
+  function errorMessage(error, fallback) {
+    return error?.message || fallback;
+  }
+
+  // =====================================================
   // LEGACY MEDIA UPLOAD
-  // =========================================
+  // =====================================================
 
   function configureLegacyUpload() {
     if (el.legacyFile) {
@@ -203,9 +223,9 @@
     }
   }
 
-  // =========================================
+  // =====================================================
   // MOVIE SUBCATEGORY
-  // =========================================
+  // =====================================================
 
   function updateMovieSubcategoryVisibility() {
     const group = $('movieSubcategoryGroup');
@@ -222,9 +242,9 @@
     }
   }
 
-  // =========================================
+  // =====================================================
   // POSTER PREVIEW
-  // =========================================
+  // =====================================================
 
   function clearPosterPreview() {
     if (posterPreviewObjectUrl) {
@@ -246,13 +266,36 @@
       return;
     }
 
-    clearPosterPreview();
+    // Revoke only the previous temporary image URL.
+    // Never revoke the URL currently being displayed.
+    if (
+      posterPreviewObjectUrl &&
+      posterPreviewObjectUrl !== source
+    ) {
+      URL.revokeObjectURL(posterPreviewObjectUrl);
+      posterPreviewObjectUrl = null;
+    }
+
+    if (typeof source === 'string' && source.startsWith('blob:')) {
+      posterPreviewObjectUrl = source;
+    } else {
+      posterPreviewObjectUrl = null;
+    }
+
+    el.posterPreview.onload = null;
+
+    el.posterPreview.onerror = () => {
+      el.posterPreviewContainer.hidden = true;
+    };
 
     el.posterPreview.src = source;
     el.posterPreviewContainer.hidden = false;
   }
 
-  function resetPosterSelection() {
+  function resetPosterSelection(options = {}) {
+    const preserveImageUrl =
+      options.preserveImageUrl === true;
+
     selectedPosterFile = null;
 
     if (el.posterFile) {
@@ -261,7 +304,7 @@
 
     clearPosterPreview();
 
-    if (el.imageUrl) {
+    if (el.imageUrl && !preserveImageUrl) {
       el.imageUrl.value = '';
     }
 
@@ -269,9 +312,56 @@
     setStatus(el.posterUploadProgress, '');
   }
 
-  // =========================================
+  // =====================================================
+  // IMAGE LOADING
+  // =====================================================
+
+  async function loadImageBitmap(file) {
+    if ('createImageBitmap' in window) {
+      return createImageBitmap(file);
+    }
+
+    // Fallback for browsers without createImageBitmap.
+    return new Promise((resolve, reject) => {
+      const objectUrl = URL.createObjectURL(file);
+      const image = new Image();
+
+      image.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+
+        resolve({
+          width: image.naturalWidth,
+          height: image.naturalHeight,
+          image,
+          close() {}
+        });
+      };
+
+      image.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+
+        reject(
+          new Error('Could not read the selected image.')
+        );
+      };
+
+      image.src = objectUrl;
+    });
+  }
+
+  function canvasToBlob(canvas, type, quality) {
+    return new Promise(resolve => {
+      canvas.toBlob(
+        resolve,
+        type,
+        quality
+      );
+    });
+  }
+
+  // =====================================================
   // IMAGE COMPRESSION
-  // =========================================
+  // =====================================================
 
   async function compressPoster(file) {
     if (!file || !file.type.startsWith('image/')) {
@@ -290,98 +380,135 @@
       );
     }
 
-    if (file.size > 15 * 1024 * 1024) {
+    if (file.size > MAX_ORIGINAL_IMAGE_SIZE) {
       throw new Error(
         'Image is too large. Maximum original size is 15 MB.'
       );
     }
 
-    const bitmap = await createImageBitmap(file);
+    const bitmap = await loadImageBitmap(file);
 
-    const attempts = [
-      { width: 900, quality: 0.78 },
-      { width: 800, quality: 0.68 },
-      { width: 700, quality: 0.58 },
-      { width: 600, quality: 0.48 },
-      { width: 500, quality: 0.38 },
-      { width: 400, quality: 0.30 },
-      { width: 320, quality: 0.25 }
-    ];
+    try {
+      const attempts = [
+        { width: 900, quality: 0.78 },
+        { width: 800, quality: 0.68 },
+        { width: 700, quality: 0.58 },
+        { width: 600, quality: 0.48 },
+        { width: 500, quality: 0.38 },
+        { width: 400, quality: 0.30 },
+        { width: 320, quality: 0.25 }
+      ];
 
-    let bestBlob = null;
+      let bestBlob = null;
+      let outputType = 'image/webp';
 
-    for (const attempt of attempts) {
-      const scale = Math.min(
-        1,
-        attempt.width / bitmap.width
-      );
+      for (const attempt of attempts) {
+        const scale = Math.min(
+          1,
+          attempt.width / bitmap.width
+        );
 
-      const width = Math.max(
-        1,
-        Math.round(bitmap.width * scale)
-      );
+        const width = Math.max(
+          1,
+          Math.round(bitmap.width * scale)
+        );
 
-      const height = Math.max(
-        1,
-        Math.round(bitmap.height * scale)
-      );
+        const height = Math.max(
+          1,
+          Math.round(bitmap.height * scale)
+        );
 
-      const canvas = document.createElement('canvas');
+        const canvas = document.createElement('canvas');
 
-      canvas.width = width;
-      canvas.height = height;
+        canvas.width = width;
+        canvas.height = height;
 
-      const context = canvas.getContext('2d');
+        const context = canvas.getContext('2d');
 
-      if (!context) {
-        throw new Error('Image compression is unavailable.');
-      }
+        if (!context) {
+          throw new Error(
+            'Image compression is unavailable.'
+          );
+        }
 
-      context.drawImage(bitmap, 0, 0, width, height);
+        context.drawImage(
+          bitmap.image || bitmap,
+          0,
+          0,
+          width,
+          height
+        );
 
-      const blob = await new Promise(resolve => {
-        canvas.toBlob(
-          resolve,
+        let blob = await canvasToBlob(
+          canvas,
           'image/webp',
           attempt.quality
         );
-      });
 
-      if (!blob || blob.type !== 'image/webp') {
+        // WebP fallback for older browsers.
+        if (!blob || blob.type !== 'image/webp') {
+          blob = await canvasToBlob(
+            canvas,
+            'image/jpeg',
+            attempt.quality
+          );
+
+          if (!blob || blob.type !== 'image/jpeg') {
+            throw new Error(
+              'This browser does not support image compression.'
+            );
+          }
+
+          outputType = 'image/jpeg';
+        } else {
+          outputType = 'image/webp';
+        }
+
+        bestBlob = blob;
+
+        if (blob.size <= MAX_POSTER_SIZE) {
+          break;
+        }
+      }
+
+      if (!bestBlob) {
         throw new Error(
-          'WebP compression is not supported by this browser.'
+          'Could not compress this image.'
         );
       }
 
-      bestBlob = blob;
+      if (bestBlob.size > MAX_POSTER_SIZE) {
+        throw new Error(
+          'This image could not be compressed below 100 KB. Please choose a simpler or smaller image.'
+        );
+      }
 
-      if (blob.size <= 100 * 1024) {
-        break;
+      return {
+        blob: bestBlob,
+        contentType: outputType,
+        extension: outputType === 'image/webp'
+          ? 'webp'
+          : 'jpg'
+      };
+
+    } finally {
+      if (typeof bitmap.close === 'function') {
+        bitmap.close();
       }
     }
-
-    bitmap.close();
-
-    if (!bestBlob) {
-      throw new Error('Could not compress this image.');
-    }
-
-    if (bestBlob.size > 100 * 1024) {
-      throw new Error(
-        'This image could not be compressed below 100 KB. Please choose a simpler or smaller image.'
-      );
-    }
-
-    return bestBlob;
   }
 
-  // =========================================
+  // =====================================================
   // POSTER UPLOAD TO SUPABASE
-  // =========================================
+  // =====================================================
 
   async function uploadPoster() {
     if (!selectedPosterFile) {
-      return el.imageUrl?.value || editingResourceImage || null;
+      return (
+        normalizeText(el.imageUrl?.value) ||
+        editingResourceImage ||
+        null
+      );
     }
 
     setStatus(
@@ -396,7 +523,7 @@
       'info'
     );
 
-    const compressedBlob = await compressPoster(
+    const compressed = await compressPoster(
       selectedPosterFile
     );
 
@@ -405,7 +532,8 @@
       Date.now() +
       '-' +
       Math.random().toString(36).slice(2, 9) +
-      '.webp';
+      '.' +
+      compressed.extension;
 
     const storagePath = `posters/${fileName}`;
 
@@ -417,8 +545,8 @@
 
     const { error: uploadError } = await db.storage
       .from(STORAGE_BUCKET)
-      .upload(storagePath, compressedBlob, {
-        contentType: 'image/webp',
+      .upload(storagePath, compressed.blob, {
+        contentType: compressed.contentType,
         cacheControl: '3600',
         upsert: false
       });
@@ -433,7 +561,7 @@
       .from(STORAGE_BUCKET)
       .getPublicUrl(storagePath);
 
-    if (!data?.publicUrl) {
+    if (!data?.publicUrl || !isValidUrl(data.publicUrl)) {
       throw new Error(
         'Poster uploaded, but its public URL could not be generated.'
       );
@@ -443,10 +571,16 @@
       el.imageUrl.value = data.publicUrl;
     }
 
+    // The new remote image replaces the temporary preview.
+    clearPosterPreview();
+    showPosterPreview(data.publicUrl);
+
+    editingResourceImage = data.publicUrl;
+
     setStatus(
       el.posterUploadStatus,
       `Poster uploaded successfully (${Math.round(
-        compressedBlob.size / 1024
+        compressed.blob.size / 1024
       )} KB).`,
       'success'
     );
@@ -460,9 +594,9 @@
     return data.publicUrl;
   }
 
-  // =========================================
+  // =====================================================
   // POSTER INPUT EVENTS
-  // =========================================
+  // =====================================================
 
   if (el.posterFile) {
     el.posterFile.addEventListener('change', () => {
@@ -473,27 +607,44 @@
         return;
       }
 
-      selectedPosterFile = file;
+      if (!file.type.startsWith('image/')) {
+        resetPosterSelection({
+          preserveImageUrl: true
+        });
 
-      if (posterPreviewObjectUrl) {
-        URL.revokeObjectURL(posterPreviewObjectUrl);
+        setStatus(
+          el.posterUploadStatus,
+          'Please select an image file.',
+          'error'
+        );
+
+        return;
       }
 
-      posterPreviewObjectUrl = URL.createObjectURL(file);
+      selectedPosterFile = file;
 
-      showPosterPreview(posterPreviewObjectUrl);
+      // showPosterPreview now preserves the newly created URL.
+      const previewUrl = URL.createObjectURL(file);
+
+      showPosterPreview(previewUrl);
 
       setStatus(
         el.posterUploadStatus,
         'Poster selected. It will be compressed during saving.',
         'info'
       );
+
+      setStatus(
+        el.posterUploadProgress,
+        '',
+        'info'
+      );
     });
   }
 
-  // =========================================
+  // =====================================================
   // AUTHENTICATION
-  // =========================================
+  // =====================================================
 
   async function requireAdmin() {
     const {
@@ -517,6 +668,7 @@
       );
 
       showLogin();
+
       return false;
     }
 
@@ -563,7 +715,11 @@
       return;
     }
 
-    setLoading(el.loginButton, true, 'Login');
+    setLoading(
+      el.loginButton,
+      true,
+      'Login'
+    );
 
     setStatus(
       el.loginStatus,
@@ -594,26 +750,36 @@
         'success'
       );
 
-      if (el.loginForm) el.loginForm.reset();
+      if (el.loginForm) {
+        el.loginForm.reset();
+      }
 
       await showDashboard();
 
     } catch (error) {
       setStatus(
         el.loginStatus,
-        error.message || 'Login failed.',
+        errorMessage(error, 'Login failed.'),
         'error'
       );
+
     } finally {
-      setLoading(el.loginButton, false, 'Login');
+      setLoading(
+        el.loginButton,
+        false,
+        'Login'
+      );
     }
   }
 
   async function restoreSession() {
     try {
       const {
-        data: { session }
+        data: { session },
+        error
       } = await db.auth.getSession();
+
+      if (error) throw error;
 
       if (!session) {
         showLogin();
@@ -625,36 +791,65 @@
       if (allowed) {
         await showDashboard();
       }
+
     } catch (error) {
-      console.error('Session restore error:', error);
+      console.error(
+        'Session restore error:',
+        error
+      );
+
       showLogin();
     }
   }
 
   async function handleLogout() {
-    await db.auth.signOut();
+    try {
+      const { error } = await db.auth.signOut();
 
-    showLogin();
+      if (error) throw error;
 
-    setStatus(
-      el.loginStatus,
-      'You have been logged out.',
-      'success'
-    );
+      resetResourceForm();
+      showLogin();
+
+      setStatus(
+        el.loginStatus,
+        'You have been logged out.',
+        'success'
+      );
+
+    } catch (error) {
+      setStatus(
+        el.loginStatus,
+        errorMessage(error, 'Logout failed.'),
+        'error'
+      );
+    }
   }
 
-  // =========================================
+  // =====================================================
   // RESOURCE VALIDATION
-  // =========================================
+  // =====================================================
 
   function validateResource() {
-    const title = normalizeText(el.resourceTitle?.value);
-    const category = normalizeText(el.resourceCategory?.value);
+    const title = normalizeText(
+      el.resourceTitle?.value
+    );
+
+    const category = normalizeText(
+      el.resourceCategory?.value
+    );
+
     const description = normalizeText(
       el.resourceDescription?.value
     );
-    const url = normalizeText(el.resourceUrl?.value);
-    const type = normalizeText(el.resourceType?.value);
+
+    const url = normalizeText(
+      el.resourceUrl?.value
+    );
+
+    const type = normalizeText(
+      el.resourceType?.value
+    );
 
     const subcategory = normalizeText(
       el.resourceSubcategory?.value
@@ -667,7 +862,9 @@
     }
 
     if (!CATEGORIES.includes(category)) {
-      throw new Error('Please select a valid category.');
+      throw new Error(
+        'Please select a valid category.'
+      );
     }
 
     if (description.length > 1000) {
@@ -683,7 +880,9 @@
     }
 
     if (!RESOURCE_TYPES.includes(type)) {
-      throw new Error('Please select a valid resource type.');
+      throw new Error(
+        'Please select a valid resource type.'
+      );
     }
 
     if (
@@ -699,16 +898,18 @@
       title,
       category,
       subcategory:
-        category === 'Movies' ? subcategory : null,
+        category === 'Movies'
+          ? subcategory
+          : null,
       description,
       resource_url: url,
       resource_type: type
     };
   }
 
-  // =========================================
+  // =====================================================
   // ADD / UPDATE RESOURCE
-  // =========================================
+  // =====================================================
 
   async function handleResourceSubmit(event) {
     event.preventDefault();
@@ -717,10 +918,14 @@
 
     const submitButton = $('resourceSubmit');
 
+    const wasEditing = Boolean(editingResourceId);
+
     setLoading(
       submitButton,
       true,
-      editingResourceId ? 'Update Resource' : 'Add Resource'
+      wasEditing
+        ? 'Update Resource'
+        : 'Add Resource'
     );
 
     try {
@@ -743,17 +948,20 @@
           .from(TABLE_RESOURCES)
           .update(resourceData)
           .eq('id', editingResourceId);
+
       } else {
         result = await db
           .from(TABLE_RESOURCES)
           .insert([resourceData]);
       }
 
-      if (result.error) throw result.error;
+      if (result.error) {
+        throw result.error;
+      }
 
       setStatus(
         el.resourceStatus,
-        editingResourceId
+        wasEditing
           ? 'Resource updated successfully.'
           : 'Resource added successfully.',
         'success'
@@ -764,18 +972,27 @@
       await loadResources();
 
     } catch (error) {
-      console.error('Resource save error:', error);
+      console.error(
+        'Resource save error:',
+        error
+      );
 
       setStatus(
         el.resourceStatus,
-        error.message || 'Could not save resource.',
+        errorMessage(
+          error,
+          'Could not save resource.'
+        ),
         'error'
       );
+
     } finally {
       setLoading(
         submitButton,
         false,
-        editingResourceId ? 'Update Resource' : 'Add Resource'
+        editingResourceId
+          ? 'Update Resource'
+          : 'Add Resource'
       );
     }
   }
@@ -800,6 +1017,7 @@
 
     if (submitButton) {
       submitButton.textContent = 'Add Resource';
+      submitButton.disabled = false;
     }
 
     const cancelButton = $('cancelResourceEdit');
@@ -807,13 +1025,17 @@
     if (cancelButton) {
       cancelButton.remove();
     }
+
+    setStatus(el.resourceStatus, '');
   }
 
-  // =========================================
+  // =====================================================
   // RESOURCE EDITOR
-  // =========================================
+  // =====================================================
 
   function showResourceEditor(resource) {
+    if (!resource || !resource.id) return;
+
     editingResourceId = resource.id;
     editingResourceImage = resource.image_url || '';
 
@@ -845,14 +1067,18 @@
         resource.resource_type || 'link';
     }
 
+    // Clear only the temporary poster selection.
+    // Preserve the existing image URL during editing.
+    resetPosterSelection({
+      preserveImageUrl: true
+    });
+
     if (el.imageUrl) {
-      el.imageUrl.value = resource.image_url || '';
+      el.imageUrl.value = editingResourceImage;
     }
 
-    resetPosterSelection();
-
-    if (resource.image_url) {
-      showPosterPreview(resource.image_url);
+    if (editingResourceImage && isValidUrl(editingResourceImage)) {
+      showPosterPreview(editingResourceImage);
     }
 
     updateMovieSubcategoryVisibility();
@@ -892,9 +1118,9 @@
     });
   }
 
-  // =========================================
+  // =====================================================
   // DELETE RESOURCE
-  // =========================================
+  // =====================================================
 
   async function deleteResource(resource) {
     if (!(await requireAdmin())) return;
@@ -922,17 +1148,25 @@
       await loadResources();
 
     } catch (error) {
+      console.error(
+        'Resource delete error:',
+        error
+      );
+
       setStatus(
         el.resourceStatus,
-        error.message || 'Could not delete resource.',
+        errorMessage(
+          error,
+          'Could not delete resource.'
+        ),
         'error'
       );
     }
   }
 
-  // =========================================
+  // =====================================================
   // LOAD RESOURCES
-  // =========================================
+  // =====================================================
 
   async function loadResources() {
     if (loadingResources) return;
@@ -955,14 +1189,19 @@
       const { data, error } = await db
         .from(TABLE_RESOURCES)
         .select(RESOURCE_COLUMNS)
-        .order('created_at', { ascending: false });
+        .order('created_at', {
+          ascending: false
+        });
 
       if (error) throw error;
 
       renderResources(data || []);
 
     } catch (error) {
-      console.error('Load resources error:', error);
+      console.error(
+        'Load resources error:',
+        error
+      );
 
       if (el.resourcesList) {
         el.resourcesList.innerHTML = '';
@@ -971,18 +1210,22 @@
           createElement(
             'p',
             'error-message',
-            error.message || 'Could not load resources.'
+            errorMessage(
+              error,
+              'Could not load resources.'
+            )
           )
         );
       }
+
     } finally {
       loadingResources = false;
     }
   }
 
-  // =========================================
+  // =====================================================
   // RENDER RESOURCES
-  // =========================================
+  // =====================================================
 
   function renderResources(resources) {
     if (!el.resourcesList) return;
@@ -1007,14 +1250,19 @@
         'admin-resource-card'
       );
 
-      if (resource.image_url && isValidUrl(resource.image_url)) {
+      if (
+        resource.image_url &&
+        isValidUrl(resource.image_url)
+      ) {
         const image = createElement(
           'img',
           'admin-resource-poster'
         );
 
         image.src = resource.image_url;
-        image.alt = resource.title || 'Resource poster';
+        image.alt =
+          resource.title || 'Resource poster';
+
         image.loading = 'lazy';
 
         image.onerror = () => {
@@ -1037,9 +1285,11 @@
           'p',
           'admin-resource-category',
           resource.category +
-          (resource.subcategory
-            ? ' / ' + resource.subcategory
-            : '')
+          (
+            resource.subcategory
+              ? ' / ' + resource.subcategory
+              : ''
+          )
         )
       );
 
@@ -1057,7 +1307,9 @@
         createElement(
           'p',
           'admin-resource-type',
-          'Type: ' + (resource.resource_type || 'link')
+          'Type: ' + (
+            resource.resource_type || 'link'
+          )
         )
       );
 
@@ -1100,9 +1352,9 @@
     });
   }
 
-  // =========================================
+  // =====================================================
   // CONTACT MESSAGES
-  // =========================================
+  // =====================================================
 
   async function loadMessages() {
     if (loadingMessages) return;
@@ -1122,39 +1374,28 @@
     }
 
     try {
-      let query = db
+      const { data, error } = await db
         .from(TABLE_CONTACTS)
         .select('*')
-        .order('created_at', { ascending: false });
-
-      if (supportsReadStatus) {
-        query = db
-          .from(TABLE_CONTACTS)
-          .select('*')
-          .order('created_at', { ascending: false });
-      }
-
-      let { data, error } = await query;
-
-      if (
-        error &&
-        supportsReadStatus &&
-        /is_read|column/i.test(error.message || '')
-      ) {
-        supportsReadStatus = false;
-
-        const fallback = await db
-          .from(TABLE_CONTACTS)
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        data = fallback.data;
-        error = fallback.error;
-      }
+        .order('created_at', {
+          ascending: false
+        });
 
       if (error) throw error;
 
       currentMessages = data || [];
+
+      // Detect whether the existing table returns is_read.
+      // No database column is created or assumed here.
+      if (
+        currentMessages.length > 0 &&
+        !Object.prototype.hasOwnProperty.call(
+          currentMessages[0],
+          'is_read'
+        )
+      ) {
+        supportsReadStatus = false;
+      }
 
       updateMessageStats();
       renderMessages();
@@ -1166,11 +1407,17 @@
       );
 
     } catch (error) {
-      console.error('Load messages error:', error);
+      console.error(
+        'Load messages error:',
+        error
+      );
 
       setStatus(
         el.dashboardStatus,
-        error.message || 'Could not load messages.',
+        errorMessage(
+          error,
+          'Could not load messages.'
+        ),
         'error'
       );
 
@@ -1181,10 +1428,14 @@
           createElement(
             'p',
             'error-message',
-            error.message || 'Could not load messages.'
+            errorMessage(
+              error,
+              'Could not load messages.'
+            )
           )
         );
       }
+
     } finally {
       loadingMessages = false;
     }
@@ -1203,7 +1454,8 @@
           ).length
         : 0;
 
-      el.unreadMessages.textContent = String(unread);
+      el.unreadMessages.textContent =
+        String(unread);
     }
   }
 
@@ -1321,7 +1573,9 @@
       if (supportsReadStatus) {
         actions.appendChild(
           createActionButton(
-            message.is_read ? 'Mark Unread' : 'Mark Read',
+            message.is_read
+              ? 'Mark Unread'
+              : 'Mark Read',
             'message-read-btn',
             () => toggleMessageRead(message)
           )
@@ -1342,8 +1596,14 @@
     });
   }
 
+  // =====================================================
+  // TOGGLE MESSAGE READ STATUS
+  // =====================================================
+
   async function toggleMessageRead(message) {
     if (!supportsReadStatus) return;
+
+    if (!(await requireAdmin())) return;
 
     try {
       const { error } = await db
@@ -1353,20 +1613,39 @@
         })
         .eq('id', message.id);
 
-      if (error) throw error;
+      if (error) {
+        // If the database does not have this column,
+        // disable this optional feature gracefully.
+        if (/is_read|column/i.test(error.message || '')) {
+          supportsReadStatus = false;
+          updateMessageStats();
+          renderMessages();
+        }
+
+        throw error;
+      }
 
       await loadMessages();
 
     } catch (error) {
       setStatus(
         el.dashboardStatus,
-        error.message || 'Could not update message.',
+        errorMessage(
+          error,
+          'Could not update message.'
+        ),
         'error'
       );
     }
   }
 
+  // =====================================================
+  // DELETE MESSAGE
+  // =====================================================
+
   async function deleteMessage(message) {
+    if (!(await requireAdmin())) return;
+
     const confirmed = window.confirm(
       'Are you sure you want to delete this message?'
     );
@@ -1392,15 +1671,18 @@
     } catch (error) {
       setStatus(
         el.dashboardStatus,
-        error.message || 'Could not delete message.',
+        errorMessage(
+          error,
+          'Could not delete message.'
+        ),
         'error'
       );
     }
   }
 
-  // =========================================
+  // =====================================================
   // EVENT LISTENERS
-  // =========================================
+  // =====================================================
 
   if (el.loginForm) {
     el.loginForm.addEventListener(
@@ -1444,9 +1726,20 @@
     );
   }
 
-  // =========================================
+  // =====================================================
+  // CLEANUP
+  // =====================================================
+
+  window.addEventListener('beforeunload', () => {
+    if (posterPreviewObjectUrl) {
+      URL.revokeObjectURL(posterPreviewObjectUrl);
+      posterPreviewObjectUrl = null;
+    }
+  });
+
+  // =====================================================
   // INITIALIZE
-  // =========================================
+  // =====================================================
 
   function initialize() {
     configureLegacyUpload();
