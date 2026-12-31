@@ -3,7 +3,7 @@
 
 (() => {
   // =========================================
-  // SAIFNEX ADMIN DASHBOARD
+  // SAIFNEX ADMIN PANEL
   // =========================================
 
   const SUPABASE_URL =
@@ -14,6 +14,7 @@
 
   const TABLE_RESOURCES = 'learning_resources';
   const TABLE_CONTACTS = 'contacts';
+  const STORAGE_BUCKET = 'saifnex-media';
 
   const CATEGORIES = [
     'Notes & PDFs',
@@ -24,17 +25,24 @@
     'Tips & Resources'
   ];
 
+  const MOVIE_SUBCATEGORIES = [
+    'Funny Movies',
+    'Bollywood',
+    'Hollywood',
+    'Web Series'
+  ];
+
   const RESOURCE_TYPES = ['link', 'pdf', 'video'];
 
   const RESOURCE_COLUMNS =
-    'id, created_at, title, category, description, resource_url, resource_type';
+    'id, created_at, title, category, subcategory, description, resource_url, resource_type, image_url';
 
   // =========================================
   // INITIALIZATION
   // =========================================
 
   if (!window.supabase) {
-    console.error('SAIFNEX: Supabase library not loaded.');
+    console.error('Supabase library is not loaded.');
     return;
   }
 
@@ -43,44 +51,56 @@
     SUPABASE_PUBLISHABLE_KEY
   );
 
-  const $ = (id) => document.getElementById(id);
+  const $ = id => document.getElementById(id);
 
   const el = {
-    loginSection: $('adminLoginSection'),
     loginForm: $('adminLoginForm'),
     email: $('adminEmail'),
     password: $('adminPassword'),
     loginButton: $('adminLoginButton'),
     loginStatus: $('loginStatus'),
 
+    loginSection: $('adminLoginSection'),
     dashboard: $('adminDashboard'),
+
     totalMessages: $('totalMessages'),
     unreadMessages: $('unreadMessages'),
+    messagesList: $('messagesList'),
+    dashboardStatus: $('dashboardStatus'),
+    refreshMessages: $('refreshMessages'),
+    logout: $('adminLogout'),
+    messageSearch: $('messageSearch'),
 
     resourceForm: $('resourceForm'),
     resourceTitle: $('resourceTitle'),
     resourceCategory: $('resourceCategory'),
+    resourceSubcategory: $('resourceSubcategory'),
     resourceDescription: $('resourceDescription'),
     resourceUrl: $('resourceUrl'),
     resourceType: $('resourceType'),
-    resourceFile: $('resourceFile'),
-    uploadProgress: $('uploadProgress'),
-    resourceSubmit: $('resourceSubmit'),
     resourceStatus: $('resourceStatus'),
     resourcesList: $('resourcesList'),
 
-    refreshMessages: $('refreshMessages'),
-    dashboardStatus: $('dashboardStatus'),
-    messageSearch: $('messageSearch'),
-    messagesList: $('messagesList'),
+    posterFile: $('resourcePosterFile'),
+    posterPreview: $('posterPreview'),
+    posterPreviewContainer: $('posterPreviewContainer'),
+    imageUrl: $('resourceImageUrl'),
+    posterUploadProgress: $('posterUploadProgress'),
+    posterUploadStatus: $('posterUploadStatus'),
 
-    logout: $('adminLogout')
+    legacyFile: $('resourceFile'),
+    legacyProgress: $('uploadProgress')
   };
 
   let currentMessages = [];
   let supportsReadStatus = true;
   let loadingMessages = false;
   let loadingResources = false;
+  let editingResourceId = null;
+  let editingResourceImage = '';
+
+  let selectedPosterFile = null;
+  let posterPreviewObjectUrl = null;
 
   // =========================================
   // GENERAL HELPERS
@@ -90,23 +110,31 @@
     if (!element) return;
 
     element.textContent = message;
-    element.dataset.status = type;
+    element.dataset.type = type;
   }
 
-  function setLoading(button, loading, loadingText, originalText) {
+  function setLoading(button, loading, normalText) {
     if (!button) return;
 
     button.disabled = loading;
-    button.textContent = loading ? loadingText : originalText;
+    button.textContent = loading
+      ? 'Please wait...'
+      : normalText;
   }
 
   function createElement(tag, className, text) {
     const node = document.createElement(tag);
 
     if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
 
     return node;
+  }
+
+  function normalizeText(value) {
+    return String(value || '').trim();
   }
 
   function formatDate(value) {
@@ -134,12 +162,8 @@
     }
   }
 
-  function normalizeText(value) {
-    return String(value || '').trim();
-  }
-
-  function makeExternalLink(url, label) {
-    const link = createElement('a', '', label);
+  function makeExternalLink(url, text) {
+    const link = createElement('a', '', text);
 
     link.href = url;
     link.target = '_blank';
@@ -151,7 +175,7 @@
   function createActionButton(text, className, callback) {
     const button = createElement(
       'button',
-      className,
+      className || '',
       text
     );
 
@@ -162,49 +186,344 @@
   }
 
   // =========================================
-  // EXTERNAL URL ONLY MODE
+  // LEGACY MEDIA UPLOAD
   // =========================================
 
-  function configureExternalLinksOnly() {
-    if (el.resourceFile) {
-      const fileGroup = el.resourceFile.closest('.form-group');
+  function configureLegacyUpload() {
+    if (el.legacyFile) {
+      const group = el.legacyFile.closest('.form-group');
 
-      if (fileGroup) {
-        fileGroup.hidden = true;
-      }
+      if (group) group.hidden = true;
 
-      el.resourceFile.disabled = true;
-      el.resourceFile.required = false;
-      el.resourceFile.value = '';
+      el.legacyFile.disabled = true;
     }
 
-    if (el.uploadProgress) {
-      el.uploadProgress.hidden = true;
+    if (el.legacyProgress) {
+      el.legacyProgress.hidden = true;
+    }
+  }
+
+  // =========================================
+  // MOVIE SUBCATEGORY
+  // =========================================
+
+  function updateMovieSubcategoryVisibility() {
+    const group = $('movieSubcategoryGroup');
+
+    if (!group || !el.resourceCategory) return;
+
+    const isMovie =
+      el.resourceCategory.value === 'Movies';
+
+    group.hidden = !isMovie;
+
+    if (!isMovie && el.resourceSubcategory) {
+      el.resourceSubcategory.value = '';
+    }
+  }
+
+  // =========================================
+  // POSTER PREVIEW
+  // =========================================
+
+  function clearPosterPreview() {
+    if (posterPreviewObjectUrl) {
+      URL.revokeObjectURL(posterPreviewObjectUrl);
+      posterPreviewObjectUrl = null;
     }
 
-    const note = createElement(
-      'p',
-      'contact-status',
-      'Direct file uploads are disabled. Add a public Google Drive, YouTube, or other resource URL above.'
-    );
+    if (el.posterPreview) {
+      el.posterPreview.removeAttribute('src');
+    }
 
-    if (el.resourceForm) {
-      const existingNote = el.resourceForm.querySelector(
-        '[data-external-link-note]'
+    if (el.posterPreviewContainer) {
+      el.posterPreviewContainer.hidden = true;
+    }
+  }
+
+  function showPosterPreview(source) {
+    if (!el.posterPreview || !el.posterPreviewContainer) {
+      return;
+    }
+
+    clearPosterPreview();
+
+    el.posterPreview.src = source;
+    el.posterPreviewContainer.hidden = false;
+  }
+
+  function resetPosterSelection() {
+    selectedPosterFile = null;
+
+    if (el.posterFile) {
+      el.posterFile.value = '';
+    }
+
+    clearPosterPreview();
+
+    if (el.imageUrl) {
+      el.imageUrl.value = '';
+    }
+
+    setStatus(el.posterUploadStatus, '');
+    setStatus(el.posterUploadProgress, '');
+  }
+
+  // =========================================
+  // IMAGE COMPRESSION
+  // =========================================
+
+  async function compressPoster(file) {
+    if (!file || !file.type.startsWith('image/')) {
+      throw new Error('Please select a valid image.');
+    }
+
+    const allowedTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp'
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      throw new Error(
+        'Please use JPG, PNG or WebP images.'
+      );
+    }
+
+    if (file.size > 15 * 1024 * 1024) {
+      throw new Error(
+        'Image is too large. Maximum original size is 15 MB.'
+      );
+    }
+
+    const bitmap = await createImageBitmap(file);
+
+    const attempts = [
+      { width: 900, quality: 0.78 },
+      { width: 800, quality: 0.68 },
+      { width: 700, quality: 0.58 },
+      { width: 600, quality: 0.48 },
+      { width: 500, quality: 0.38 },
+      { width: 400, quality: 0.30 },
+      { width: 320, quality: 0.25 }
+    ];
+
+    let bestBlob = null;
+
+    for (const attempt of attempts) {
+      const scale = Math.min(
+        1,
+        attempt.width / bitmap.width
       );
 
-      if (!existingNote && el.resourceType) {
-        note.dataset.externalLinkNote = 'true';
-        el.resourceType.closest('.form-group')?.after(note);
+      const width = Math.max(
+        1,
+        Math.round(bitmap.width * scale)
+      );
+
+      const height = Math.max(
+        1,
+        Math.round(bitmap.height * scale)
+      );
+
+      const canvas = document.createElement('canvas');
+
+      canvas.width = width;
+      canvas.height = height;
+
+      const context = canvas.getContext('2d');
+
+      if (!context) {
+        throw new Error('Image compression is unavailable.');
+      }
+
+      context.drawImage(bitmap, 0, 0, width, height);
+
+      const blob = await new Promise(resolve => {
+        canvas.toBlob(
+          resolve,
+          'image/webp',
+          attempt.quality
+        );
+      });
+
+      if (!blob || blob.type !== 'image/webp') {
+        throw new Error(
+          'WebP compression is not supported by this browser.'
+        );
+      }
+
+      bestBlob = blob;
+
+      if (blob.size <= 100 * 1024) {
+        break;
       }
     }
+
+    bitmap.close();
+
+    if (!bestBlob) {
+      throw new Error('Could not compress this image.');
+    }
+
+    if (bestBlob.size > 100 * 1024) {
+      throw new Error(
+        'This image could not be compressed below 100 KB. Please choose a simpler or smaller image.'
+      );
+    }
+
+    return bestBlob;
+  }
+
+  // =========================================
+  // POSTER UPLOAD TO SUPABASE
+  // =========================================
+
+  async function uploadPoster() {
+    if (!selectedPosterFile) {
+      return el.imageUrl?.value || editingResourceImage || null;
+    }
+
+    setStatus(
+      el.posterUploadStatus,
+      'Compressing poster...',
+      'info'
+    );
+
+    setStatus(
+      el.posterUploadProgress,
+      'Preparing image...',
+      'info'
+    );
+
+    const compressedBlob = await compressPoster(
+      selectedPosterFile
+    );
+
+    const fileName =
+      'poster-' +
+      Date.now() +
+      '-' +
+      Math.random().toString(36).slice(2, 9) +
+      '.webp';
+
+    const storagePath = `posters/${fileName}`;
+
+    setStatus(
+      el.posterUploadProgress,
+      'Uploading poster...',
+      'info'
+    );
+
+    const { error: uploadError } = await db.storage
+      .from(STORAGE_BUCKET)
+      .upload(storagePath, compressedBlob, {
+        contentType: 'image/webp',
+        cacheControl: '3600',
+        upsert: false
+      });
+
+    if (uploadError) {
+      throw new Error(
+        'Poster upload failed: ' + uploadError.message
+      );
+    }
+
+    const { data } = db.storage
+      .from(STORAGE_BUCKET)
+      .getPublicUrl(storagePath);
+
+    if (!data?.publicUrl) {
+      throw new Error(
+        'Poster uploaded, but its public URL could not be generated.'
+      );
+    }
+
+    if (el.imageUrl) {
+      el.imageUrl.value = data.publicUrl;
+    }
+
+    setStatus(
+      el.posterUploadStatus,
+      `Poster uploaded successfully (${Math.round(
+        compressedBlob.size / 1024
+      )} KB).`,
+      'success'
+    );
+
+    setStatus(
+      el.posterUploadProgress,
+      'Upload complete.',
+      'success'
+    );
+
+    return data.publicUrl;
+  }
+
+  // =========================================
+  // POSTER INPUT EVENTS
+  // =========================================
+
+  if (el.posterFile) {
+    el.posterFile.addEventListener('change', () => {
+      const file = el.posterFile.files?.[0];
+
+      if (!file) {
+        selectedPosterFile = null;
+        return;
+      }
+
+      selectedPosterFile = file;
+
+      if (posterPreviewObjectUrl) {
+        URL.revokeObjectURL(posterPreviewObjectUrl);
+      }
+
+      posterPreviewObjectUrl = URL.createObjectURL(file);
+
+      showPosterPreview(posterPreviewObjectUrl);
+
+      setStatus(
+        el.posterUploadStatus,
+        'Poster selected. It will be compressed during saving.',
+        'info'
+      );
+    });
   }
 
   // =========================================
   // AUTHENTICATION
   // =========================================
 
-  function showLogin(message = '') {
+  async function requireAdmin() {
+    const {
+      data: { user },
+      error
+    } = await db.auth.getUser();
+
+    if (error || !user) {
+      await db.auth.signOut();
+      showLogin();
+      return false;
+    }
+
+    if (user.app_metadata?.role !== 'admin') {
+      await db.auth.signOut();
+
+      setStatus(
+        el.loginStatus,
+        'Access denied. Admin permissions are required.',
+        'error'
+      );
+
+      showLogin();
+      return false;
+    }
+
+    return true;
+  }
+
+  function showLogin() {
     if (el.loginSection) {
       el.loginSection.hidden = false;
     }
@@ -212,11 +531,9 @@
     if (el.dashboard) {
       el.dashboard.hidden = true;
     }
-
-    setStatus(el.loginStatus, message);
   }
 
-  function showDashboard() {
+  async function showDashboard() {
     if (el.loginSection) {
       el.loginSection.hidden = true;
     }
@@ -224,19 +541,11 @@
     if (el.dashboard) {
       el.dashboard.hidden = false;
     }
-  }
 
-  async function verifyAdmin(user) {
-    return Boolean(
-      user &&
-      user.app_metadata &&
-      user.app_metadata.role === 'admin'
-    );
-  }
-
-  async function rejectUnauthorizedUser() {
-    await db.auth.signOut();
-    showLogin('Access denied. Admin permissions are required.');
+    await Promise.allSettled([
+      loadResources(),
+      loadMessages()
+    ]);
   }
 
   async function handleLogin(event) {
@@ -254,499 +563,344 @@
       return;
     }
 
-    setLoading(
-      el.loginButton,
-      true,
+    setLoading(el.loginButton, true, 'Login');
+
+    setStatus(
+      el.loginStatus,
       'Signing in...',
-      'Login to Dashboard'
+      'info'
     );
 
-    setStatus(el.loginStatus, 'Verifying admin access...');
-
     try {
-      const { data, error } = await db.auth.signInWithPassword({
-        email,
-        password
-      });
+      const { data, error } =
+        await db.auth.signInWithPassword({
+          email,
+          password
+        });
 
       if (error) throw error;
 
-      const user = data.user;
+      if (data.user?.app_metadata?.role !== 'admin') {
+        await db.auth.signOut();
 
-      if (!(await verifyAdmin(user))) {
-        await rejectUnauthorizedUser();
-        return;
+        throw new Error(
+          'This account does not have admin permissions.'
+        );
       }
-
-      el.loginForm?.reset();
-      showDashboard();
-
-      setStatus(el.dashboardStatus, 'Admin login successful.');
-
-      await loadDashboardData();
-
-    } catch (error) {
-      console.error('SAIFNEX login error:', error);
 
       setStatus(
         el.loginStatus,
-        error.message || 'Login failed. Please try again.',
-        'error'
+        'Login successful.',
+        'success'
       );
 
-    } finally {
-      setLoading(
-        el.loginButton,
-        false,
-        'Signing in...',
-        'Login to Dashboard'
+      if (el.loginForm) el.loginForm.reset();
+
+      await showDashboard();
+
+    } catch (error) {
+      setStatus(
+        el.loginStatus,
+        error.message || 'Login failed.',
+        'error'
       );
+    } finally {
+      setLoading(el.loginButton, false, 'Login');
     }
   }
 
   async function restoreSession() {
     try {
-      const { data, error } = await db.auth.getSession();
-
-      if (error) throw error;
-
-      const session = data.session;
+      const {
+        data: { session }
+      } = await db.auth.getSession();
 
       if (!session) {
         showLogin();
         return;
       }
 
-      if (!(await verifyAdmin(session.user))) {
-        await rejectUnauthorizedUser();
-        return;
+      const allowed = await requireAdmin();
+
+      if (allowed) {
+        await showDashboard();
       }
-
-      showDashboard();
-      await loadDashboardData();
-
     } catch (error) {
-      console.error('SAIFNEX session error:', error);
-      showLogin('Unable to restore your session. Please log in again.');
+      console.error('Session restore error:', error);
+      showLogin();
     }
   }
 
-  async function logout() {
-    setLoading(el.logout, true, 'Logging out...', 'Logout');
+  async function handleLogout() {
+    await db.auth.signOut();
 
-    try {
-      const { error } = await db.auth.signOut();
+    showLogin();
 
-      if (error) throw error;
+    setStatus(
+      el.loginStatus,
+      'You have been logged out.',
+      'success'
+    );
+  }
 
-      currentMessages = [];
-      showLogin('You have been logged out successfully.');
+  // =========================================
+  // RESOURCE VALIDATION
+  // =========================================
 
-    } catch (error) {
-      console.error('SAIFNEX logout error:', error);
+  function validateResource() {
+    const title = normalizeText(el.resourceTitle?.value);
+    const category = normalizeText(el.resourceCategory?.value);
+    const description = normalizeText(
+      el.resourceDescription?.value
+    );
+    const url = normalizeText(el.resourceUrl?.value);
+    const type = normalizeText(el.resourceType?.value);
 
-      setStatus(
-        el.dashboardStatus,
-        error.message || 'Logout failed.',
-        'error'
+    const subcategory = normalizeText(
+      el.resourceSubcategory?.value
+    );
+
+    if (!title || title.length > 150) {
+      throw new Error(
+        'Title is required and must be under 150 characters.'
       );
-
-    } finally {
-      setLoading(el.logout, false, 'Logging out...', 'Logout');
     }
+
+    if (!CATEGORIES.includes(category)) {
+      throw new Error('Please select a valid category.');
+    }
+
+    if (description.length > 1000) {
+      throw new Error(
+        'Description must be under 1000 characters.'
+      );
+    }
+
+    if (!url || !isValidUrl(url)) {
+      throw new Error(
+        'Please enter a valid resource URL starting with http or https.'
+      );
+    }
+
+    if (!RESOURCE_TYPES.includes(type)) {
+      throw new Error('Please select a valid resource type.');
+    }
+
+    if (
+      category === 'Movies' &&
+      !MOVIE_SUBCATEGORIES.includes(subcategory)
+    ) {
+      throw new Error(
+        'Please select a movie subcategory.'
+      );
+    }
+
+    return {
+      title,
+      category,
+      subcategory:
+        category === 'Movies' ? subcategory : null,
+      description,
+      resource_url: url,
+      resource_type: type
+    };
   }
 
   // =========================================
-  // AUTHORIZATION CHECK
+  // ADD / UPDATE RESOURCE
   // =========================================
 
-  async function requireAdmin() {
-    const { data, error } = await db.auth.getUser();
-
-    if (error || !(await verifyAdmin(data?.user))) {
-      await rejectUnauthorizedUser();
-      return false;
-    }
-
-    return true;
-  }
-
-  // =========================================
-  // DASHBOARD DATA
-  // =========================================
-
-  async function loadDashboardData() {
-    if (!(await requireAdmin())) return;
-
-    await Promise.allSettled([
-      loadResources(),
-      loadMessages()
-    ]);
-  }
-
-  // =========================================
-  // RESOURCE MANAGEMENT
-  // =========================================
-
-  function validateResource(data) {
-    if (!data.title || data.title.length > 150) {
-      return 'Enter a valid resource title (maximum 150 characters).';
-    }
-
-    if (!CATEGORIES.includes(data.category)) {
-      return 'Please select a valid category.';
-    }
-
-    if (!RESOURCE_TYPES.includes(data.type)) {
-      return 'Please select a valid resource type.';
-    }
-
-    if (!data.url || !isValidUrl(data.url)) {
-      return 'Enter a valid public HTTP or HTTPS resource URL.';
-    }
-
-    if (data.description.length > 1000) {
-      return 'Description cannot exceed 1000 characters.';
-    }
-
-    return '';
-  }
-
-  async function addResource(event) {
+  async function handleResourceSubmit(event) {
     event.preventDefault();
 
     if (!(await requireAdmin())) return;
 
-    const resource = {
-      title: normalizeText(el.resourceTitle?.value),
-      category: normalizeText(el.resourceCategory?.value),
-      description: normalizeText(el.resourceDescription?.value),
-      url: normalizeText(el.resourceUrl?.value),
-      type: normalizeText(el.resourceType?.value)
-    };
-
-    const validationError = validateResource(resource);
-
-    if (validationError) {
-      setStatus(el.resourceStatus, validationError, 'error');
-      return;
-    }
+    const submitButton = $('resourceSubmit');
 
     setLoading(
-      el.resourceSubmit,
+      submitButton,
       true,
-      'Adding Resource...',
-      'Add Resource'
+      editingResourceId ? 'Update Resource' : 'Add Resource'
     );
 
-    setStatus(el.resourceStatus, 'Saving resource...');
-
     try {
-      const { error } = await db
-        .from(TABLE_RESOURCES)
-        .insert({
-          title: resource.title,
-          category: resource.category,
-          description: resource.description,
-          resource_url: resource.url,
-          resource_type: resource.type
-        });
-
-      if (error) throw error;
-
-      el.resourceForm.reset();
+      const resourceData = validateResource();
 
       setStatus(
         el.resourceStatus,
-        'Resource added successfully.',
+        'Saving resource...',
+        'info'
+      );
+
+      const imageUrl = await uploadPoster();
+
+      resourceData.image_url = imageUrl || null;
+
+      let result;
+
+      if (editingResourceId) {
+        result = await db
+          .from(TABLE_RESOURCES)
+          .update(resourceData)
+          .eq('id', editingResourceId);
+      } else {
+        result = await db
+          .from(TABLE_RESOURCES)
+          .insert([resourceData]);
+      }
+
+      if (result.error) throw result.error;
+
+      setStatus(
+        el.resourceStatus,
+        editingResourceId
+          ? 'Resource updated successfully.'
+          : 'Resource added successfully.',
         'success'
       );
+
+      resetResourceForm();
 
       await loadResources();
 
     } catch (error) {
-      console.error('SAIFNEX resource insert error:', error);
+      console.error('Resource save error:', error);
 
       setStatus(
         el.resourceStatus,
-        error.message || 'Unable to add resource.',
+        error.message || 'Could not save resource.',
         'error'
       );
-
     } finally {
       setLoading(
-        el.resourceSubmit,
+        submitButton,
         false,
-        'Adding Resource...',
-        'Add Resource'
+        editingResourceId ? 'Update Resource' : 'Add Resource'
       );
     }
   }
 
-  async function loadResources() {
-    if (loadingResources) return;
+  function resetResourceForm() {
+    if (el.resourceForm) {
+      el.resourceForm.reset();
+    }
 
-    loadingResources = true;
+    editingResourceId = null;
+    editingResourceImage = '';
 
-    try {
-      const { data, error } = await db
-        .from(TABLE_RESOURCES)
-        .select(RESOURCE_COLUMNS)
-        .order('created_at', { ascending: false });
+    resetPosterSelection();
 
-      if (error) throw error;
+    if (el.imageUrl) {
+      el.imageUrl.value = '';
+    }
 
-      renderResources(data || []);
+    updateMovieSubcategoryVisibility();
 
-    } catch (error) {
-      console.error('SAIFNEX resource loading error:', error);
+    const submitButton = $('resourceSubmit');
 
-      if (el.resourcesList) {
-        el.resourcesList.replaceChildren(
-          createElement(
-            'p',
-            'contact-status',
-            'Unable to load resources. Check database permissions and connection.'
-          )
-        );
-      }
+    if (submitButton) {
+      submitButton.textContent = 'Add Resource';
+    }
 
-    } finally {
-      loadingResources = false;
+    const cancelButton = $('cancelResourceEdit');
+
+    if (cancelButton) {
+      cancelButton.remove();
     }
   }
 
-  function renderResources(resources) {
-    if (!el.resourcesList) return;
+  // =========================================
+  // RESOURCE EDITOR
+  // =========================================
 
-    el.resourcesList.replaceChildren();
+  function showResourceEditor(resource) {
+    editingResourceId = resource.id;
+    editingResourceImage = resource.image_url || '';
 
-    if (!resources.length) {
-      el.resourcesList.append(
-        createElement(
-          'p',
-          'contact-status',
-          'No resources available yet.'
-        )
-      );
-      return;
+    if (el.resourceTitle) {
+      el.resourceTitle.value = resource.title || '';
     }
 
-    resources.forEach((resource) => {
-      const card = createElement('article', 'card');
+    if (el.resourceCategory) {
+      el.resourceCategory.value = resource.category || '';
+    }
 
-      const title = createElement(
-        'h3',
-        '',
-        resource.title || 'Untitled Resource'
+    if (el.resourceSubcategory) {
+      el.resourceSubcategory.value =
+        resource.subcategory || '';
+    }
+
+    if (el.resourceDescription) {
+      el.resourceDescription.value =
+        resource.description || '';
+    }
+
+    if (el.resourceUrl) {
+      el.resourceUrl.value =
+        resource.resource_url || '';
+    }
+
+    if (el.resourceType) {
+      el.resourceType.value =
+        resource.resource_type || 'link';
+    }
+
+    if (el.imageUrl) {
+      el.imageUrl.value = resource.image_url || '';
+    }
+
+    resetPosterSelection();
+
+    if (resource.image_url) {
+      showPosterPreview(resource.image_url);
+    }
+
+    updateMovieSubcategoryVisibility();
+
+    const submitButton = $('resourceSubmit');
+
+    if (submitButton) {
+      submitButton.textContent = 'Update Resource';
+    }
+
+    let cancelButton = $('cancelResourceEdit');
+
+    if (!cancelButton && el.resourceForm) {
+      cancelButton = createActionButton(
+        'Cancel Editing',
+        'cancel-edit-btn',
+        resetResourceForm
       );
 
-      const category = createElement(
-        'p',
-        '',
-        `Category: ${resource.category || 'Not specified'}`
+      cancelButton.id = 'cancelResourceEdit';
+
+      submitButton?.insertAdjacentElement(
+        'afterend',
+        cancelButton
       );
+    }
 
-      const type = createElement(
-        'p',
-        '',
-        `Type: ${(resource.resource_type || 'link').toUpperCase()}`
-      );
+    setStatus(
+      el.resourceStatus,
+      'Editing selected resource. Add a new poster only if you want to replace the current one.',
+      'info'
+    );
 
-      const description = createElement(
-        'p',
-        '',
-        resource.description || 'No description provided.'
-      );
-
-      const date = createElement(
-        'small',
-        '',
-        `Added: ${formatDate(resource.created_at)}`
-      );
-
-      card.append(title, category, type, description, date);
-
-      if (
-        resource.resource_url &&
-        isValidUrl(resource.resource_url)
-      ) {
-        card.append(
-          makeExternalLink(
-            resource.resource_url,
-            'Open Resource'
-          )
-        );
-      }
-
-      const actions = createElement('div', '');
-
-      const editButton = createActionButton(
-        'Edit',
-        'primary-btn',
-        () => showResourceEditor(resource, card)
-      );
-
-      const deleteButton = createActionButton(
-        'Delete',
-        'delete-btn',
-        () => deleteResource(resource)
-      );
-
-      actions.append(editButton, deleteButton);
-      card.append(actions);
-
-      el.resourcesList.append(card);
+    el.resourceForm?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
     });
   }
 
-  function showResourceEditor(resource, card) {
-    if (card.querySelector('.resource-edit-form')) return;
-
-    const form = createElement('form', 'resource-edit-form');
-
-    const titleInput = createElement('input');
-    titleInput.type = 'text';
-    titleInput.maxLength = 150;
-    titleInput.required = true;
-    titleInput.value = resource.title || '';
-    titleInput.setAttribute('aria-label', 'Resource title');
-
-    const categorySelect = createElement('select');
-    categorySelect.required = true;
-    categorySelect.setAttribute('aria-label', 'Resource category');
-
-    CATEGORIES.forEach((category) => {
-      const option = createElement('option', '', category);
-      option.value = category;
-      categorySelect.append(option);
-    });
-
-    categorySelect.value = resource.category;
-
-    const descriptionInput = createElement('textarea');
-    descriptionInput.maxLength = 1000;
-    descriptionInput.rows = 3;
-    descriptionInput.value = resource.description || '';
-    descriptionInput.setAttribute('aria-label', 'Resource description');
-
-    const urlInput = createElement('input');
-    urlInput.type = 'url';
-    urlInput.required = true;
-    urlInput.value = resource.resource_url || '';
-    urlInput.setAttribute('aria-label', 'Resource URL');
-
-    const typeSelect = createElement('select');
-    typeSelect.required = true;
-    typeSelect.setAttribute('aria-label', 'Resource type');
-
-    [
-      ['link', 'Website Link'],
-      ['pdf', 'PDF'],
-      ['video', 'Video']
-    ].forEach(([value, label]) => {
-      const option = createElement('option', '', label);
-      option.value = value;
-      typeSelect.append(option);
-    });
-
-    typeSelect.value = resource.resource_type || 'link';
-
-    const saveButton = createElement(
-      'button',
-      'primary-btn',
-      'Save Changes'
-    );
-    saveButton.type = 'submit';
-
-    const cancelButton = createElement(
-      'button',
-      'delete-btn',
-      'Cancel'
-    );
-    cancelButton.type = 'button';
-
-    cancelButton.addEventListener('click', () => {
-      form.remove();
-    });
-
-    form.append(
-      titleInput,
-      categorySelect,
-      descriptionInput,
-      urlInput,
-      typeSelect,
-      saveButton,
-      cancelButton
-    );
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-
-      if (!(await requireAdmin())) return;
-
-      const updated = {
-        title: normalizeText(titleInput.value),
-        category: categorySelect.value,
-        description: normalizeText(descriptionInput.value),
-        url: normalizeText(urlInput.value),
-        type: typeSelect.value
-      };
-
-      const validationError = validateResource(updated);
-
-      if (validationError) {
-        setStatus(el.resourceStatus, validationError, 'error');
-        return;
-      }
-
-      saveButton.disabled = true;
-      saveButton.textContent = 'Saving...';
-
-      try {
-        const { error } = await db
-          .from(TABLE_RESOURCES)
-          .update({
-            title: updated.title,
-            category: updated.category,
-            description: updated.description,
-            resource_url: updated.url,
-            resource_type: updated.type
-          })
-          .eq('id', resource.id);
-
-        if (error) throw error;
-
-        setStatus(
-          el.resourceStatus,
-          'Resource updated successfully.',
-          'success'
-        );
-
-        await loadResources();
-
-      } catch (error) {
-        console.error('SAIFNEX resource update error:', error);
-
-        setStatus(
-          el.resourceStatus,
-          error.message || 'Unable to update resource.',
-          'error'
-        );
-
-        saveButton.disabled = false;
-        saveButton.textContent = 'Save Changes';
-      }
-    });
-
-    card.append(form);
-  }
+  // =========================================
+  // DELETE RESOURCE
+  // =========================================
 
   async function deleteResource(resource) {
     if (!(await requireAdmin())) return;
 
     const confirmed = window.confirm(
-      `Delete "${resource.title}" from Learning Hub?`
+      `Delete "${resource.title}"?\n\nThis will delete the resource record. Its poster file will remain in storage to avoid accidentally deleting a shared image.`
     );
 
     if (!confirmed) return;
@@ -768,14 +922,182 @@
       await loadResources();
 
     } catch (error) {
-      console.error('SAIFNEX resource delete error:', error);
-
       setStatus(
         el.resourceStatus,
-        error.message || 'Unable to delete resource.',
+        error.message || 'Could not delete resource.',
         'error'
       );
     }
+  }
+
+  // =========================================
+  // LOAD RESOURCES
+  // =========================================
+
+  async function loadResources() {
+    if (loadingResources) return;
+
+    loadingResources = true;
+
+    if (el.resourcesList) {
+      el.resourcesList.innerHTML = '';
+
+      el.resourcesList.appendChild(
+        createElement(
+          'p',
+          'loading-message',
+          'Loading resources...'
+        )
+      );
+    }
+
+    try {
+      const { data, error } = await db
+        .from(TABLE_RESOURCES)
+        .select(RESOURCE_COLUMNS)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      renderResources(data || []);
+
+    } catch (error) {
+      console.error('Load resources error:', error);
+
+      if (el.resourcesList) {
+        el.resourcesList.innerHTML = '';
+
+        el.resourcesList.appendChild(
+          createElement(
+            'p',
+            'error-message',
+            error.message || 'Could not load resources.'
+          )
+        );
+      }
+    } finally {
+      loadingResources = false;
+    }
+  }
+
+  // =========================================
+  // RENDER RESOURCES
+  // =========================================
+
+  function renderResources(resources) {
+    if (!el.resourcesList) return;
+
+    el.resourcesList.innerHTML = '';
+
+    if (!resources.length) {
+      el.resourcesList.appendChild(
+        createElement(
+          'p',
+          'empty-message',
+          'No resources have been added yet.'
+        )
+      );
+
+      return;
+    }
+
+    resources.forEach(resource => {
+      const card = createElement(
+        'article',
+        'admin-resource-card'
+      );
+
+      if (resource.image_url && isValidUrl(resource.image_url)) {
+        const image = createElement(
+          'img',
+          'admin-resource-poster'
+        );
+
+        image.src = resource.image_url;
+        image.alt = resource.title || 'Resource poster';
+        image.loading = 'lazy';
+
+        image.onerror = () => {
+          image.hidden = true;
+        };
+
+        card.appendChild(image);
+      }
+
+      card.appendChild(
+        createElement(
+          'h3',
+          'admin-resource-title',
+          resource.title
+        )
+      );
+
+      card.appendChild(
+        createElement(
+          'p',
+          'admin-resource-category',
+          resource.category +
+          (resource.subcategory
+            ? ' / ' + resource.subcategory
+            : '')
+        )
+      );
+
+      if (resource.description) {
+        card.appendChild(
+          createElement(
+            'p',
+            'admin-resource-description',
+            resource.description
+          )
+        );
+      }
+
+      card.appendChild(
+        createElement(
+          'p',
+          'admin-resource-type',
+          'Type: ' + (resource.resource_type || 'link')
+        )
+      );
+
+      if (
+        resource.resource_url &&
+        isValidUrl(resource.resource_url)
+      ) {
+        card.appendChild(
+          makeExternalLink(
+            resource.resource_url,
+            'Open Resource'
+          )
+        );
+      }
+
+      const actions = createElement(
+        'div',
+        'admin-resource-actions'
+      );
+
+      actions.appendChild(
+        createActionButton(
+          'Edit',
+          'edit-resource-btn',
+          () => showResourceEditor(resource)
+        )
+      );
+
+      actions.appendChild(
+        createActionButton(
+          'Delete',
+          'delete-resource-btn',
+          () => deleteResource(resource)
+        )
+      );
+
+      card.appendChild(actions);
+
+      el.resourcesList.appendChild(card);
+    });
   }
 
   // =========================================
@@ -787,15 +1109,30 @@
 
     loadingMessages = true;
 
+    if (el.messagesList) {
+      el.messagesList.innerHTML = '';
+
+      el.messagesList.appendChild(
+        createElement(
+          'p',
+          'loading-message',
+          'Loading messages...'
+        )
+      );
+    }
+
     try {
       let query = db
         .from(TABLE_CONTACTS)
-        .select(
-          supportsReadStatus
-            ? 'id, created_at, full_name, email, subject, message, is_read'
-            : 'id, created_at, full_name, email, subject, message'
-        )
+        .select('*')
         .order('created_at', { ascending: false });
+
+      if (supportsReadStatus) {
+        query = db
+          .from(TABLE_CONTACTS)
+          .select('*')
+          .order('created_at', { ascending: false });
+      }
 
       let { data, error } = await query;
 
@@ -808,9 +1145,7 @@
 
         const fallback = await db
           .from(TABLE_CONTACTS)
-          .select(
-            'id, created_at, full_name, email, subject, message'
-          )
+          .select('*')
           .order('created_at', { ascending: false });
 
         data = fallback.data;
@@ -821,44 +1156,53 @@
 
       currentMessages = data || [];
 
+      updateMessageStats();
       renderMessages();
-
-      updateMessageStatistics();
-
-    } catch (error) {
-      console.error('SAIFNEX messages loading error:', error);
 
       setStatus(
         el.dashboardStatus,
-        error.message || 'Unable to load contact messages.',
+        'Messages refreshed.',
+        'success'
+      );
+
+    } catch (error) {
+      console.error('Load messages error:', error);
+
+      setStatus(
+        el.dashboardStatus,
+        error.message || 'Could not load messages.',
         'error'
       );
 
       if (el.messagesList) {
-        el.messagesList.replaceChildren(
+        el.messagesList.innerHTML = '';
+
+        el.messagesList.appendChild(
           createElement(
             'p',
-            'contact-status',
-            'Unable to load messages. Check database permissions.'
+            'error-message',
+            error.message || 'Could not load messages.'
           )
         );
       }
-
     } finally {
       loadingMessages = false;
     }
   }
 
-  function updateMessageStatistics() {
+  function updateMessageStats() {
     if (el.totalMessages) {
-      el.totalMessages.textContent = String(currentMessages.length);
+      el.totalMessages.textContent =
+        String(currentMessages.length);
     }
 
-    const unread = supportsReadStatus
-      ? currentMessages.filter((message) => !message.is_read).length
-      : 0;
-
     if (el.unreadMessages) {
+      const unread = supportsReadStatus
+        ? currentMessages.filter(
+            message => !message.is_read
+          ).length
+        : 0;
+
       el.unreadMessages.textContent = String(unread);
     }
   }
@@ -866,115 +1210,147 @@
   function renderMessages() {
     if (!el.messagesList) return;
 
-    const search = normalizeText(el.messageSearch?.value).toLowerCase();
+    el.messagesList.innerHTML = '';
 
-    const filtered = currentMessages.filter((message) => {
+    const search = normalizeText(
+      el.messageSearch?.value
+    ).toLowerCase();
+
+    const filtered = currentMessages.filter(message => {
       const searchable = [
         message.full_name,
+        message.name,
         message.email,
         message.subject,
         message.message
-      ].join(' ').toLowerCase();
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
 
       return searchable.includes(search);
     });
 
-    el.messagesList.replaceChildren();
-
     if (!filtered.length) {
-      el.messagesList.append(
+      el.messagesList.appendChild(
         createElement(
           'p',
-          'contact-status',
-          search
-            ? 'No messages match your search.'
-            : 'No contact messages available.'
+          'empty-message',
+          'No messages found.'
         )
       );
+
       return;
     }
 
-    filtered.forEach((message) => {
+    filtered.forEach(message => {
       const card = createElement(
         'article',
-        `card ${supportsReadStatus
-          ? (message.is_read ? 'message-read' : 'message-unread')
-          : ''}`
+        'admin-message-card'
       );
 
-      const name = createElement(
-        'h3',
-        '',
-        message.full_name || 'Unknown Sender'
-      );
-
-      const email = createElement(
-        'p',
-        '',
-        `Email: ${message.email || 'Not provided'}`
-      );
-
-      const subject = createElement(
-        'p',
-        '',
-        `Subject: ${message.subject || 'No subject'}`
-      );
-
-      const body = createElement(
-        'p',
-        '',
-        message.message || 'No message content.'
-      );
-
-      const date = createElement(
-        'small',
-        '',
-        `Received: ${formatDate(message.created_at)}`
-      );
-
-      card.append(name, email, subject, body, date);
-
-      if (supportsReadStatus) {
-        const status = createElement(
-          'small',
+      card.appendChild(
+        createElement(
+          'h3',
           '',
-          message.is_read ? 'Status: Read' : 'Status: Unread'
+          message.full_name ||
+          message.name ||
+          'Unknown Sender'
+        )
+      );
+
+      if (message.email) {
+        const email = createElement(
+          'p',
+          'message-email'
         );
 
-        card.append(status);
-
-        const readButton = createActionButton(
-          message.is_read ? 'Mark Unread' : 'Mark Read',
-          'primary-btn',
-          () => toggleMessageRead(message)
+        email.appendChild(
+          makeExternalLink(
+            'mailto:' + message.email,
+            message.email
+          )
         );
 
-        card.append(readButton);
+        card.appendChild(email);
       }
 
-      const deleteButton = createActionButton(
-        'Delete Message',
-        'delete-btn',
-        () => deleteMessage(message)
+      if (message.subject) {
+        card.appendChild(
+          createElement(
+            'p',
+            'message-subject',
+            'Subject: ' + message.subject
+          )
+        );
+      }
+
+      if (message.message) {
+        card.appendChild(
+          createElement(
+            'p',
+            'message-body',
+            message.message
+          )
+        );
+      }
+
+      card.appendChild(
+        createElement(
+          'small',
+          'message-date',
+          formatDate(message.created_at)
+        )
       );
 
-      card.append(deleteButton);
+      if (supportsReadStatus) {
+        card.appendChild(
+          createElement(
+            'span',
+            'message-status',
+            message.is_read ? 'Read' : 'Unread'
+          )
+        );
+      }
 
-      el.messagesList.append(card);
+      const actions = createElement(
+        'div',
+        'admin-message-actions'
+      );
+
+      if (supportsReadStatus) {
+        actions.appendChild(
+          createActionButton(
+            message.is_read ? 'Mark Unread' : 'Mark Read',
+            'message-read-btn',
+            () => toggleMessageRead(message)
+          )
+        );
+      }
+
+      actions.appendChild(
+        createActionButton(
+          'Delete',
+          'delete-message-btn',
+          () => deleteMessage(message)
+        )
+      );
+
+      card.appendChild(actions);
+
+      el.messagesList.appendChild(card);
     });
   }
 
   async function toggleMessageRead(message) {
     if (!supportsReadStatus) return;
 
-    if (!(await requireAdmin())) return;
-
-    const newStatus = !message.is_read;
-
     try {
       const { error } = await db
         .from(TABLE_CONTACTS)
-        .update({ is_read: newStatus })
+        .update({
+          is_read: !message.is_read
+        })
         .eq('id', message.id);
 
       if (error) throw error;
@@ -982,21 +1358,17 @@
       await loadMessages();
 
     } catch (error) {
-      console.error('SAIFNEX message status error:', error);
-
       setStatus(
         el.dashboardStatus,
-        error.message || 'Unable to update message status.',
+        error.message || 'Could not update message.',
         'error'
       );
     }
   }
 
   async function deleteMessage(message) {
-    if (!(await requireAdmin())) return;
-
     const confirmed = window.confirm(
-      `Delete the message from "${message.full_name || 'Unknown Sender'}"?`
+      'Are you sure you want to delete this message?'
     );
 
     if (!confirmed) return;
@@ -1009,20 +1381,18 @@
 
       if (error) throw error;
 
+      await loadMessages();
+
       setStatus(
         el.dashboardStatus,
         'Message deleted successfully.',
         'success'
       );
 
-      await loadMessages();
-
     } catch (error) {
-      console.error('SAIFNEX message delete error:', error);
-
       setStatus(
         el.dashboardStatus,
-        error.message || 'Unable to delete message.',
+        error.message || 'Could not delete message.',
         'error'
       );
     }
@@ -1032,47 +1402,55 @@
   // EVENT LISTENERS
   // =========================================
 
-  el.loginForm?.addEventListener('submit', handleLogin);
-
-  el.resourceForm?.addEventListener('submit', addResource);
-
-  el.refreshMessages?.addEventListener('click', async () => {
-    if (!(await requireAdmin())) return;
-
-    setLoading(
-      el.refreshMessages,
-      true,
-      'Refreshing...',
-      'Refresh'
+  if (el.loginForm) {
+    el.loginForm.addEventListener(
+      'submit',
+      handleLogin
     );
+  }
 
-    try {
-      await loadDashboardData();
-      setStatus(
-        el.dashboardStatus,
-        'Dashboard data refreshed.',
-        'success'
-      );
-    } finally {
-      setLoading(
-        el.refreshMessages,
-        false,
-        'Refreshing...',
-        'Refresh'
-      );
-    }
-  });
+  if (el.resourceForm) {
+    el.resourceForm.addEventListener(
+      'submit',
+      handleResourceSubmit
+    );
+  }
 
-  el.messageSearch?.addEventListener('input', renderMessages);
+  if (el.resourceCategory) {
+    el.resourceCategory.addEventListener(
+      'change',
+      updateMovieSubcategoryVisibility
+    );
+  }
 
-  el.logout?.addEventListener('click', logout);
+  if (el.refreshMessages) {
+    el.refreshMessages.addEventListener(
+      'click',
+      loadMessages
+    );
+  }
+
+  if (el.messageSearch) {
+    el.messageSearch.addEventListener(
+      'input',
+      renderMessages
+    );
+  }
+
+  if (el.logout) {
+    el.logout.addEventListener(
+      'click',
+      handleLogout
+    );
+  }
 
   // =========================================
-  // START APPLICATION
+  // INITIALIZE
   // =========================================
 
   function initialize() {
-    configureExternalLinksOnly();
+    configureLegacyUpload();
+    updateMovieSubcategoryVisibility();
     restoreSession();
   }
 
