@@ -2,9 +2,13 @@
 'use strict';
 
 (() => {
-  // =========================================
-  // SAIFNEX CONFIGURATION
-  // =========================================
+  // =====================================================
+  // SAIFNEX — CREATE BEYOND LIMITS
+  // Main Website Script
+  // =====================================================
+
+  // 1. SUPABASE CONFIGURATION
+  // -----------------------------------------------------
 
   const SUPABASE_URL =
     'https://gfzprrxixfmgqrcogbbv.supabase.co';
@@ -14,7 +18,6 @@
 
   const RESOURCE_TABLE = 'learning_resources';
 
-  // Updated columns: image_url and subcategory included.
   const RESOURCE_COLUMNS =
     'id, created_at, title, category, subcategory, description, resource_url, resource_type, image_url';
 
@@ -30,6 +33,8 @@
   try {
     if (
       window.supabase &&
+      typeof window.supabase.createClient === 'function' &&
+      SUPABASE_URL &&
       SUPABASE_PUBLISHABLE_KEY &&
       !SUPABASE_PUBLISHABLE_KEY.includes('PASTE_')
     ) {
@@ -42,9 +47,8 @@
     console.error('SAIFNEX Supabase Error:', error);
   }
 
-  // =========================================
-  // HELPERS
-  // =========================================
+  // 2. GENERAL HELPERS
+  // -----------------------------------------------------
 
   const normalizeText = (value) =>
     String(value || '')
@@ -96,9 +100,8 @@
   const isMoviesCategory = (value) =>
     normalizeCategory(value) === 'movies';
 
-  // =========================================
-  // EXTERNAL LINK HANDLING
-  // =========================================
+  // 3. GOOGLE DRIVE HELPERS
+  // -----------------------------------------------------
 
   const getGoogleDriveId = (url) => {
     try {
@@ -117,11 +120,15 @@
         /\/file\/d\/([^/]+)/
       );
 
-      return (
+      const id =
         (filePath && filePath[1]) ||
         parsed.searchParams.get('id') ||
-        null
-      );
+        null;
+
+      return id && /^[a-zA-Z0-9_-]+$/.test(id)
+        ? id
+        : null;
+
     } catch {
       return null;
     }
@@ -144,6 +151,9 @@
   const isGoogleDriveUrl = (url) =>
     Boolean(getGoogleDriveId(url));
 
+  // 4. YOUTUBE HELPERS
+  // -----------------------------------------------------
+
   const isYouTubeUrl = (url) => {
     try {
       const hostname = new URL(url).hostname.toLowerCase();
@@ -155,6 +165,7 @@
         'youtu.be',
         'www.youtu.be'
       ].includes(hostname);
+
     } catch {
       return false;
     }
@@ -218,13 +229,12 @@
     );
   };
 
-  // =========================================
-  // RESOURCE TYPE
-  // =========================================
+  // 5. RESOURCE TYPE HELPERS
+  // -----------------------------------------------------
 
   const getResourceType = (resource) => {
     const type = normalizeText(resource.resource_type);
-    const url = normalizeText(resource.resource_url);
+    const url = String(resource.resource_url || '');
 
     if (
       type === 'video' ||
@@ -269,9 +279,8 @@
     return 'Open Resource';
   };
 
-  // =========================================
-  // FOOTER YEAR
-  // =========================================
+  // 6. FOOTER YEAR
+  // -----------------------------------------------------
 
   const yearElement = document.getElementById('year');
 
@@ -279,9 +288,8 @@
     yearElement.textContent = new Date().getFullYear();
   }
 
-  // =========================================
-  // MOBILE NAVIGATION
-  // =========================================
+  // 7. MOBILE NAVIGATION
+  // -----------------------------------------------------
 
   const menuToggle =
     document.getElementById('menuToggle');
@@ -339,9 +347,8 @@
     });
   }
 
-  // =========================================
-  // LEARNING HUB ELEMENTS
-  // =========================================
+  // 8. LEARNING HUB ELEMENTS
+  // -----------------------------------------------------
 
   const learningSection =
     document.getElementById('learning');
@@ -390,9 +397,8 @@
   let selectedCategory = 'all';
   let selectedMovieSubcategory = 'all';
 
-  // =========================================
-  // CATEGORY PAGE MODE
-  // =========================================
+  // 9. CATEGORY PAGE MODE
+  // -----------------------------------------------------
 
   const enterCategoryMode = () => {
     document.body.classList.add('category-view-mode');
@@ -427,9 +433,8 @@
     });
   };
 
-  // =========================================
-  // CATEGORY NAME HELPERS
-  // =========================================
+  // 10. CATEGORY NAME HELPERS
+  // -----------------------------------------------------
 
   const getViewCategoryName = (view) => {
     if (!view) return '';
@@ -463,9 +468,8 @@
     );
   };
 
-  // =========================================
-  // CATEGORY INITIALIZATION
-  // =========================================
+  // 11. CATEGORY INITIALIZATION
+  // -----------------------------------------------------
 
   const initializeCategories = () => {
     categoryLists.clear();
@@ -525,9 +529,8 @@
     });
   };
 
-  // =========================================
-  // MOVIE SUBCATEGORY FILTER
-  // =========================================
+  // 12. MOVIE SUBCATEGORY FILTER
+  // -----------------------------------------------------
 
   const createMovieSubcategoryFilter = (category) => {
     if (!category || category.movieFilter) return;
@@ -608,9 +611,8 @@
     category.movieFilter = filter;
   };
 
-  // =========================================
-  // RESOURCE ACTIONS
-  // =========================================
+  // 13. RESOURCE ACTION BUTTONS
+  // -----------------------------------------------------
 
   const createResourceActions = (url, type, category) => {
     const actions = document.createElement('div');
@@ -623,7 +625,6 @@
     openLink.href = getDisplayUrl(url);
     openLink.target = '_blank';
     openLink.rel = 'noopener noreferrer';
-
     openLink.textContent = getActionLabel(type, category);
 
     actions.appendChild(openLink);
@@ -643,6 +644,7 @@
         await navigator.clipboard.writeText(url);
 
         copyButton.textContent = 'Copied!';
+        copyButton.dataset.type = 'success';
 
       } catch (error) {
         console.warn(
@@ -651,10 +653,12 @@
         );
 
         copyButton.textContent = 'Copy failed';
+        copyButton.dataset.type = 'error';
       }
 
       window.setTimeout(() => {
         copyButton.textContent = 'Copy Link';
+        delete copyButton.dataset.type;
       }, 1800);
     });
 
@@ -663,17 +667,19 @@
     return actions;
   };
 
-  // =========================================
-  // RESOURCE POSTER / THUMBNAIL
-  // =========================================
+  // 14. RESOURCE POSTER / THUMBNAIL
+  // -----------------------------------------------------
 
   const createResourcePoster = (resource, type) => {
     const category = resource.category || '';
+
     const imageUrl =
       safeUrl(resource.image_url) ||
-      (type === 'video'
-        ? getYouTubeThumbnail(resource.resource_url)
-        : null);
+      (
+        type === 'video'
+          ? getYouTubeThumbnail(resource.resource_url)
+          : null
+      );
 
     const wrapper = document.createElement('div');
 
@@ -686,11 +692,15 @@
       image.src = imageUrl;
       image.alt =
         (resource.title || 'Resource') + ' poster';
+
       image.loading = 'lazy';
       image.decoding = 'async';
 
       image.addEventListener('error', () => {
-        wrapper.classList.add('resource-poster-unavailable');
+        wrapper.classList.add(
+          'resource-poster-unavailable'
+        );
+
         image.remove();
       }, { once: true });
 
@@ -716,7 +726,8 @@
 
       const placeholderText = document.createElement('span');
 
-      placeholderText.className = 'resource-poster-placeholder-text';
+      placeholderText.className =
+        'resource-poster-placeholder-text';
 
       placeholderText.textContent =
         isMoviesCategory(category)
@@ -738,9 +749,8 @@
     return wrapper;
   };
 
-  // =========================================
-  // CREATE RESOURCE CARD
-  // =========================================
+  // 15. CREATE RESOURCE CARD
+  // -----------------------------------------------------
 
   const createResourceCard = (resource) => {
     const article = document.createElement('article');
@@ -756,11 +766,12 @@
     article.dataset.resourceSubcategory =
       normalizeCategory(resource.subcategory || '');
 
-    // Poster / thumbnail appears at the top.
+    // Poster / Thumbnail
     article.appendChild(
       createResourcePoster(resource, type)
     );
 
+    // Card Content
     const content = document.createElement('div');
 
     content.className = 'resource-card-content';
@@ -768,7 +779,6 @@
     const title = document.createElement('h4');
 
     title.className = 'resource-title';
-
     title.textContent =
       resource.title || 'Untitled Resource';
 
@@ -787,13 +797,15 @@
     const typeLabel = document.createElement('span');
 
     typeLabel.className = 'resource-type';
-
     typeLabel.textContent =
       getTypeLabel(type, category);
 
     meta.appendChild(typeLabel);
 
-    if (isMoviesCategory(category) && resource.subcategory) {
+    if (
+      isMoviesCategory(category) &&
+      resource.subcategory
+    ) {
       const subcategory = document.createElement('span');
 
       subcategory.className = 'resource-subcategory';
@@ -828,17 +840,16 @@
     const driveUrl = isGoogleDriveUrl(url);
     const youtubeUrl = isYouTubeUrl(url);
 
-    // =====================================
     // PDF PREVIEW
-    // =====================================
-
     if (type === 'pdf') {
       const preview = document.createElement('iframe');
 
       preview.className = 'learning-resource-pdf';
       preview.src = getDisplayUrl(url);
+
       preview.title =
         resource.title || 'PDF Preview';
+
       preview.loading = 'lazy';
 
       preview.setAttribute(
@@ -851,10 +862,7 @@
       article.appendChild(preview);
     }
 
-    // =====================================
     // VIDEO PREVIEW
-    // =====================================
-
     else if (type === 'video') {
       const youtubeEmbed = youtubeUrl
         ? getYouTubeEmbedUrl(url)
@@ -905,10 +913,7 @@
       }
     }
 
-    // =====================================
     // RESOURCE ACTIONS
-    // =====================================
-
     article.appendChild(
       createResourceActions(url, type, category)
     );
@@ -916,9 +921,8 @@
     return article;
   };
 
-  // =========================================
-  // FILTER BUTTON STATE
-  // =========================================
+  // 16. FILTER BUTTON STATE
+  // -----------------------------------------------------
 
   const updateFilterButtons = (activeCategory) => {
     filterButtons.forEach((button) => {
@@ -926,7 +930,8 @@
         button.dataset.categoryFilter || 'all'
       );
 
-      const active = buttonCategory === activeCategory;
+      const active =
+        buttonCategory === activeCategory;
 
       button.classList.toggle('active', active);
 
@@ -937,9 +942,8 @@
     });
   };
 
-  // =========================================
-  // SEARCH AND RESOURCE FILTERING
-  // =========================================
+  // 17. SEARCH AND RESOURCE FILTERING
+  // -----------------------------------------------------
 
   const filterLearningResources = () => {
     if (!learningSection) return;
@@ -1011,10 +1015,7 @@
       }
     });
 
-    // =====================================
     // CATEGORY CARD VISIBILITY
-    // =====================================
-
     categoryCards.forEach((card) => {
       const categoryName = getCardCategoryName(card);
 
@@ -1035,12 +1036,11 @@
 
       const heading = card.querySelector('h3');
 
-      const headingMatches =
-        Boolean(
-          searchText &&
-          heading &&
-          normalizeText(heading.textContent).includes(searchText)
-        );
+      const headingMatches = Boolean(
+        searchText &&
+        heading &&
+        normalizeText(heading.textContent).includes(searchText)
+      );
 
       const showCard =
         selectedCategory === 'all' &&
@@ -1053,10 +1053,7 @@
       setHidden(card, !showCard);
     });
 
-    // =====================================
     // OVERVIEW SEARCH RESULTS
-    // =====================================
-
     if (searchText && selectedCategory === 'all') {
       setHidden(learningCategories, true);
       setHidden(learningCategoryViews, false);
@@ -1085,10 +1082,7 @@
       setHidden(backWrap, true);
     }
 
-    // =====================================
     // STATUS MESSAGE
-    // =====================================
-
     if (searchText) {
       if (visibleResources === 0) {
         setStatus(
@@ -1113,9 +1107,8 @@
     }
   };
 
-  // =========================================
-  // SHOW INDEPENDENT CATEGORY VIEW
-  // =========================================
+  // 18. SHOW INDEPENDENT CATEGORY VIEW
+  // -----------------------------------------------------
 
   const showCategoryView = (categoryName) => {
     const normalized = normalizeCategory(categoryName);
@@ -1153,12 +1146,20 @@
 
     updateFilterButtons(normalized);
 
-    if (isMoviesCategory(normalized) && category.movieFilter) {
+    if (
+      isMoviesCategory(normalized) &&
+      category.movieFilter
+    ) {
       const allButton = category.movieFilter.querySelector(
         '[data-movie-subcategory="all"]'
       );
 
-      if (allButton) allButton.click();
+      if (allButton) {
+        allButton.click();
+      } else {
+        filterLearningResources();
+      }
+
     } else {
       filterLearningResources();
     }
@@ -1166,9 +1167,8 @@
     scrollToLearningSection();
   };
 
-  // =========================================
-  // SHOW CATEGORY OVERVIEW
-  // =========================================
+  // 19. SHOW CATEGORY OVERVIEW
+  // -----------------------------------------------------
 
   const showCategoryOverview = () => {
     exitCategoryMode();
@@ -1189,9 +1189,8 @@
     filterLearningResources();
   };
 
-  // =========================================
-  // CATEGORY FILTER BUTTON EVENTS
-  // =========================================
+  // 20. CATEGORY FILTER BUTTON EVENTS
+  // -----------------------------------------------------
 
   if (learningSection) {
     filterButtons.forEach((button) => {
@@ -1213,10 +1212,7 @@
       });
     });
 
-    // =====================================
     // CATEGORY CARD OPEN BUTTONS
-    // =====================================
-
     learningSection
       .querySelectorAll('[data-category-open]')
       .forEach((button) => {
@@ -1230,9 +1226,8 @@
       });
   }
 
-  // =========================================
-  // BACK TO ALL CATEGORIES
-  // =========================================
+  // 21. BACK TO ALL CATEGORIES
+  // -----------------------------------------------------
 
   if (learningBackButton) {
     learningBackButton.addEventListener('click', () => {
@@ -1246,9 +1241,8 @@
     });
   }
 
-  // =========================================
-  // SEARCH EVENTS
-  // =========================================
+  // 22. SEARCH EVENTS
+  // -----------------------------------------------------
 
   if (learningSearch) {
     learningSearch.addEventListener(
@@ -1262,9 +1256,8 @@
     );
   }
 
-  // =========================================
-  // LOAD RESOURCES FROM SUPABASE
-  // =========================================
+  // 23. LOAD RESOURCES FROM SUPABASE
+  // -----------------------------------------------------
 
   const loadLearningResources = async () => {
     if (!learningSection) return;
@@ -1347,9 +1340,8 @@
     }
   };
 
-  // =========================================
-  // START LEARNING HUB
-  // =========================================
+  // 24. START LEARNING HUB
+  // -----------------------------------------------------
 
   if (learningSection) {
     initializeCategories();
@@ -1359,9 +1351,8 @@
     loadLearningResources();
   }
 
-  // =========================================
-  // CONTACT FORM
-  // =========================================
+  // 25. CONTACT FORM
+  // -----------------------------------------------------
 
   const contactForm =
     document.getElementById('contactForm');
@@ -1488,5 +1479,12 @@
       }
     );
   }
+
+  // 26. SAIFNEX INITIALIZATION COMPLETE
+  // -----------------------------------------------------
+
+  console.info(
+    'SAIFNEX website script initialized successfully.'
+  );
 
 })();
