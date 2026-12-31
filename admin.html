@@ -18,7 +18,7 @@
     defer>
   </script>
 
-  <script src="admin.js?v=2" defer></script>
+  <script src="admin.js?v=3" defer></script>
 </head>
 
 <body class="admin-page">
@@ -148,6 +148,8 @@
 
         <form id="resourceForm" class="contact-form">
 
+          <!-- RESOURCE TITLE -->
+
           <div class="form-group">
 
             <label for="resourceTitle">Resource Title</label>
@@ -160,6 +162,8 @@
               required>
 
           </div>
+
+          <!-- RESOURCE CATEGORY -->
 
           <div class="form-group">
 
@@ -189,6 +193,35 @@
 
           </div>
 
+          <!-- MOVIE SUBCATEGORY -->
+
+          <div
+            class="form-group"
+            id="movieSubcategoryGroup"
+            hidden>
+
+            <label for="resourceSubcategory">
+              Movie Subcategory
+            </label>
+
+            <select id="resourceSubcategory">
+
+              <option value="">Select Movie Subcategory</option>
+
+              <option value="Funny Movies">Funny Movies</option>
+
+              <option value="Bollywood">Bollywood</option>
+
+              <option value="Hollywood">Hollywood</option>
+
+              <option value="Web Series">Web Series</option>
+
+            </select>
+
+          </div>
+
+          <!-- DESCRIPTION -->
+
           <div class="form-group">
 
             <label for="resourceDescription">Description</label>
@@ -202,7 +235,7 @@
 
           </div>
 
-          <!-- EXISTING RESOURCE URL -->
+          <!-- RESOURCE URL -->
 
           <div class="form-group">
 
@@ -214,6 +247,8 @@
               placeholder="https://example.com">
 
           </div>
+
+          <!-- RESOURCE TYPE -->
 
           <div class="form-group">
 
@@ -231,7 +266,71 @@
 
           </div>
 
-          <!-- DIRECT MEDIA UPLOAD -->
+          <!-- POSTER / THUMBNAIL UPLOAD -->
+
+          <div class="form-group">
+
+            <label for="resourcePosterFile">
+              Poster / Thumbnail Image
+            </label>
+
+            <input
+              type="file"
+              id="resourcePosterFile"
+              accept="image/jpeg,image/png,image/webp">
+
+            <small>
+              Select a JPG, PNG or WebP image.
+              Smaller compressed images are recommended.
+            </small>
+
+          </div>
+
+          <!-- POSTER PREVIEW -->
+
+          <div
+            id="posterPreviewContainer"
+            class="poster-preview-container"
+            hidden>
+
+            <p>Selected Image Preview</p>
+
+            <img
+              id="posterPreview"
+              src=""
+              alt="Selected poster preview"
+              loading="lazy">
+
+          </div>
+
+          <!-- AUTOMATICALLY SAVED IMAGE URL -->
+
+          <input
+            type="hidden"
+            id="resourceImageUrl"
+            value="">
+
+          <!-- POSTER UPLOAD PROGRESS -->
+
+          <div
+            id="posterUploadProgress"
+            class="upload-progress"
+            hidden
+            role="status"
+            aria-live="polite">
+
+            Preparing poster upload...
+
+          </div>
+
+          <p
+            id="posterUploadStatus"
+            class="contact-status"
+            role="status"
+            aria-live="polite">
+          </p>
+
+          <!-- EXISTING LEGACY MEDIA FIELD -->
 
           <div class="form-group">
 
@@ -245,12 +344,10 @@
               accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.mp4,.webm">
 
             <small>
-              Supported files: PDF, Word, Images and Videos.
+              Existing media upload field retained for compatibility.
             </small>
 
           </div>
-
-          <!-- UPLOAD PROGRESS -->
 
           <div
             id="uploadProgress"
@@ -262,6 +359,8 @@
             Uploading your file...
 
           </div>
+
+          <!-- SUBMIT RESOURCE -->
 
           <button
             type="submit"
@@ -280,6 +379,8 @@
           </p>
 
         </form>
+
+        <!-- EXISTING RESOURCES -->
 
         <h3>Existing Resources</h3>
 
