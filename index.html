@@ -14,7 +14,7 @@
 
   <link rel="stylesheet" href="styles.css">
 
-  <!-- PREMIUM OWNER BRANDING STYLE -->
+  <!-- PREMIUM OWNER BRANDING -->
   <style>
     .saif-owner-bar {
       position: relative;
@@ -22,33 +22,16 @@
       width: 100%;
       min-height: 44px;
       padding: 10px 16px;
-
       display: flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
       gap: 8px;
-
       background:
-        radial-gradient(
-          ellipse at center,
-          rgba(8, 125, 255, .17),
-          transparent 72%
-        ),
-        linear-gradient(
-          110deg,
-          #030710,
-          #0b1930,
-          #142747,
-          #030710
-        );
-
-      border-bottom: 1px solid rgba(34, 199, 255, .4);
-
-      box-shadow:
-        0 4px 20px rgba(0, 0, 0, .3),
-        inset 0 -1px 0 rgba(34, 199, 255, .08);
-
+        radial-gradient(ellipse at center, rgba(8,125,255,.17), transparent 72%),
+        linear-gradient(110deg,#030710,#0b1930,#142747,#030710);
+      border-bottom: 1px solid rgba(34,199,255,.4);
+      box-shadow: 0 4px 20px rgba(0,0,0,.3);
       color: #b8c7dc;
       font-family: inherit;
       font-size: 10px;
@@ -62,28 +45,15 @@
     .saif-owner-bar strong {
       display: inline-block;
       padding: 3px 10px;
-
       color: #eafaff;
       font-size: 12px;
       font-weight: 900;
       letter-spacing: 2px;
-
-      background: linear-gradient(
-        100deg,
-        rgba(8, 125, 255, .2),
-        rgba(34, 199, 255, .13)
-      );
-
-      border: 1px solid rgba(34, 199, 255, .4);
+      background: linear-gradient(100deg,rgba(8,125,255,.2),rgba(34,199,255,.13));
+      border: 1px solid rgba(34,199,255,.4);
       border-radius: 5px;
-
-      text-shadow:
-        0 0 7px rgba(34, 199, 255, .8),
-        0 0 16px rgba(8, 125, 255, .5);
-
-      box-shadow:
-        0 0 12px rgba(8, 125, 255, .15),
-        inset 0 0 10px rgba(34, 199, 255, .06);
+      text-shadow: 0 0 7px rgba(34,199,255,.8);
+      box-shadow: 0 0 12px rgba(8,125,255,.15);
     }
 
     .saif-owner-bar .owner-divider {
@@ -98,7 +68,7 @@
       letter-spacing: 1.5px;
     }
 
-    @media (max-width: 480px) {
+    @media (max-width:480px) {
       .saif-owner-bar {
         padding: 9px 7px;
         gap: 5px;
@@ -118,20 +88,17 @@
       }
     }
 
-    @media (prefers-reduced-motion: no-preference) {
+    @media (prefers-reduced-motion:no-preference) {
       .saif-owner-bar strong {
         animation: saifOwnerGlow 3s ease-in-out infinite alternate;
       }
 
       @keyframes saifOwnerGlow {
-        from {
-          text-shadow: 0 0 6px rgba(34, 199, 255, .45);
-        }
-
+        from { text-shadow: 0 0 6px rgba(34,199,255,.45); }
         to {
           text-shadow:
-            0 0 9px rgba(34, 199, 255, .9),
-            0 0 18px rgba(8, 125, 255, .55);
+            0 0 9px rgba(34,199,255,.9),
+            0 0 18px rgba(8,125,255,.55);
         }
       }
     }
@@ -146,10 +113,9 @@
 
 <body>
 
-  <!-- ACCESSIBILITY -->
   <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <!-- PREMIUM OWNER BRANDING -->
+  <!-- OWNER BRANDING -->
   <div class="saif-owner-bar">
     <span>CREATED &amp; OWNED BY</span>
     <strong>SAIFULLAH SAJID</strong>
@@ -159,7 +125,6 @@
 
   <!-- HEADER -->
   <header class="site-header">
-
     <a class="brand" href="#home" aria-label="SAIFNEX home">
       SAIFNEX<span>.</span>
     </a>
@@ -183,14 +148,12 @@
       <a href="#ai-assistant">AI Assistant</a>
       <a href="#contact">Contact</a>
     </nav>
-
   </header>
 
   <main id="main-content">
 
     <!-- HERO -->
     <section class="hero" id="home" aria-labelledby="hero-title">
-
       <img
         src="saifnex-logo.png"
         alt="SAIFNEX Official Logo"
@@ -210,12 +173,10 @@
       <a class="primary-btn" href="#learning">
         Explore Learning Hub
       </a>
-
     </section>
 
     <!-- ABOUT -->
     <section class="section" id="about" aria-labelledby="about-title">
-
       <p class="eyebrow">WHO WE ARE</p>
 
       <h2 id="about-title">
@@ -228,14 +189,11 @@
         resources. Our goal is to make knowledge and creative
         opportunities easier to explore.
       </p>
-
     </section>
 
     <!-- SERVICES -->
     <section class="section" id="services" aria-labelledby="services-title">
-
       <p class="eyebrow">WHAT WE DO</p>
-
       <h2 id="services-title">Our Services</h2>
 
       <div class="cards">
@@ -308,7 +266,6 @@
         </p>
       </div>
 
-      <!-- SEARCH -->
       <div class="learning-search">
         <label for="learningSearch">Search Learning Resources</label>
         <div class="learning-search-box">
@@ -316,6 +273,7 @@
             <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"/>
             <path d="M16 16L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
           </svg>
+
           <input
             type="search"
             id="learningSearch"
@@ -332,33 +290,13 @@
       <!-- CATEGORY FILTERS -->
       <div class="learning-filters" role="group" aria-label="Learning resource categories">
 
-        <button type="button" class="filter-btn active" data-category-filter="all" aria-pressed="true">
-          All Resources
-        </button>
-
-        <button type="button" class="filter-btn" data-category-filter="Notes &amp; PDFs" aria-pressed="false">
-          Notes &amp; PDFs
-        </button>
-
-        <button type="button" class="filter-btn" data-category-filter="Learning" aria-pressed="false">
-          Learning
-        </button>
-
-        <button type="button" class="filter-btn" data-category-filter="Video Editing" aria-pressed="false">
-          Video Editing
-        </button>
-
-        <button type="button" class="filter-btn" data-category-filter="Movies" aria-pressed="false">
-          Movies
-        </button>
-
-        <button type="button" class="filter-btn" data-category-filter="Technology &amp; Tools" aria-pressed="false">
-          Technology &amp; Tools
-        </button>
-
-        <button type="button" class="filter-btn" data-category-filter="Tips &amp; Resources" aria-pressed="false">
-          Tips &amp; Resources
-        </button>
+        <button type="button" class="filter-btn active" data-category-filter="all" aria-pressed="true">All Resources</button>
+        <button type="button" class="filter-btn" data-category-filter="Notes &amp; PDFs" aria-pressed="false">Notes &amp; PDFs</button>
+        <button type="button" class="filter-btn" data-category-filter="Learning" aria-pressed="false">Learning</button>
+        <button type="button" class="filter-btn" data-category-filter="Video Editing" aria-pressed="false">Video Editing</button>
+        <button type="button" class="filter-btn" data-category-filter="Movies" aria-pressed="false">Movies</button>
+        <button type="button" class="filter-btn" data-category-filter="Technology &amp; Tools" aria-pressed="false">Technology &amp; Tools</button>
+        <button type="button" class="filter-btn" data-category-filter="Tips &amp; Resources" aria-pressed="false">Tips &amp; Resources</button>
 
       </div>
 
@@ -374,9 +312,7 @@
           </div>
           <h3>Notes &amp; PDFs</h3>
           <p>Study notes, PDF documents, assignments and educational material.</p>
-          <button type="button" class="primary-btn learning-open-btn" data-category-open="Notes &amp; PDFs">
-            Explore Category <span aria-hidden="true">→</span>
-          </button>
+          <button type="button" class="primary-btn learning-open-btn" data-category-open="Notes &amp; PDFs">Explore Category <span aria-hidden="true">→</span></button>
         </article>
 
         <article class="card learning-card" data-category="Learning">
@@ -388,9 +324,7 @@
           </div>
           <h3>Learning</h3>
           <p>Courses, tutorials, programming lessons and educational guides.</p>
-          <button type="button" class="primary-btn learning-open-btn" data-category-open="Learning">
-            Explore Category <span aria-hidden="true">→</span>
-          </button>
+          <button type="button" class="primary-btn learning-open-btn" data-category-open="Learning">Explore Category <span aria-hidden="true">→</span></button>
         </article>
 
         <article class="card learning-card" data-category="Video Editing">
@@ -403,9 +337,7 @@
           </div>
           <h3>Video Editing</h3>
           <p>Editing tutorials, creative tips and video production resources.</p>
-          <button type="button" class="primary-btn learning-open-btn" data-category-open="Video Editing">
-            Explore Category <span aria-hidden="true">→</span>
-          </button>
+          <button type="button" class="primary-btn learning-open-btn" data-category-open="Video Editing">Explore Category <span aria-hidden="true">→</span></button>
         </article>
 
         <article class="card learning-card" data-category="Movies">
@@ -418,9 +350,7 @@
           </div>
           <h3>Movies</h3>
           <p>Explore movie posters, descriptions and available viewing links.</p>
-          <button type="button" class="primary-btn learning-open-btn" data-category-open="Movies">
-            Explore Category <span aria-hidden="true">→</span>
-          </button>
+          <button type="button" class="primary-btn learning-open-btn" data-category-open="Movies">Explore Category <span aria-hidden="true">→</span></button>
         </article>
 
         <article class="card learning-card" data-category="Technology &amp; Tools">
@@ -433,9 +363,7 @@
           </div>
           <h3>Technology &amp; Tools</h3>
           <p>AI tools, useful websites, software and technology resources.</p>
-          <button type="button" class="primary-btn learning-open-btn" data-category-open="Technology &amp; Tools">
-            Explore Category <span aria-hidden="true">→</span>
-          </button>
+          <button type="button" class="primary-btn learning-open-btn" data-category-open="Technology &amp; Tools">Explore Category <span aria-hidden="true">→</span></button>
         </article>
 
         <article class="card learning-card" data-category="Tips &amp; Resources">
@@ -447,9 +375,7 @@
           </div>
           <h3>Tips &amp; Resources</h3>
           <p>Helpful guides, productivity tips and useful digital resources.</p>
-          <button type="button" class="primary-btn learning-open-btn" data-category-open="Tips &amp; Resources">
-            Explore Category <span aria-hidden="true">→</span>
-          </button>
+          <button type="button" class="primary-btn learning-open-btn" data-category-open="Tips &amp; Resources">Explore Category <span aria-hidden="true">→</span></button>
         </article>
 
       </div>
@@ -513,7 +439,6 @@
 
       </div>
 
-      <!-- BACK BUTTON -->
       <div class="learning-back-wrap" hidden>
         <button type="button" id="learningBackButton" class="primary-btn learning-back-btn">
           <span aria-hidden="true">←</span>
@@ -527,7 +452,6 @@
     <section class="section ai-assistant-section" id="ai-assistant" aria-labelledby="ai-title">
 
       <p class="eyebrow">INTELLIGENCE • CREATIVITY • INNOVATION</p>
-
       <h2 id="ai-title">SAIFNEX <span>AI Assistant</span></h2>
 
       <p class="ai-description">
@@ -598,9 +522,7 @@
     <section class="section" id="contact" aria-labelledby="contact-title">
 
       <p class="eyebrow">GET IN TOUCH</p>
-
       <h2 id="contact-title">Contact <span>SAIFNEX</span></h2>
-
       <p>Have a question or need assistance? Send us a message.</p>
 
       <form id="contactForm" class="contact-form">
@@ -674,6 +596,30 @@
     </div>
 
   </footer>
+
+  <!-- WHATSAPP CHANNEL FLOATING BUTTON -->
+  <a
+    class="saifnex-whatsapp-channel"
+    href="https://whatsapp.com/channel/0029Vb9fINz1HspttAnyE11N"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Follow SAIFNEX WhatsApp Channel for updates"
+    title="WhatsApp Channel Updates"
+  >
+    <svg
+      class="saifnex-whatsapp-icon"
+      viewBox="0 0 32 32"
+      width="25"
+      height="25"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M16 .5C7.45.5.5 7.43.5 15.95c0 2.72.72 5.37 2.08 7.7L.5 31.5l8.06-2.1a15.5 15.5 0 0 0 7.43 1.88h.01c8.54 0 15.5-6.94 15.5-15.46C31.5 7.43 24.55.5 16 .5Zm0 28.14h-.01a12.8 12.8 0 0 1-6.52-1.78l-.47-.28-4.78 1.25 1.28-4.65-.31-.48a12.77 12.77 0 0 1-1.96-6.75C3.23 8.92 8.96 3.2 16 3.2c7.04 0 12.77 5.72 12.77 12.75 0 7.03-5.73 12.69-12.77 12.69Zm7.01-9.54c-.38-.19-2.25-1.1-2.6-1.23-.35-.13-.6-.19-.85.19-.25.38-.98 1.23-1.2 1.48-.22.25-.44.28-.82.09-.38-.19-1.61-.59-3.06-1.89-1.13-1-1.9-2.24-2.12-2.62-.22-.38-.02-.58.17-.76.17-.17.38-.44.57-.66.19-.22.25-.38.38-.63.13-.25.06-.47-.03-.66-.1-.19-.85-2.04-1.17-2.79-.31-.73-.62-.63-.85-.64h-.72c-.25 0-.66.09-1.01.47-.35.38-1.33 1.3-1.33 3.15s1.36 3.65 1.55 3.9c.19.25 2.68 4.09 6.5 5.73.91.39 1.62.62 2.18.79.92.29 1.75.25 2.41.15.74-.11 2.25-.92 2.57-1.8.32-.88.32-1.64.22-1.8-.09-.16-.34-.25-.72-.44Z"/>
+    </svg>
+
+    <span>WhatsApp Channel Updates</span>
+    <span class="saifnex-whatsapp-arrow" aria-hidden="true">↗</span>
+  </a>
 
 </body>
 </html>
