@@ -175,7 +175,6 @@
         id = match ? match[1] : '';
       }
 
-      // Basic YouTube video ID validation.
       if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) {
         return null;
       }
@@ -347,6 +346,44 @@
   let selectedCategory = 'all';
 
   // =========================================
+  // CATEGORY PAGE MODE
+  // =========================================
+
+  const enterCategoryMode = () => {
+    document.body.classList.add('category-view-mode');
+
+    // Close mobile navigation if it is open.
+    if (mainNav && menuToggle) {
+      mainNav.classList.remove('open');
+
+      menuToggle.setAttribute(
+        'aria-expanded',
+        'false'
+      );
+
+      menuToggle.setAttribute(
+        'aria-label',
+        'Open navigation menu'
+      );
+    }
+  };
+
+  const exitCategoryMode = () => {
+    document.body.classList.remove('category-view-mode');
+  };
+
+  const scrollToLearningSection = () => {
+    if (!learningSection) return;
+
+    window.requestAnimationFrame(() => {
+      learningSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    });
+  };
+
+  // =========================================
   // CATEGORY NAME HELPERS
   // =========================================
 
@@ -414,7 +451,6 @@
         return;
       }
 
-      // Support an empty message inside or outside the list.
       let emptyMessage = view.querySelector(
         '.learning-empty'
       );
@@ -428,14 +464,12 @@
           'No resources available yet.';
       }
 
-      // Keep the empty message inside its resource list.
       if (emptyMessage.parentElement !== list) {
         list.appendChild(emptyMessage);
       }
 
       setHidden(emptyMessage, true);
 
-      // Clear previously rendered resource cards.
       list.querySelectorAll('.learning-resource').forEach(
         (resource) => resource.remove()
       );
@@ -726,7 +760,6 @@
 
       setHidden(item.view, !showView);
 
-      // Count only the selected category when one is active.
       if (
         hasMatches &&
         (
@@ -848,7 +881,7 @@
   };
 
   // =========================================
-  // SHOW CATEGORY VIEW
+  // SHOW INDEPENDENT CATEGORY VIEW
   // =========================================
 
   const showCategoryView = (categoryName) => {
@@ -868,20 +901,30 @@
 
     selectedCategory = normalized;
 
+    // Activate independent category page mode.
+    enterCategoryMode();
+
+    // Hide category overview and show category views.
     setHidden(learningCategories, true);
     setHidden(learningCategoryViews, false);
 
+    // Display only the selected category.
     categoryViews.forEach((view) => {
       const viewName = getViewCategoryName(view);
 
       setHidden(view, viewName !== normalized);
     });
 
+    // Display the Back button.
     setHidden(backWrap, false);
 
     updateFilterButtons(normalized);
 
+    // Apply resource filtering.
     filterLearningResources();
+
+    // Bring the selected category into view.
+    scrollToLearningSection();
   };
 
   // =========================================
@@ -889,6 +932,9 @@
   // =========================================
 
   const showCategoryOverview = () => {
+    // Restore normal website mode.
+    exitCategoryMode();
+
     selectedCategory = 'all';
 
     setHidden(learningCategories, false);
@@ -905,7 +951,7 @@
   };
 
   // =========================================
-  // CATEGORY BUTTON EVENTS
+  // CATEGORY FILTER BUTTON EVENTS
   // =========================================
 
   if (learningSection) {
@@ -928,7 +974,10 @@
       });
     });
 
-    // Category card open buttons.
+    // =====================================
+    // CATEGORY CARD OPEN BUTTONS
+    // =====================================
+
     learningSection
       .querySelectorAll('[data-category-open]')
       .forEach((button) => {
@@ -943,7 +992,7 @@
   }
 
   // =========================================
-  // BACK BUTTON
+  // BACK TO ALL CATEGORIES
   // =========================================
 
   if (learningBackButton) {
@@ -953,6 +1002,8 @@
       }
 
       showCategoryOverview();
+
+      scrollToLearningSection();
     });
   }
 
@@ -1056,7 +1107,10 @@
 
   if (learningSection) {
     initializeCategories();
+
+    // Always start with the normal category overview.
     showCategoryOverview();
+
     loadLearningResources();
   }
 
