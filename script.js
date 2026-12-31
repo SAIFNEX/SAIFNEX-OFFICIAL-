@@ -14,8 +14,16 @@
 
   const RESOURCE_TABLE = 'learning_resources';
 
+  // Updated columns: image_url and subcategory included.
   const RESOURCE_COLUMNS =
-    'id, created_at, title, category, description, resource_url, resource_type';
+    'id, created_at, title, category, subcategory, description, resource_url, resource_type, image_url';
+
+  const MOVIE_SUBCATEGORIES = [
+    'Funny Movies',
+    'Bollywood',
+    'Hollywood',
+    'Web Series'
+  ];
 
   let supabaseClient = null;
 
@@ -85,6 +93,9 @@
     }
   };
 
+  const isMoviesCategory = (value) =>
+    normalizeCategory(value) === 'movies';
+
   // =========================================
   // EXTERNAL LINK HANDLING
   // =========================================
@@ -149,7 +160,7 @@
     }
   };
 
-  const getYouTubeEmbedUrl = (url) => {
+  const getYouTubeVideoId = (url) => {
     try {
       const parsed = new URL(url);
       const hostname = parsed.hostname.toLowerCase();
@@ -175,18 +186,36 @@
         id = match ? match[1] : '';
       }
 
-      if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) {
-        return null;
-      }
-
-      return (
-        'https://www.youtube.com/embed/' +
-        encodeURIComponent(id)
-      );
+      return /^[a-zA-Z0-9_-]{11}$/.test(id)
+        ? id
+        : null;
 
     } catch {
       return null;
     }
+  };
+
+  const getYouTubeEmbedUrl = (url) => {
+    const id = getYouTubeVideoId(url);
+
+    if (!id) return null;
+
+    return (
+      'https://www.youtube.com/embed/' +
+      encodeURIComponent(id)
+    );
+  };
+
+  const getYouTubeThumbnail = (url) => {
+    const id = getYouTubeVideoId(url);
+
+    if (!id) return null;
+
+    return (
+      'https://img.youtube.com/vi/' +
+      encodeURIComponent(id) +
+      '/hqdefault.jpg'
+    );
   };
 
   // =========================================
@@ -214,7 +243,11 @@
     return 'website';
   };
 
-  const getTypeLabel = (type) => {
+  const getTypeLabel = (type, category) => {
+    if (isMoviesCategory(category)) {
+      return 'Movie';
+    }
+
     const labels = {
       pdf: 'PDF Document',
       video: 'Video',
@@ -223,6 +256,17 @@
     };
 
     return labels[type] || 'Website Link';
+  };
+
+  const getActionLabel = (type, category) => {
+    if (isMoviesCategory(category)) {
+      return 'Watch Movie';
+    }
+
+    if (type === 'pdf') return 'Open PDF';
+    if (type === 'video') return 'Watch Video';
+
+    return 'Open Resource';
   };
 
   // =========================================
@@ -344,6 +388,7 @@
   const categoryLists = new Map();
 
   let selectedCategory = 'all';
+  let selectedMovieSubcategory = 'all';
 
   // =========================================
   // CATEGORY PAGE MODE
@@ -352,7 +397,6 @@
   const enterCategoryMode = () => {
     document.body.classList.add('category-view-mode');
 
-    // Close mobile navigation if it is open.
     if (mainNav && menuToggle) {
       mainNav.classList.remove('open');
 
@@ -457,9 +501,7 @@
 
       if (!emptyMessage) {
         emptyMessage = document.createElement('div');
-
         emptyMessage.className = 'learning-empty';
-
         emptyMessage.textContent =
           'No resources available yet.';
       }
@@ -477,16 +519,100 @@
       categoryLists.set(categoryName, {
         view,
         list,
-        emptyMessage
+        emptyMessage,
+        movieFilter: null
       });
     });
+  };
+
+  // =========================================
+  // MOVIE SUBCATEGORY FILTER
+  // =========================================
+
+  const createMovieSubcategoryFilter = (category) => {
+    if (!category || category.movieFilter) return;
+
+    const filter = document.createElement('div');
+
+    filter.className = 'movie-subcategory-filter';
+    filter.setAttribute('aria-label', 'Movie categories');
+
+    const heading = document.createElement('p');
+
+    heading.className = 'movie-filter-heading';
+    heading.textContent = 'Browse Movies';
+
+    const buttonsWrap = document.createElement('div');
+
+    buttonsWrap.className = 'movie-subcategory-buttons';
+
+    const allButton = document.createElement('button');
+
+    allButton.type = 'button';
+    allButton.className = 'movie-subcategory-btn active';
+    allButton.textContent = 'All Movies';
+    allButton.dataset.movieSubcategory = 'all';
+    allButton.setAttribute('aria-pressed', 'true');
+
+    buttonsWrap.appendChild(allButton);
+
+    MOVIE_SUBCATEGORIES.forEach((subcategory) => {
+      const button = document.createElement('button');
+
+      button.type = 'button';
+      button.className = 'movie-subcategory-btn';
+      button.textContent = subcategory;
+      button.dataset.movieSubcategory =
+        normalizeCategory(subcategory);
+
+      button.setAttribute('aria-pressed', 'false');
+
+      buttonsWrap.appendChild(button);
+    });
+
+    filter.append(heading, buttonsWrap);
+
+    category.list.parentElement.insertBefore(
+      filter,
+      category.list
+    );
+
+    filter.addEventListener('click', (event) => {
+      const button = event.target.closest(
+        '[data-movie-subcategory]'
+      );
+
+      if (!button) return;
+
+      selectedMovieSubcategory =
+        button.dataset.movieSubcategory || 'all';
+
+      filter
+        .querySelectorAll('[data-movie-subcategory]')
+        .forEach((item) => {
+          const active =
+            item.dataset.movieSubcategory ===
+            selectedMovieSubcategory;
+
+          item.classList.toggle('active', active);
+
+          item.setAttribute(
+            'aria-pressed',
+            String(active)
+          );
+        });
+
+      filterLearningResources();
+    });
+
+    category.movieFilter = filter;
   };
 
   // =========================================
   // RESOURCE ACTIONS
   // =========================================
 
-  const createResourceActions = (url, type) => {
+  const createResourceActions = (url, type, category) => {
     const actions = document.createElement('div');
 
     actions.className = 'resource-actions';
@@ -498,12 +624,7 @@
     openLink.target = '_blank';
     openLink.rel = 'noopener noreferrer';
 
-    openLink.textContent =
-      type === 'pdf'
-        ? 'Open PDF'
-        : type === 'video'
-          ? 'Watch Video'
-          : 'Open Resource';
+    openLink.textContent = getActionLabel(type, category);
 
     actions.appendChild(openLink);
 
@@ -543,6 +664,81 @@
   };
 
   // =========================================
+  // RESOURCE POSTER / THUMBNAIL
+  // =========================================
+
+  const createResourcePoster = (resource, type) => {
+    const category = resource.category || '';
+    const imageUrl =
+      safeUrl(resource.image_url) ||
+      (type === 'video'
+        ? getYouTubeThumbnail(resource.resource_url)
+        : null);
+
+    const wrapper = document.createElement('div');
+
+    wrapper.className = 'resource-poster-wrap';
+
+    if (imageUrl) {
+      const image = document.createElement('img');
+
+      image.className = 'resource-poster';
+      image.src = imageUrl;
+      image.alt =
+        (resource.title || 'Resource') + ' poster';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+
+      image.addEventListener('error', () => {
+        wrapper.classList.add('resource-poster-unavailable');
+        image.remove();
+      }, { once: true });
+
+      wrapper.appendChild(image);
+
+    } else {
+      const placeholder = document.createElement('div');
+
+      placeholder.className = 'resource-poster-placeholder';
+
+      const placeholderIcon = document.createElement('span');
+
+      placeholderIcon.className = 'resource-poster-icon';
+
+      placeholderIcon.textContent =
+        isMoviesCategory(category)
+          ? '▶'
+          : type === 'pdf'
+            ? 'PDF'
+            : type === 'video'
+              ? 'VIDEO'
+              : 'SAIFNEX';
+
+      const placeholderText = document.createElement('span');
+
+      placeholderText.className = 'resource-poster-placeholder-text';
+
+      placeholderText.textContent =
+        isMoviesCategory(category)
+          ? 'MOVIE'
+          : type === 'pdf'
+            ? 'DOCUMENT'
+            : type === 'video'
+              ? 'VIDEO RESOURCE'
+              : 'LEARNING RESOURCE';
+
+      placeholder.append(
+        placeholderIcon,
+        placeholderText
+      );
+
+      wrapper.appendChild(placeholder);
+    }
+
+    return wrapper;
+  };
+
+  // =========================================
   // CREATE RESOURCE CARD
   // =========================================
 
@@ -551,31 +747,68 @@
 
     article.className = 'learning-resource';
 
+    const type = getResourceType(resource);
+    const category = resource.category || '';
+
+    article.dataset.resourceCategory =
+      normalizeCategory(category);
+
+    article.dataset.resourceSubcategory =
+      normalizeCategory(resource.subcategory || '');
+
+    // Poster / thumbnail appears at the top.
+    article.appendChild(
+      createResourcePoster(resource, type)
+    );
+
+    const content = document.createElement('div');
+
+    content.className = 'resource-card-content';
+
     const title = document.createElement('h4');
+
+    title.className = 'resource-title';
 
     title.textContent =
       resource.title || 'Untitled Resource';
 
     const description = document.createElement('p');
 
+    description.className = 'resource-description';
+
     description.textContent =
       resource.description ||
       'Explore this useful resource.';
 
-    const type = getResourceType(resource);
+    const meta = document.createElement('div');
 
-    const typeLabel = document.createElement('p');
+    meta.className = 'resource-meta';
+
+    const typeLabel = document.createElement('span');
 
     typeLabel.className = 'resource-type';
 
     typeLabel.textContent =
-      `Resource Type: ${getTypeLabel(type)}`;
+      getTypeLabel(type, category);
 
-    article.append(
+    meta.appendChild(typeLabel);
+
+    if (isMoviesCategory(category) && resource.subcategory) {
+      const subcategory = document.createElement('span');
+
+      subcategory.className = 'resource-subcategory';
+      subcategory.textContent = resource.subcategory;
+
+      meta.appendChild(subcategory);
+    }
+
+    content.append(
       title,
       description,
-      typeLabel
+      meta
     );
+
+    article.appendChild(content);
 
     const url = safeUrl(resource.resource_url);
 
@@ -603,12 +836,9 @@
       const preview = document.createElement('iframe');
 
       preview.className = 'learning-resource-pdf';
-
       preview.src = getDisplayUrl(url);
-
       preview.title =
         resource.title || 'PDF Preview';
-
       preview.loading = 'lazy';
 
       preview.setAttribute(
@@ -680,7 +910,7 @@
     // =====================================
 
     article.appendChild(
-      createResourceActions(url, type)
+      createResourceActions(url, type, category)
     );
 
     return article;
@@ -733,9 +963,18 @@
           !searchText ||
           normalizeText(resource.textContent).includes(searchText);
 
-        setHidden(resource, !matchesSearch);
+        const matchesMovieSubcategory =
+          !isMoviesCategory(categoryName) ||
+          selectedMovieSubcategory === 'all' ||
+          resource.dataset.resourceSubcategory ===
+            selectedMovieSubcategory;
 
-        if (matchesSearch) {
+        const isVisible =
+          matchesSearch && matchesMovieSubcategory;
+
+        setHidden(resource, !isVisible);
+
+        if (isVisible) {
           matchingResources++;
         }
       });
@@ -791,9 +1030,7 @@
       );
 
       const hasMatches = resources.some(
-        (resource) =>
-          !resource.hidden &&
-          normalizeText(resource.textContent).includes(searchText)
+        (resource) => !resource.hidden
       );
 
       const heading = card.querySelector('h3');
@@ -837,11 +1074,7 @@
 
         const hasMatches = Array.from(
           category.list.querySelectorAll('.learning-resource')
-        ).some(
-          (resource) =>
-            !resource.hidden &&
-            normalizeText(resource.textContent).includes(searchText)
-        );
+        ).some((resource) => !resource.hidden);
 
         setHidden(view, !hasMatches);
       });
@@ -901,29 +1134,35 @@
 
     selectedCategory = normalized;
 
-    // Activate independent category page mode.
+    if (isMoviesCategory(normalized)) {
+      selectedMovieSubcategory = 'all';
+    }
+
     enterCategoryMode();
 
-    // Hide category overview and show category views.
     setHidden(learningCategories, true);
     setHidden(learningCategoryViews, false);
 
-    // Display only the selected category.
     categoryViews.forEach((view) => {
       const viewName = getViewCategoryName(view);
 
       setHidden(view, viewName !== normalized);
     });
 
-    // Display the Back button.
     setHidden(backWrap, false);
 
     updateFilterButtons(normalized);
 
-    // Apply resource filtering.
-    filterLearningResources();
+    if (isMoviesCategory(normalized) && category.movieFilter) {
+      const allButton = category.movieFilter.querySelector(
+        '[data-movie-subcategory="all"]'
+      );
 
-    // Bring the selected category into view.
+      if (allButton) allButton.click();
+    } else {
+      filterLearningResources();
+    }
+
     scrollToLearningSection();
   };
 
@@ -932,10 +1171,10 @@
   // =========================================
 
   const showCategoryOverview = () => {
-    // Restore normal website mode.
     exitCategoryMode();
 
     selectedCategory = 'all';
+    selectedMovieSubcategory = 'all';
 
     setHidden(learningCategories, false);
     setHidden(learningCategoryViews, true);
@@ -1077,6 +1316,13 @@
         category.list.appendChild(resourceCard);
       });
 
+      // Add movie filters only if Movies category exists.
+      const moviesCategory = categoryLists.get('movies');
+
+      if (moviesCategory) {
+        createMovieSubcategoryFilter(moviesCategory);
+      }
+
       filterLearningResources();
 
       if (!data || data.length === 0) {
@@ -1095,7 +1341,7 @@
 
       setStatus(
         learningStatus,
-        'Resources could not be loaded. Please check Supabase permissions and table settings.',
+        'Resources could not be loaded. Please check the resource table settings.',
         'error'
       );
     }
@@ -1108,7 +1354,6 @@
   if (learningSection) {
     initializeCategories();
 
-    // Always start with the normal category overview.
     showCategoryOverview();
 
     loadLearningResources();
