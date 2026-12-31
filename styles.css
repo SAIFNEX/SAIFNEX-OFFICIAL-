@@ -2141,3 +2141,140 @@ footer a:hover {
 }
 
 /* End — New Learning Hub Styles */
+
+/* =========================================================
+   32. SAIFNEX — INDEPENDENT LEARNING CATEGORY VIEW
+   Works with updated script.js category-view-mode
+========================================================= */
+
+/* Hide website header and footer in category mode */
+body.category-view-mode > .site-header,
+body.category-view-mode > .skip-link,
+body.category-view-mode > .site-footer,
+body.category-view-mode > footer {
+  display: none !important;
+}
+
+/* Hide all main sections except Learning Hub */
+body.category-view-mode #main-content > section:not(#learning) {
+  display: none !important;
+}
+
+/* Make Learning Hub use the available screen */
+body.category-view-mode #main-content > #learning {
+  display: block !important;
+  width: min(calc(100% - 40px), var(--content-width));
+  min-height: 100vh;
+  margin: 0 auto;
+  padding-top: 30px;
+  padding-bottom: 50px;
+  border-top: 0;
+}
+
+/* Hide Learning Hub overview elements */
+body.category-view-mode #learning > .learning-header,
+body.category-view-mode #learning > .learning-search,
+body.category-view-mode #learning > .learning-search-box,
+body.category-view-mode #learning > .learning-status,
+body.category-view-mode #learning > #learningStatus,
+body.category-view-mode #learning > .learning-filters {
+  display: none !important;
+}
+
+/* Hide category overview cards */
+body.category-view-mode #learningCategories {
+  display: none !important;
+}
+
+/* Show category content container */
+body.category-view-mode #learningCategoryViews {
+  display: block !important;
+  width: 100%;
+  margin-top: 0;
+}
+
+/* Only show the selected category */
+body.category-view-mode
+#learningCategoryViews
+.learning-category-view[hidden] {
+  display: none !important;
+}
+
+body.category-view-mode
+#learningCategoryViews
+.learning-category-view:not([hidden]) {
+  display: block;
+  width: 100%;
+  min-height: 250px;
+}
+
+/* Back button positioning */
+body.category-view-mode .learning-back-wrap {
+  display: flex !important;
+  justify-content: flex-start;
+  margin: 0 0 22px;
+}
+
+body.category-view-mode #learningBackButton {
+  min-height: 44px;
+  padding: 10px 19px;
+}
+
+/* Category heading */
+body.category-view-mode .learning-category-view h3 {
+  font-size: clamp(22px, 4vw, 28px);
+  margin-bottom: 12px;
+}
+
+/* Resource layout */
+body.category-view-mode .learning-category-view .learning-resource-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Slightly larger SAIFNEX hero logo */
+.hero-logo {
+  width: min(210px, 48vw);
+  max-height: 210px;
+  object-fit: contain;
+}
+
+/* Professional search icon sizing */
+.learning-search-box > svg,
+.learning-search-box .search-icon {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+}
+
+/* Tablet layout */
+@media (max-width: 760px) {
+  body.category-view-mode #main-content > #learning {
+    width: min(calc(100% - 30px), var(--content-width));
+    padding-top: 22px;
+  }
+
+  body.category-view-mode
+  .learning-category-view
+  .learning-resource-list {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .hero-logo {
+    width: min(180px, 44vw);
+    max-height: 180px;
+  }
+}
+
+/* Small mobile layout */
+@media (max-width: 380px) {
+  body.category-view-mode #main-content > #learning {
+    width: calc(100% - 24px);
+    padding-top: 16px;
+  }
+}
+
+/* =========================================================
+   END — INDEPENDENT CATEGORY VIEW
+========================================================= */
