@@ -4,7 +4,8 @@
 (() => {
   // =====================================================
   // SAIFNEX — CREATE BEYOND LIMITS
-  // Main Website Script
+  // UPDATED MAIN WEBSITE SCRIPT
+  // Existing Features + Movies + AI Learning + Details
   // =====================================================
 
   // 1. SUPABASE CONFIGURATION
@@ -22,10 +23,33 @@
     'id, created_at, title, category, subcategory, description, resource_url, resource_type, image_url';
 
   const MOVIE_SUBCATEGORIES = [
-    'Funny Movies',
-    'Bollywood',
-    'Hollywood',
-    'Web Series'
+    { name: 'Hollywood Movies', aliases: ['Hollywood', 'Hollywood Movies'], icon: '🇺🇸' },
+    { name: 'Bollywood Movies', aliases: ['Bollywood', 'Bollywood Movies'], icon: '🇮🇳' },
+    { name: 'Lollywood Movies', aliases: ['Lollywood', 'Lollywood Movies'], icon: '🇵🇰' },
+    { name: 'Punjabi Movies', aliases: ['Punjabi', 'Punjabi Movies'], icon: '🥁' },
+    { name: 'Funny Movies', aliases: ['Funny Movies', 'Comedy Movies'], icon: '🎭' },
+    { name: 'Web Series', aliases: ['Web Series', 'Webseries'], icon: '🎬' },
+    { name: 'Asian Movies', aliases: ['Asian Movies', 'Asian'], icon: '🌏' },
+    { name: 'Animated Movies', aliases: ['Animated Movies', 'Animation'], icon: '🎨' }
+  ];
+
+  const AI_SUBCATEGORIES = [
+    { name: 'AI Free Courses', icon: '🤖' },
+    { name: 'AI Tools & Tutorials', icon: '🛠️' }
+  ];
+
+  const LEGACY_CATEGORIES = [
+    'Notes & PDFs',
+    'Learning',
+    'Video Editing',
+    'Movies',
+    'Technology & Tools',
+    'Tips & Resources'
+  ];
+
+  const ALL_CATEGORIES = [
+    ...LEGACY_CATEGORIES,
+    'AI Learning'
   ];
 
   let supabaseClient = null;
@@ -35,8 +59,7 @@
       window.supabase &&
       typeof window.supabase.createClient === 'function' &&
       SUPABASE_URL &&
-      SUPABASE_PUBLISHABLE_KEY &&
-      !SUPABASE_PUBLISHABLE_KEY.includes('PASTE_')
+      SUPABASE_PUBLISHABLE_KEY
     ) {
       supabaseClient = window.supabase.createClient(
         SUPABASE_URL,
@@ -100,6 +123,37 @@
   const isMoviesCategory = (value) =>
     normalizeCategory(value) === 'movies';
 
+  const isAILearningCategory = (value) =>
+    normalizeCategory(value) === 'ai learning';
+
+  const getMovieSubcategory = (value) => {
+    const normalized = normalizeCategory(value);
+
+    return MOVIE_SUBCATEGORIES.find((item) =>
+      item.aliases.some(
+        (alias) => normalizeCategory(alias) === normalized
+      )
+    ) || null;
+  };
+
+  const getSubcategoryDisplayName = (value, category) => {
+    if (isMoviesCategory(category)) {
+      const movie = getMovieSubcategory(value);
+
+      if (movie) return `${movie.icon} ${movie.name}`;
+    }
+
+    if (isAILearningCategory(category)) {
+      const ai = AI_SUBCATEGORIES.find(
+        (item) => normalizeCategory(item.name) === normalizeCategory(value)
+      );
+
+      if (ai) return `${ai.icon} ${ai.name}`;
+    }
+
+    return value || '';
+  };
+
   // 3. GOOGLE DRIVE HELPERS
   // -----------------------------------------------------
 
@@ -107,12 +161,10 @@
     try {
       const parsed = new URL(url);
 
-      const allowedHosts = [
-        'drive.google.com',
-        'docs.google.com'
-      ];
-
-      if (!allowedHosts.includes(parsed.hostname.toLowerCase())) {
+      if (
+        !['drive.google.com', 'docs.google.com']
+          .includes(parsed.hostname.toLowerCase())
+      ) {
         return null;
       }
 
@@ -182,9 +234,7 @@
         hostname === 'youtu.be' ||
         hostname === 'www.youtu.be'
       ) {
-        id = parsed.pathname
-          .split('/')
-          .filter(Boolean)[0] || '';
+        id = parsed.pathname.split('/').filter(Boolean)[0] || '';
 
       } else if (parsed.pathname === '/watch') {
         id = parsed.searchParams.get('v') || '';
@@ -209,24 +259,17 @@
   const getYouTubeEmbedUrl = (url) => {
     const id = getYouTubeVideoId(url);
 
-    if (!id) return null;
-
-    return (
-      'https://www.youtube.com/embed/' +
-      encodeURIComponent(id)
-    );
+    return id
+      ? `https://www.youtube.com/embed/${encodeURIComponent(id)}`
+      : null;
   };
 
   const getYouTubeThumbnail = (url) => {
     const id = getYouTubeVideoId(url);
 
-    if (!id) return null;
-
-    return (
-      'https://img.youtube.com/vi/' +
-      encodeURIComponent(id) +
-      '/hqdefault.jpg'
-    );
+    return id
+      ? `https://img.youtube.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`
+      : null;
   };
 
   // 5. RESOURCE TYPE HELPERS
@@ -254,8 +297,10 @@
   };
 
   const getTypeLabel = (type, category) => {
-    if (isMoviesCategory(category)) {
-      return 'Movie';
+    if (isMoviesCategory(category)) return 'Movie';
+
+    if (isAILearningCategory(category) && type === 'video') {
+      return 'AI Video Course';
     }
 
     const labels = {
@@ -269,14 +314,31 @@
   };
 
   const getActionLabel = (type, category) => {
-    if (isMoviesCategory(category)) {
-      return 'Watch Movie';
+    if (isMoviesCategory(category)) return 'Watch Movie';
+
+    if (isAILearningCategory(category) && type === 'video') {
+      return 'Play Course';
     }
 
     if (type === 'pdf') return 'Open PDF';
     if (type === 'video') return 'Watch Video';
 
     return 'Open Resource';
+  };
+
+  // Direct downloadable files only.
+  // Streaming and third-party pages are not treated as downloads.
+  const isDirectDownload = (url, type) => {
+    if (!url) return false;
+
+    if (isYouTubeUrl(url) || isGoogleDriveUrl(url)) {
+      return false;
+    }
+
+    if (type === 'pdf') return /\.pdf(\?|#|$)/i.test(url);
+
+    return /\.(zip|rar|7z|pdf|mp4|webm|ogg|doc|docx|ppt|pptx|xls|xlsx)(\?|#|$)/i
+      .test(url);
   };
 
   // 6. FOOTER YEAR
@@ -291,42 +353,26 @@
   // 7. MOBILE NAVIGATION
   // -----------------------------------------------------
 
-  const menuToggle =
-    document.getElementById('menuToggle');
-
-  const mainNav =
-    document.getElementById('mainNav');
+  const menuToggle = document.getElementById('menuToggle');
+  const mainNav = document.getElementById('mainNav');
 
   if (menuToggle && mainNav) {
     const closeMenu = () => {
       mainNav.classList.remove('open');
 
-      menuToggle.setAttribute(
-        'aria-expanded',
-        'false'
-      );
-
-      menuToggle.setAttribute(
-        'aria-label',
-        'Open navigation menu'
-      );
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Open navigation menu');
     };
 
     menuToggle.addEventListener('click', () => {
       const open = !mainNav.classList.contains('open');
 
       mainNav.classList.toggle('open', open);
-
-      menuToggle.setAttribute(
-        'aria-expanded',
-        String(open)
-      );
+      menuToggle.setAttribute('aria-expanded', String(open));
 
       menuToggle.setAttribute(
         'aria-label',
-        open
-          ? 'Close navigation menu'
-          : 'Open navigation menu'
+        open ? 'Close navigation menu' : 'Open navigation menu'
       );
     });
 
@@ -335,33 +381,21 @@
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        closeMenu();
-      }
+      if (event.key === 'Escape') closeMenu();
     });
 
     window.addEventListener('resize', () => {
-      if (window.innerWidth > 760) {
-        closeMenu();
-      }
+      if (window.innerWidth > 760) closeMenu();
     });
   }
 
   // 8. LEARNING HUB ELEMENTS
   // -----------------------------------------------------
 
-  const learningSection =
-    document.getElementById('learning');
-
-  const learningSearch =
-    document.getElementById('learningSearch');
-
-  const learningStatus =
-    document.getElementById('learningStatus');
-
-  const learningCategories =
-    document.getElementById('learningCategories');
-
+  const learningSection = document.getElementById('learning');
+  const learningSearch = document.getElementById('learningSearch');
+  const learningStatus = document.getElementById('learningStatus');
+  const learningCategories = document.getElementById('learningCategories');
   const learningCategoryViews =
     document.getElementById('learningCategoryViews');
 
@@ -372,30 +406,15 @@
     ? learningBackButton.closest('.learning-back-wrap')
     : null;
 
-  const categoryCards = learningCategories
-    ? Array.from(
-        learningCategories.querySelectorAll('.learning-card')
-      )
-    : [];
-
-  const categoryViews = learningCategoryViews
-    ? Array.from(
-        learningCategoryViews.querySelectorAll(
-          '.learning-category-view'
-        )
-      )
-    : [];
-
-  const filterButtons = learningSection
-    ? Array.from(
-        learningSection.querySelectorAll('.filter-btn')
-      )
-    : [];
-
   const categoryLists = new Map();
+
+  let categoryCards = [];
+  let categoryViews = [];
+  let filterButtons = [];
 
   let selectedCategory = 'all';
   let selectedMovieSubcategory = 'all';
+  let selectedAISubcategory = 'all';
 
   // 9. CATEGORY PAGE MODE
   // -----------------------------------------------------
@@ -405,16 +424,8 @@
 
     if (mainNav && menuToggle) {
       mainNav.classList.remove('open');
-
-      menuToggle.setAttribute(
-        'aria-expanded',
-        'false'
-      );
-
-      menuToggle.setAttribute(
-        'aria-label',
-        'Open navigation menu'
-      );
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Open navigation menu');
     }
   };
 
@@ -433,15 +444,103 @@
     });
   };
 
-  // 10. CATEGORY NAME HELPERS
+  // 10. DYNAMIC AI LEARNING CATEGORY
+  // -----------------------------------------------------
+
+  const createAILearningCategory = () => {
+    if (!learningCategories || !learningCategoryViews) return;
+
+    const existingCard = learningCategories.querySelector(
+      '[data-category="ai learning"], [data-category-open="AI Learning"]'
+    );
+
+    const existingView = learningCategoryViews.querySelector(
+      '[data-category-view="AI Learning"], [data-category="AI Learning"]'
+    );
+
+    if (!existingCard) {
+      const card = document.createElement('article');
+
+      card.className = 'learning-card ai-learning-card';
+      card.dataset.category = 'AI Learning';
+
+      card.innerHTML = `
+        <div class="learning-card-icon ai-learning-icon" aria-hidden="true">
+          <span>🤖</span>
+        </div>
+        <div class="learning-card-content">
+          <h3>AI Learning</h3>
+          <p>Explore AI courses, tools and practical tutorials.</p>
+        </div>
+        <button
+          type="button"
+          class="learning-card-button"
+          data-category-open="AI Learning"
+          aria-label="Explore AI Learning">
+          Explore AI Learning
+        </button>
+      `;
+
+      learningCategories.appendChild(card);
+    }
+
+    if (!existingView) {
+      const view = document.createElement('section');
+
+      view.className = 'learning-category-view ai-learning-view';
+      view.dataset.categoryView = 'AI Learning';
+      view.hidden = true;
+
+      view.innerHTML = `
+        <div class="learning-category-heading">
+          <span aria-hidden="true">🤖</span>
+          <h3>AI Learning</h3>
+          <p>Free AI courses, useful tools and tutorials.</p>
+        </div>
+
+        <div class="ai-subcategory-filter">
+          <button
+            type="button"
+            class="ai-subcategory-btn active"
+            data-ai-subcategory="all"
+            aria-pressed="true">
+            All AI Resources
+          </button>
+
+          <button
+            type="button"
+            class="ai-subcategory-btn"
+            data-ai-subcategory="ai free courses"
+            aria-pressed="false">
+            🤖 AI Free Courses
+          </button>
+
+          <button
+            type="button"
+            class="ai-subcategory-btn"
+            data-ai-subcategory="ai tools & tutorials"
+            aria-pressed="false">
+            🛠️ AI Tools & Tutorials
+          </button>
+        </div>
+
+        <div
+          class="learning-resource-list ai-learning-resource-list"
+          data-resource-category="AI Learning">
+        </div>
+      `;
+
+      learningCategoryViews.appendChild(view);
+    }
+  };
+
+  // 11. CATEGORY NAME HELPERS
   // -----------------------------------------------------
 
   const getViewCategoryName = (view) => {
     if (!view) return '';
 
-    const list = view.querySelector(
-      '.learning-resource-list'
-    );
+    const list = view.querySelector('.learning-resource-list');
 
     return normalizeCategory(
       view.dataset.categoryView ||
@@ -454,10 +553,7 @@
   const getCardCategoryName = (card) => {
     if (!card) return '';
 
-    const openButton = card.querySelector(
-      '[data-category-open]'
-    );
-
+    const openButton = card.querySelector('[data-category-open]');
     const heading = card.querySelector('h3');
 
     return normalizeCategory(
@@ -468,46 +564,48 @@
     );
   };
 
-  // 11. CATEGORY INITIALIZATION
+  // 12. CATEGORY INITIALIZATION
   // -----------------------------------------------------
 
   const initializeCategories = () => {
+    if (!learningSection) return;
+
+    createAILearningCategory();
+
     categoryLists.clear();
 
+    categoryCards = learningCategories
+      ? Array.from(learningCategories.querySelectorAll('.learning-card'))
+      : [];
+
+    categoryViews = learningCategoryViews
+      ? Array.from(
+          learningCategoryViews.querySelectorAll('.learning-category-view')
+        )
+      : [];
+
+    filterButtons = Array.from(
+      learningSection.querySelectorAll('.filter-btn')
+    );
+
     categoryViews.forEach((view) => {
-      const list = view.querySelector(
-        '.learning-resource-list'
-      );
+      const list = view.querySelector('.learning-resource-list');
 
       if (!list) {
-        console.warn(
-          'SAIFNEX: Resource list missing in category view.',
-          view
-        );
-
+        console.warn('SAIFNEX: Resource list missing.', view);
         return;
       }
 
       const categoryName = getViewCategoryName(view);
 
-      if (!categoryName) {
-        console.warn(
-          'SAIFNEX: Category name missing.',
-          view
-        );
+      if (!categoryName) return;
 
-        return;
-      }
-
-      let emptyMessage = view.querySelector(
-        '.learning-empty'
-      );
+      let emptyMessage = view.querySelector('.learning-empty');
 
       if (!emptyMessage) {
         emptyMessage = document.createElement('div');
         emptyMessage.className = 'learning-empty';
-        emptyMessage.textContent =
-          'No resources available yet.';
+        emptyMessage.textContent = 'No resources available yet.';
       }
 
       if (emptyMessage.parentElement !== list) {
@@ -516,9 +614,9 @@
 
       setHidden(emptyMessage, true);
 
-      list.querySelectorAll('.learning-resource').forEach(
-        (resource) => resource.remove()
-      );
+      list.querySelectorAll('.learning-resource').forEach((resource) => {
+        resource.remove();
+      });
 
       categoryLists.set(categoryName, {
         view,
@@ -529,7 +627,7 @@
     });
   };
 
-  // 12. MOVIE SUBCATEGORY FILTER
+  // 13. MOVIE SUBCATEGORY FILTER
   // -----------------------------------------------------
 
   const createMovieSubcategoryFilter = (category) => {
@@ -543,67 +641,56 @@
     const heading = document.createElement('p');
 
     heading.className = 'movie-filter-heading';
-    heading.textContent = 'Browse Movies';
+    heading.textContent = 'Explore Movie Categories';
 
     const buttonsWrap = document.createElement('div');
 
     buttonsWrap.className = 'movie-subcategory-buttons';
 
-    const allButton = document.createElement('button');
+    const options = [
+      { name: 'All Movies', value: 'all', icon: '🎬' },
+      ...MOVIE_SUBCATEGORIES.map((item) => ({
+        name: item.name,
+        value: normalizeCategory(item.name),
+        icon: item.icon
+      }))
+    ];
 
-    allButton.type = 'button';
-    allButton.className = 'movie-subcategory-btn active';
-    allButton.textContent = 'All Movies';
-    allButton.dataset.movieSubcategory = 'all';
-    allButton.setAttribute('aria-pressed', 'true');
-
-    buttonsWrap.appendChild(allButton);
-
-    MOVIE_SUBCATEGORIES.forEach((subcategory) => {
+    options.forEach((item, index) => {
       const button = document.createElement('button');
 
       button.type = 'button';
       button.className = 'movie-subcategory-btn';
-      button.textContent = subcategory;
-      button.dataset.movieSubcategory =
-        normalizeCategory(subcategory);
 
-      button.setAttribute('aria-pressed', 'false');
+      if (index === 0) button.classList.add('active');
+
+      button.textContent = `${item.icon} ${item.name}`;
+      button.dataset.movieSubcategory = item.value;
+
+      button.setAttribute('aria-pressed', String(index === 0));
 
       buttonsWrap.appendChild(button);
     });
 
     filter.append(heading, buttonsWrap);
 
-    category.list.parentElement.insertBefore(
-      filter,
-      category.list
-    );
+    category.list.parentElement.insertBefore(filter, category.list);
 
     filter.addEventListener('click', (event) => {
-      const button = event.target.closest(
-        '[data-movie-subcategory]'
-      );
+      const button = event.target.closest('[data-movie-subcategory]');
 
       if (!button) return;
 
       selectedMovieSubcategory =
         button.dataset.movieSubcategory || 'all';
 
-      filter
-        .querySelectorAll('[data-movie-subcategory]')
-        .forEach((item) => {
-          const active =
-            item.dataset.movieSubcategory ===
-            selectedMovieSubcategory;
+      filter.querySelectorAll('[data-movie-subcategory]').forEach((item) => {
+        const active =
+          item.dataset.movieSubcategory === selectedMovieSubcategory;
 
-          item.classList.toggle('active', active);
-
-          item.setAttribute(
-            'aria-pressed',
-            String(active)
-          );
-        });
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
 
       filterLearningResources();
     });
@@ -611,75 +698,47 @@
     category.movieFilter = filter;
   };
 
-  // 13. RESOURCE ACTION BUTTONS
+  // 14. AI SUBCATEGORY FILTER
   // -----------------------------------------------------
 
-  const createResourceActions = (url, type, category) => {
-    const actions = document.createElement('div');
+  const initializeAISubcategoryFilter = () => {
+    const category = categoryLists.get('ai learning');
 
-    actions.className = 'resource-actions';
+    if (!category) return;
 
-    const openLink = document.createElement('a');
+    const filter = category.view.querySelector('.ai-subcategory-filter');
 
-    openLink.className = 'resource-link';
-    openLink.href = getDisplayUrl(url);
-    openLink.target = '_blank';
-    openLink.rel = 'noopener noreferrer';
-    openLink.textContent = getActionLabel(type, category);
+    if (!filter) return;
 
-    actions.appendChild(openLink);
+    filter.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-ai-subcategory]');
 
-    const copyButton = document.createElement('button');
+      if (!button) return;
 
-    copyButton.type = 'button';
-    copyButton.className = 'resource-copy-link';
-    copyButton.textContent = 'Copy Link';
+      selectedAISubcategory =
+        button.dataset.aiSubcategory || 'all';
 
-    copyButton.addEventListener('click', async () => {
-      try {
-        if (!navigator.clipboard) {
-          throw new Error('Clipboard unavailable');
-        }
+      filter.querySelectorAll('[data-ai-subcategory]').forEach((item) => {
+        const active =
+          item.dataset.aiSubcategory === selectedAISubcategory;
 
-        await navigator.clipboard.writeText(url);
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
 
-        copyButton.textContent = 'Copied!';
-        copyButton.dataset.type = 'success';
-
-      } catch (error) {
-        console.warn(
-          'SAIFNEX: Could not copy resource URL.',
-          error
-        );
-
-        copyButton.textContent = 'Copy failed';
-        copyButton.dataset.type = 'error';
-      }
-
-      window.setTimeout(() => {
-        copyButton.textContent = 'Copy Link';
-        delete copyButton.dataset.type;
-      }, 1800);
+      filterLearningResources();
     });
-
-    actions.appendChild(copyButton);
-
-    return actions;
   };
 
-  // 14. RESOURCE POSTER / THUMBNAIL
+  // 15. RESOURCE POSTER
   // -----------------------------------------------------
 
   const createResourcePoster = (resource, type) => {
-    const category = resource.category || '';
-
     const imageUrl =
       safeUrl(resource.image_url) ||
-      (
-        type === 'video'
-          ? getYouTubeThumbnail(resource.resource_url)
-          : null
-      );
+      (type === 'video'
+        ? getYouTubeThumbnail(resource.resource_url)
+        : null);
 
     const wrapper = document.createElement('div');
 
@@ -690,17 +749,12 @@
 
       image.className = 'resource-poster';
       image.src = imageUrl;
-      image.alt =
-        (resource.title || 'Resource') + ' poster';
-
+      image.alt = `${resource.title || 'Resource'} poster`;
       image.loading = 'lazy';
       image.decoding = 'async';
 
       image.addEventListener('error', () => {
-        wrapper.classList.add(
-          'resource-poster-unavailable'
-        );
-
+        wrapper.classList.add('resource-poster-unavailable');
         image.remove();
       }, { once: true });
 
@@ -711,26 +765,24 @@
 
       placeholder.className = 'resource-poster-placeholder';
 
-      const placeholderIcon = document.createElement('span');
+      const icon = document.createElement('span');
+      icon.className = 'resource-poster-icon';
 
-      placeholderIcon.className = 'resource-poster-icon';
-
-      placeholderIcon.textContent =
-        isMoviesCategory(category)
+      icon.textContent =
+        isMoviesCategory(resource.category)
           ? '▶'
           : type === 'pdf'
             ? 'PDF'
             : type === 'video'
-              ? 'VIDEO'
-              : 'SAIFNEX';
+              ? '▶'
+              : 'SN';
 
-      const placeholderText = document.createElement('span');
+      const label = document.createElement('span');
 
-      placeholderText.className =
-        'resource-poster-placeholder-text';
+      label.className = 'resource-poster-placeholder-text';
 
-      placeholderText.textContent =
-        isMoviesCategory(category)
+      label.textContent =
+        isMoviesCategory(resource.category)
           ? 'MOVIE'
           : type === 'pdf'
             ? 'DOCUMENT'
@@ -738,18 +790,204 @@
               ? 'VIDEO RESOURCE'
               : 'LEARNING RESOURCE';
 
-      placeholder.append(
-        placeholderIcon,
-        placeholderText
-      );
-
+      placeholder.append(icon, label);
       wrapper.appendChild(placeholder);
     }
 
     return wrapper;
   };
 
-  // 15. CREATE RESOURCE CARD
+  // 16. RESOURCE DETAIL VIEW
+  // -----------------------------------------------------
+
+  let detailOverlay = null;
+
+  const closeResourceDetails = () => {
+    if (!detailOverlay) return;
+
+    detailOverlay.remove();
+    detailOverlay = null;
+
+    document.body.classList.remove('resource-detail-open');
+  };
+
+  const createResourcePreview = (resource, type, url) => {
+    const wrapper = document.createElement('div');
+
+    wrapper.className = 'resource-detail-preview';
+
+    if (type === 'pdf') {
+      const frame = document.createElement('iframe');
+
+      frame.src = getDisplayUrl(url);
+      frame.title = resource.title || 'PDF Preview';
+      frame.loading = 'lazy';
+
+      wrapper.appendChild(frame);
+
+    } else if (type === 'video') {
+      const youtube = getYouTubeEmbedUrl(url);
+
+      if (youtube || isGoogleDriveUrl(url)) {
+        const frame = document.createElement('iframe');
+
+        frame.src = youtube || getDisplayUrl(url);
+        frame.title = resource.title || 'Video Preview';
+        frame.loading = 'lazy';
+
+        frame.setAttribute(
+          'allow',
+          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+        );
+
+        frame.setAttribute('allowfullscreen', '');
+
+        wrapper.appendChild(frame);
+
+      } else {
+        const video = document.createElement('video');
+
+        video.src = url;
+        video.controls = true;
+        video.preload = 'metadata';
+        video.playsInline = true;
+
+        wrapper.appendChild(video);
+      }
+
+    } else if (isMoviesCategory(resource.category)) {
+      const poster = safeUrl(resource.image_url);
+
+      if (poster) {
+        const image = document.createElement('img');
+
+        image.src = poster;
+        image.alt = `${resource.title || 'Movie'} poster`;
+
+        wrapper.appendChild(image);
+      }
+    }
+
+    return wrapper;
+  };
+
+  const showResourceDetails = (resource) => {
+    closeResourceDetails();
+
+    const type = getResourceType(resource);
+    const url = safeUrl(resource.resource_url);
+
+    detailOverlay = document.createElement('div');
+
+    detailOverlay.className = 'resource-detail-overlay';
+    detailOverlay.setAttribute('role', 'dialog');
+    detailOverlay.setAttribute('aria-modal', 'true');
+    detailOverlay.setAttribute(
+      'aria-label',
+      resource.title || 'Resource details'
+    );
+
+    const panel = document.createElement('div');
+
+    panel.className = 'resource-detail-panel';
+
+    const closeButton = document.createElement('button');
+
+    closeButton.type = 'button';
+    closeButton.className = 'resource-detail-close';
+    closeButton.textContent = '✕';
+    closeButton.setAttribute('aria-label', 'Close details');
+
+    closeButton.addEventListener('click', closeResourceDetails);
+
+    const content = document.createElement('div');
+
+    content.className = 'resource-detail-content';
+
+    if (url) {
+      content.appendChild(
+        createResourcePreview(resource, type, url)
+      );
+    }
+
+    const heading = document.createElement('h2');
+
+    heading.textContent = resource.title || 'Untitled Resource';
+
+    const description = document.createElement('p');
+
+    description.className = 'resource-detail-description';
+
+    description.textContent =
+      resource.description || 'Explore this useful SAIFNEX resource.';
+
+    const category = document.createElement('p');
+
+    category.className = 'resource-detail-category';
+
+    category.textContent =
+      `${resource.category || 'Learning Resource'}${
+        resource.subcategory
+          ? ' • ' + getSubcategoryDisplayName(
+              resource.subcategory,
+              resource.category
+            )
+          : ''
+      }`;
+
+    content.append(heading, category, description);
+
+    const actions = document.createElement('div');
+
+    actions.className = 'resource-detail-actions';
+
+    if (url) {
+      const openButton = document.createElement('a');
+
+      openButton.className = 'resource-link';
+      openButton.href = url;
+      openButton.target = '_blank';
+      openButton.rel = 'noopener noreferrer';
+      openButton.textContent = getActionLabel(type, resource.category);
+
+      actions.appendChild(openButton);
+
+      if (isDirectDownload(url, type)) {
+        const downloadButton = document.createElement('a');
+
+        downloadButton.className = 'resource-download-link';
+        downloadButton.href = url;
+        downloadButton.download = '';
+        downloadButton.textContent = '⬇ Download File';
+
+        actions.appendChild(downloadButton);
+      }
+    }
+
+    content.appendChild(actions);
+
+    panel.append(closeButton, content);
+    detailOverlay.appendChild(panel);
+
+    detailOverlay.addEventListener('click', (event) => {
+      if (event.target === detailOverlay) {
+        closeResourceDetails();
+      }
+    });
+
+    document.body.appendChild(detailOverlay);
+    document.body.classList.add('resource-detail-open');
+
+    closeButton.focus();
+  };
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && detailOverlay) {
+      closeResourceDetails();
+    }
+  });
+
+  // 17. RESOURCE CARD
   // -----------------------------------------------------
 
   const createResourceCard = (resource) => {
@@ -760,18 +998,13 @@
     const type = getResourceType(resource);
     const category = resource.category || '';
 
-    article.dataset.resourceCategory =
-      normalizeCategory(category);
+    article.dataset.resourceCategory = normalizeCategory(category);
 
     article.dataset.resourceSubcategory =
       normalizeCategory(resource.subcategory || '');
 
-    // Poster / Thumbnail
-    article.appendChild(
-      createResourcePoster(resource, type)
-    );
+    article.appendChild(createResourcePoster(resource, type));
 
-    // Card Content
     const content = document.createElement('div');
 
     content.className = 'resource-card-content';
@@ -779,16 +1012,14 @@
     const title = document.createElement('h4');
 
     title.className = 'resource-title';
-    title.textContent =
-      resource.title || 'Untitled Resource';
+    title.textContent = resource.title || 'Untitled Resource';
 
     const description = document.createElement('p');
 
     description.className = 'resource-description';
 
     description.textContent =
-      resource.description ||
-      'Explore this useful resource.';
+      resource.description || 'Explore this useful resource.';
 
     const meta = document.createElement('div');
 
@@ -797,28 +1028,22 @@
     const typeLabel = document.createElement('span');
 
     typeLabel.className = 'resource-type';
-    typeLabel.textContent =
-      getTypeLabel(type, category);
+    typeLabel.textContent = getTypeLabel(type, category);
 
     meta.appendChild(typeLabel);
 
-    if (
-      isMoviesCategory(category) &&
-      resource.subcategory
-    ) {
+    if (resource.subcategory) {
       const subcategory = document.createElement('span');
 
       subcategory.className = 'resource-subcategory';
-      subcategory.textContent = resource.subcategory;
+
+      subcategory.textContent =
+        getSubcategoryDisplayName(resource.subcategory, category);
 
       meta.appendChild(subcategory);
     }
 
-    content.append(
-      title,
-      description,
-      meta
-    );
+    content.append(title, description, meta);
 
     article.appendChild(content);
 
@@ -828,100 +1053,56 @@
       const error = document.createElement('p');
 
       error.className = 'resource-error';
-
-      error.textContent =
-        'This resource does not have a valid URL.';
+      error.textContent = 'This resource does not have a valid URL.';
 
       article.appendChild(error);
 
       return article;
     }
 
-    const driveUrl = isGoogleDriveUrl(url);
-    const youtubeUrl = isYouTubeUrl(url);
+    const actions = document.createElement('div');
 
-    // PDF PREVIEW
-    if (type === 'pdf') {
-      const preview = document.createElement('iframe');
+    actions.className = 'resource-actions';
 
-      preview.className = 'learning-resource-pdf';
-      preview.src = getDisplayUrl(url);
+    const detailsButton = document.createElement('button');
 
-      preview.title =
-        resource.title || 'PDF Preview';
+    detailsButton.type = 'button';
+    detailsButton.className = 'resource-details-button';
+    detailsButton.textContent = 'View Details';
 
-      preview.loading = 'lazy';
+    detailsButton.addEventListener('click', () => {
+      showResourceDetails(resource);
+    });
 
-      preview.setAttribute(
-        'referrerpolicy',
-        'strict-origin-when-cross-origin'
-      );
+    actions.appendChild(detailsButton);
 
-      preview.setAttribute('allow', 'autoplay');
+    const openLink = document.createElement('a');
 
-      article.appendChild(preview);
+    openLink.className = 'resource-link';
+    openLink.href = url;
+    openLink.target = '_blank';
+    openLink.rel = 'noopener noreferrer';
+    openLink.textContent = getActionLabel(type, category);
+
+    actions.appendChild(openLink);
+
+    if (isDirectDownload(url, type)) {
+      const downloadLink = document.createElement('a');
+
+      downloadLink.className = 'resource-download-link';
+      downloadLink.href = url;
+      downloadLink.download = '';
+      downloadLink.textContent = '⬇ Download';
+
+      actions.appendChild(downloadLink);
     }
 
-    // VIDEO PREVIEW
-    else if (type === 'video') {
-      const youtubeEmbed = youtubeUrl
-        ? getYouTubeEmbedUrl(url)
-        : null;
-
-      if (youtubeEmbed || driveUrl) {
-        const preview = document.createElement('iframe');
-
-        preview.className =
-          'learning-resource-video-frame';
-
-        preview.src = youtubeEmbed || getDisplayUrl(url);
-
-        preview.title =
-          resource.title || 'Video Player';
-
-        preview.loading = 'lazy';
-
-        preview.setAttribute(
-          'allow',
-          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
-        );
-
-        preview.setAttribute(
-          'allowfullscreen',
-          ''
-        );
-
-        preview.setAttribute(
-          'referrerpolicy',
-          'strict-origin-when-cross-origin'
-        );
-
-        article.appendChild(preview);
-
-      } else {
-        const video = document.createElement('video');
-
-        video.className =
-          'learning-resource-video';
-
-        video.controls = true;
-        video.preload = 'metadata';
-        video.playsInline = true;
-        video.src = url;
-
-        article.appendChild(video);
-      }
-    }
-
-    // RESOURCE ACTIONS
-    article.appendChild(
-      createResourceActions(url, type, category)
-    );
+    article.appendChild(actions);
 
     return article;
   };
 
-  // 16. FILTER BUTTON STATE
+  // 18. FILTER BUTTON STATE
   // -----------------------------------------------------
 
   const updateFilterButtons = (activeCategory) => {
@@ -930,19 +1111,15 @@
         button.dataset.categoryFilter || 'all'
       );
 
-      const active =
-        buttonCategory === activeCategory;
+      const active = buttonCategory === activeCategory;
 
       button.classList.toggle('active', active);
 
-      button.setAttribute(
-        'aria-pressed',
-        String(active)
-      );
+      button.setAttribute('aria-pressed', String(active));
     });
   };
 
-  // 17. SEARCH AND RESOURCE FILTERING
+  // 19. SEARCH AND RESOURCE FILTERING
   // -----------------------------------------------------
 
   const filterLearningResources = () => {
@@ -967,20 +1144,41 @@
           !searchText ||
           normalizeText(resource.textContent).includes(searchText);
 
-        const matchesMovieSubcategory =
-          !isMoviesCategory(categoryName) ||
-          selectedMovieSubcategory === 'all' ||
-          resource.dataset.resourceSubcategory ===
-            selectedMovieSubcategory;
+        let matchesSubcategory = true;
 
-        const isVisible =
-          matchesSearch && matchesMovieSubcategory;
+        if (isMoviesCategory(categoryName)) {
+          if (selectedMovieSubcategory !== 'all') {
+            const selectedMovie = MOVIE_SUBCATEGORIES.find(
+              (movie) =>
+                normalizeCategory(movie.name) ===
+                selectedMovieSubcategory
+            );
 
-        setHidden(resource, !isVisible);
-
-        if (isVisible) {
-          matchingResources++;
+            matchesSubcategory = Boolean(
+              selectedMovie &&
+              selectedMovie.aliases.some(
+                (alias) =>
+                  normalizeCategory(alias) ===
+                  resource.dataset.resourceSubcategory
+              )
+            );
+          }
         }
+
+        if (
+          isAILearningCategory(categoryName) &&
+          selectedAISubcategory !== 'all'
+        ) {
+          matchesSubcategory =
+            resource.dataset.resourceSubcategory ===
+            selectedAISubcategory;
+        }
+
+        const visible = matchesSearch && matchesSubcategory;
+
+        setHidden(resource, !visible);
+
+        if (visible) matchingResources++;
       });
 
       const isSelected =
@@ -1018,7 +1216,6 @@
     // CATEGORY CARD VISIBILITY
     categoryCards.forEach((card) => {
       const categoryName = getCardCategoryName(card);
-
       const category = categoryLists.get(categoryName);
 
       if (!category) {
@@ -1053,7 +1250,7 @@
       setHidden(card, !showCard);
     });
 
-    // OVERVIEW SEARCH RESULTS
+    // SEARCH OVERVIEW
     if (searchText && selectedCategory === 'all') {
       setHidden(learningCategories, true);
       setHidden(learningCategoryViews, false);
@@ -1061,7 +1258,6 @@
 
       categoryViews.forEach((view) => {
         const categoryName = getViewCategoryName(view);
-
         const category = categoryLists.get(categoryName);
 
         if (!category) {
@@ -1082,21 +1278,14 @@
       setHidden(backWrap, true);
     }
 
-    // STATUS MESSAGE
     if (searchText) {
-      if (visibleResources === 0) {
-        setStatus(
-          learningStatus,
-          'No matching resources found.',
-          'info'
-        );
-      } else {
-        setStatus(
-          learningStatus,
-          `${visibleResources} matching resource(s) found in ${matchingCategories} categor(ies).`,
-          'info'
-        );
-      }
+      setStatus(
+        learningStatus,
+        visibleResources
+          ? `${visibleResources} matching resource(s) found in ${matchingCategories} categor(ies).`
+          : 'No matching resources found.',
+        'info'
+      );
 
     } else {
       setStatus(
@@ -1107,7 +1296,7 @@
     }
   };
 
-  // 18. SHOW INDEPENDENT CATEGORY VIEW
+  // 20. SHOW CATEGORY VIEW
   // -----------------------------------------------------
 
   const showCategoryView = (categoryName) => {
@@ -1127,9 +1316,8 @@
 
     selectedCategory = normalized;
 
-    if (isMoviesCategory(normalized)) {
-      selectedMovieSubcategory = 'all';
-    }
+    selectedMovieSubcategory = 'all';
+    selectedAISubcategory = 'all';
 
     enterCategoryMode();
 
@@ -1137,28 +1325,20 @@
     setHidden(learningCategoryViews, false);
 
     categoryViews.forEach((view) => {
-      const viewName = getViewCategoryName(view);
-
-      setHidden(view, viewName !== normalized);
+      setHidden(view, getViewCategoryName(view) !== normalized);
     });
 
     setHidden(backWrap, false);
 
     updateFilterButtons(normalized);
 
-    if (
-      isMoviesCategory(normalized) &&
-      category.movieFilter
-    ) {
+    if (isMoviesCategory(normalized) && category.movieFilter) {
       const allButton = category.movieFilter.querySelector(
         '[data-movie-subcategory="all"]'
       );
 
-      if (allButton) {
-        allButton.click();
-      } else {
-        filterLearningResources();
-      }
+      if (allButton) allButton.click();
+      else filterLearningResources();
 
     } else {
       filterLearningResources();
@@ -1167,7 +1347,7 @@
     scrollToLearningSection();
   };
 
-  // 19. SHOW CATEGORY OVERVIEW
+  // 21. SHOW CATEGORY OVERVIEW
   // -----------------------------------------------------
 
   const showCategoryOverview = () => {
@@ -1175,6 +1355,7 @@
 
     selectedCategory = 'all';
     selectedMovieSubcategory = 'all';
+    selectedAISubcategory = 'all';
 
     setHidden(learningCategories, false);
     setHidden(learningCategoryViews, true);
@@ -1189,7 +1370,7 @@
     filterLearningResources();
   };
 
-  // 20. CATEGORY FILTER BUTTON EVENTS
+  // 22. CATEGORY EVENTS
   // -----------------------------------------------------
 
   if (learningSection) {
@@ -1200,9 +1381,7 @@
         );
 
         if (categoryName === 'all') {
-          if (learningSearch) {
-            learningSearch.value = '';
-          }
+          if (learningSearch) learningSearch.value = '';
 
           showCategoryOverview();
           return;
@@ -1212,36 +1391,28 @@
       });
     });
 
-    // CATEGORY CARD OPEN BUTTONS
     learningSection
       .querySelectorAll('[data-category-open]')
       .forEach((button) => {
         button.addEventListener('click', () => {
-          const categoryName = normalizeCategory(
-            button.dataset.categoryOpen
-          );
-
-          showCategoryView(categoryName);
+          showCategoryView(button.dataset.categoryOpen);
         });
       });
   }
 
-  // 21. BACK TO ALL CATEGORIES
+  // 23. BACK BUTTON
   // -----------------------------------------------------
 
   if (learningBackButton) {
     learningBackButton.addEventListener('click', () => {
-      if (learningSearch) {
-        learningSearch.value = '';
-      }
+      if (learningSearch) learningSearch.value = '';
 
       showCategoryOverview();
-
       scrollToLearningSection();
     });
   }
 
-  // 22. SEARCH EVENTS
+  // 24. SEARCH EVENTS
   // -----------------------------------------------------
 
   if (learningSearch) {
@@ -1256,7 +1427,7 @@
     );
   }
 
-  // 23. LOAD RESOURCES FROM SUPABASE
+  // 25. LOAD RESOURCES FROM SUPABASE
   // -----------------------------------------------------
 
   const loadLearningResources = async () => {
@@ -1265,7 +1436,7 @@
     if (!supabaseClient) {
       setStatus(
         learningStatus,
-        'Supabase configuration is incomplete. Please check the Publishable Key.',
+        'Supabase configuration is incomplete. Check the Publishable Key.',
         'error'
       );
 
@@ -1284,37 +1455,34 @@
         .select(RESOURCE_COLUMNS)
         .order('created_at', { ascending: false });
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
       (data || []).forEach((resource) => {
-        const categoryName = normalizeCategory(
-          resource.category
-        );
+        const categoryName = normalizeCategory(resource.category);
 
         const category = categoryLists.get(categoryName);
 
         if (!category) {
           console.warn(
-            'SAIFNEX: Category not found:',
+            'SAIFNEX: Category view not found for resource:',
             resource.category
           );
 
           return;
         }
 
-        const resourceCard = createResourceCard(resource);
-
-        category.list.appendChild(resourceCard);
+        category.list.appendChild(
+          createResourceCard(resource)
+        );
       });
 
-      // Add movie filters only if Movies category exists.
       const moviesCategory = categoryLists.get('movies');
 
       if (moviesCategory) {
         createMovieSubcategoryFilter(moviesCategory);
       }
+
+      initializeAISubcategoryFilter();
 
       filterLearningResources();
 
@@ -1327,10 +1495,7 @@
       }
 
     } catch (error) {
-      console.error(
-        'SAIFNEX Learning Hub Error:',
-        error
-      );
+      console.error('SAIFNEX Learning Hub Error:', error);
 
       setStatus(
         learningStatus,
@@ -1340,22 +1505,19 @@
     }
   };
 
-  // 24. START LEARNING HUB
+  // 26. START LEARNING HUB
   // -----------------------------------------------------
 
   if (learningSection) {
     initializeCategories();
-
     showCategoryOverview();
-
     loadLearningResources();
   }
 
-  // 25. CONTACT FORM
+  // 27. CONTACT FORM
   // -----------------------------------------------------
 
-  const contactForm =
-    document.getElementById('contactForm');
+  const contactForm = document.getElementById('contactForm');
 
   if (contactForm) {
     const submitButton =
@@ -1370,121 +1532,100 @@
 
     let isSubmitting = false;
 
-    contactForm.addEventListener(
-      'submit',
-      async (event) => {
-        event.preventDefault();
+    contactForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
 
-        if (isSubmitting) return;
+      if (isSubmitting) return;
 
-        if (!contactForm.reportValidity()) {
-          return;
-        }
+      if (!contactForm.reportValidity()) return;
 
-        if (!supabaseClient) {
-          setStatus(
-            contactStatus,
-            'Contact form is not configured yet.',
-            'error'
-          );
+      if (!supabaseClient) {
+        setStatus(
+          contactStatus,
+          'Contact form is not configured yet.',
+          'error'
+        );
 
-          return;
-        }
+        return;
+      }
 
-        const formData = new FormData(contactForm);
+      const formData = new FormData(contactForm);
 
-        const messageData = {
-          full_name: String(
-            formData.get('full_name') || ''
-          ).trim(),
+      const messageData = {
+        full_name: String(formData.get('full_name') || '').trim(),
+        email: String(formData.get('email') || '').trim(),
+        subject: String(formData.get('subject') || '').trim(),
+        message: String(formData.get('message') || '').trim()
+      };
 
-          email: String(
-            formData.get('email') || ''
-          ).trim(),
+      if (
+        !messageData.full_name ||
+        !messageData.email ||
+        !messageData.subject ||
+        !messageData.message
+      ) {
+        setStatus(
+          contactStatus,
+          'Please complete all required fields.',
+          'error'
+        );
 
-          subject: String(
-            formData.get('subject') || ''
-          ).trim(),
+        return;
+      }
 
-          message: String(
-            formData.get('message') || ''
-          ).trim()
-        };
+      isSubmitting = true;
 
-        if (
-          !messageData.full_name ||
-          !messageData.email ||
-          !messageData.subject ||
-          !messageData.message
-        ) {
-          setStatus(
-            contactStatus,
-            'Please complete all required fields.',
-            'error'
-          );
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = 'Sending...';
+      }
 
-          return;
-        }
+      setStatus(
+        contactStatus,
+        'Sending your message...',
+        'info'
+      );
 
-        isSubmitting = true;
+      try {
+        const { error } = await supabaseClient
+          .from('contacts')
+          .insert([messageData]);
 
-        if (submitButton) {
-          submitButton.disabled = true;
-          submitButton.textContent = 'Sending...';
-        }
+        if (error) throw error;
+
+        contactForm.reset();
 
         setStatus(
           contactStatus,
-          'Sending your message...',
-          'info'
+          'Your message has been sent successfully!',
+          'success'
         );
 
-        try {
-          const { error } = await supabaseClient
-            .from('contacts')
-            .insert([messageData]);
+      } catch (error) {
+        console.error('SAIFNEX Contact Error:', error);
 
-          if (error) {
-            throw error;
-          }
+        setStatus(
+          contactStatus,
+          'Message could not be sent. Please try again.',
+          'error'
+        );
 
-          contactForm.reset();
+      } finally {
+        isSubmitting = false;
 
-          setStatus(
-            contactStatus,
-            'Your message has been sent successfully!',
-            'success'
-          );
-
-        } catch (error) {
-          console.error(
-            'SAIFNEX Contact Error:',
-            error
-          );
-
-          setStatus(
-            contactStatus,
-            'Message could not be sent. Please try again.',
-            'error'
-          );
-
-        } finally {
-          isSubmitting = false;
-
-          if (submitButton) {
-            submitButton.disabled = false;
-            submitButton.textContent = originalButtonText;
-          }
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.textContent = originalButtonText;
         }
       }
-    );
+    });
   }
 
-  // 26. SAIFNEX INITIALIZATION COMPLETE
+  // 28. INITIALIZATION COMPLETE
   // -----------------------------------------------------
 
   console.info(
-    'SAIFNEX website script initialized successfully.'
+    'SAIFNEX updated website script initialized successfully.'
   );
 
 })();
