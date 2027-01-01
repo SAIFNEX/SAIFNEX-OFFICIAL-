@@ -4,8 +4,8 @@
 (() => {
   // =====================================================
   // SAIFNEX — PROFESSIONAL ADMIN PANEL
-  // Secure Authentication | Resources | Posters | Messages
-  // Movies | AI Learning | Responsive Admin Management
+  // Authentication | Resources | Posters | Messages
+  // Movies | AI Learning | Responsive Management
   // =====================================================
 
   const SUPABASE_URL =
@@ -35,8 +35,6 @@
     'AI Learning'
   ];
 
-  // New movie categories + old database values.
-  // Existing resources are not renamed or deleted.
   const MOVIE_SUBCATEGORIES = [
     'Hollywood Movies',
     'Bollywood Movies',
@@ -47,7 +45,7 @@
     'Asian Movies',
     'Animated Movies',
 
-    // Legacy values retained for compatibility.
+    // Legacy compatibility
     'Hollywood',
     'Bollywood'
   ];
@@ -67,7 +65,7 @@
     'id, created_at, title, category, subcategory, description, resource_url, resource_type, image_url';
 
   // =====================================================
-  // INITIALIZATION
+  // SUPABASE INITIALIZATION
   // =====================================================
 
   if (!window.supabase) {
@@ -128,6 +126,7 @@
   let supportsReadStatus = true;
   let loadingMessages = false;
   let loadingResources = false;
+  let savingResource = false;
 
   let editingResourceId = null;
   let editingResourceImage = '';
@@ -144,6 +143,10 @@
 
     element.textContent = message || '';
     element.dataset.type = type;
+
+    if (element === el.posterUploadProgress) {
+      element.hidden = !message;
+    }
   }
 
   function setLoading(button, loading, normalText) {
@@ -226,7 +229,7 @@
   }
 
   // =====================================================
-  // LEGACY MEDIA UPLOAD
+  // LEGACY MEDIA UPLOAD COMPATIBILITY
   // =====================================================
 
   function configureLegacyUpload() {
@@ -261,38 +264,37 @@
 
     group.hidden = !needsSubcategory;
 
-    if (el.resourceSubcategory) {
-      el.resourceSubcategory.required = needsSubcategory;
+    if (!el.resourceSubcategory) return;
 
-      // Show only the relevant option group.
-      const optionGroups =
-        el.resourceSubcategory.querySelectorAll('optgroup');
+    el.resourceSubcategory.required = needsSubcategory;
 
-      optionGroups.forEach(optionGroup => {
-        const label = (
-          optionGroup.label || ''
-        ).toLowerCase();
+    const optionGroups =
+      el.resourceSubcategory.querySelectorAll('optgroup');
 
-        if (label.includes('movies')) {
-          optionGroup.hidden = !isMovie;
-        } else if (label.includes('ai learning')) {
-          optionGroup.hidden = !isAI;
-        }
-      });
+    optionGroups.forEach(optionGroup => {
+      const label = (
+        optionGroup.label || ''
+      ).toLowerCase();
 
-      const selectedValue =
-        el.resourceSubcategory.value;
-
-      const validForCurrentCategory =
-        isMovie
-          ? MOVIE_SUBCATEGORIES.includes(selectedValue)
-          : isAI
-            ? AI_SUBCATEGORIES.includes(selectedValue)
-            : false;
-
-      if (!validForCurrentCategory) {
-        el.resourceSubcategory.value = '';
+      if (label.includes('movies')) {
+        optionGroup.hidden = !isMovie;
+      } else if (label.includes('ai learning')) {
+        optionGroup.hidden = !isAI;
       }
+    });
+
+    const selectedValue =
+      el.resourceSubcategory.value;
+
+    const validForCurrentCategory =
+      isMovie
+        ? MOVIE_SUBCATEGORIES.includes(selectedValue)
+        : isAI
+          ? AI_SUBCATEGORIES.includes(selectedValue)
+          : false;
+
+    if (!validForCurrentCategory) {
+      el.resourceSubcategory.value = '';
     }
   }
 
@@ -341,6 +343,17 @@
 
     el.posterPreview.onerror = () => {
       el.posterPreviewContainer.hidden = true;
+
+      if (
+        typeof source === 'string' &&
+        source.startsWith('blob:')
+      ) {
+        setStatus(
+          el.posterUploadStatus,
+          'Could not display the selected image preview.',
+          'warning'
+        );
+      }
     };
 
     el.posterPreview.src = source;
@@ -372,13 +385,13 @@
   // =====================================================
 
   function handlePosterUrlInput() {
-    // A selected gallery file takes priority.
     if (selectedPosterFile) return;
 
     const value = normalizeText(el.imageUrl?.value);
 
     if (!value) {
       clearPosterPreview();
+      setStatus(el.posterUploadStatus, '');
       return;
     }
 
@@ -398,7 +411,7 @@
 
     setStatus(
       el.posterUploadStatus,
-      'Image URL added. Preview is being loaded.',
+      'Image URL added. Preview is loading.',
       'info'
     );
   }
@@ -592,120 +605,143 @@
   // =====================================================
 
   async function uploadPoster() {
-    // Priority 1: New image selected from phone gallery.
-    if (selectedPosterFile) {
-      setStatus(
-        el.posterUploadStatus,
-        'Compressing poster...',
-        'info'
-      );
-
-      setStatus(
-        el.posterUploadProgress,
-        'Preparing image...',
-        'info'
-      );
-
-      const compressed = await compressPoster(
-        selectedPosterFile
-      );
-
-      const fileName =
-        'poster-' +
-        Date.now() +
-        '-' +
-        Math.random().toString(36).slice(2, 9) +
-        '.' +
-        compressed.extension;
-
-      const storagePath = `posters/${fileName}`;
-
-      setStatus(
-        el.posterUploadProgress,
-        'Uploading poster...',
-        'info'
-      );
-
-      const { error: uploadError } = await db.storage
-        .from(STORAGE_BUCKET)
-        .upload(storagePath, compressed.blob, {
-          contentType: compressed.contentType,
-          cacheControl: '3600',
-          upsert: false
-        });
-
-      if (uploadError) {
-        throw new Error(
-          'Poster upload failed: ' + uploadError.message
+    try {
+      // Priority 1: Gallery upload.
+      if (selectedPosterFile) {
+        setStatus(
+          el.posterUploadStatus,
+          'Compressing poster...',
+          'info'
         );
+
+        setStatus(
+          el.posterUploadProgress,
+          'Preparing image...',
+          'info'
+        );
+
+        const compressed = await compressPoster(
+          selectedPosterFile
+        );
+
+        const fileName =
+          'poster-' +
+          Date.now() +
+          '-' +
+          Math.random().toString(36).slice(2, 9) +
+          '.' +
+          compressed.extension;
+
+        const storagePath = `posters/${fileName}`;
+
+        setStatus(
+          el.posterUploadProgress,
+          'Uploading poster to SAIFNEX storage...',
+          'info'
+        );
+
+        const { error: uploadError } = await db.storage
+          .from(STORAGE_BUCKET)
+          .upload(storagePath, compressed.blob, {
+            contentType: compressed.contentType,
+            cacheControl: '3600',
+            upsert: false
+          });
+
+        if (uploadError) {
+          throw new Error(
+            'Poster upload failed: ' + uploadError.message
+          );
+        }
+
+        const { data } = db.storage
+          .from(STORAGE_BUCKET)
+          .getPublicUrl(storagePath);
+
+        if (
+          !data?.publicUrl ||
+          !isValidUrl(data.publicUrl)
+        ) {
+          throw new Error(
+            'Poster uploaded, but its public URL could not be generated.'
+          );
+        }
+
+        if (el.imageUrl) {
+          el.imageUrl.value = data.publicUrl;
+        }
+
+        clearPosterPreview();
+        showPosterPreview(data.publicUrl);
+
+        editingResourceImage = data.publicUrl;
+
+        setStatus(
+          el.posterUploadStatus,
+          `Poster uploaded successfully (${Math.round(
+            compressed.blob.size / 1024
+          )} KB).`,
+          'success'
+        );
+
+        setStatus(
+          el.posterUploadProgress,
+          'Upload complete.',
+          'success'
+        );
+
+        return data.publicUrl;
       }
 
-      const { data } = db.storage
-        .from(STORAGE_BUCKET)
-        .getPublicUrl(storagePath);
+      // Priority 2: Supplied image URL.
+      const suppliedUrl = normalizeText(
+        el.imageUrl?.value
+      );
 
+      if (suppliedUrl) {
+        if (!isValidUrl(suppliedUrl)) {
+          throw new Error(
+            'Please enter a valid poster image URL starting with http or https.'
+          );
+        }
+
+        editingResourceImage = suppliedUrl;
+
+        setStatus(
+          el.posterUploadProgress,
+          'Using supplied poster URL.',
+          'info'
+        );
+
+        return suppliedUrl;
+      }
+
+      // Priority 3: Preserve existing poster during editing.
       if (
-        !data?.publicUrl ||
-        !isValidUrl(data.publicUrl)
+        editingResourceImage &&
+        isValidUrl(editingResourceImage)
       ) {
-        throw new Error(
-          'Poster uploaded, but its public URL could not be generated.'
-        );
+        return editingResourceImage;
       }
 
-      if (el.imageUrl) {
-        el.imageUrl.value = data.publicUrl;
-      }
+      // Poster is optional.
+      return null;
 
-      clearPosterPreview();
-      showPosterPreview(data.publicUrl);
-
-      editingResourceImage = data.publicUrl;
-
+    } catch (error) {
       setStatus(
         el.posterUploadStatus,
-        `Poster uploaded successfully (${Math.round(
-          compressed.blob.size / 1024
-        )} KB).`,
-        'success'
+        errorMessage(error, 'Poster upload failed.'),
+        'error'
       );
 
       setStatus(
         el.posterUploadProgress,
-        'Upload complete.',
-        'success'
+        'Poster upload failed.',
+        'error'
       );
 
-      return data.publicUrl;
+      throw error;
     }
-
-    // Priority 2: A manually supplied image URL.
-    const suppliedUrl = normalizeText(
-      el.imageUrl?.value
-    );
-
-    if (suppliedUrl) {
-      if (!isValidUrl(suppliedUrl)) {
-        throw new Error(
-          'Please enter a valid poster image URL starting with http or https.'
-        );
-      }
-
-      editingResourceImage = suppliedUrl;
-
-      return suppliedUrl;
-    }
-
-    // Priority 3: Keep the existing poster while editing.
-    if (
-      editingResourceImage &&
-      isValidUrl(editingResourceImage)
-    ) {
-      return editingResourceImage;
-    }
-
-    // No poster is required for a new resource.
-    return null;
   }
 
   // =====================================================
@@ -757,20 +793,21 @@
 
       selectedPosterFile = file;
 
+      clearPosterPreview();
+
       const previewUrl = URL.createObjectURL(file);
 
       showPosterPreview(previewUrl);
 
       setStatus(
         el.posterUploadStatus,
-        'Gallery image selected. It will be uploaded instead of the URL image.',
+        'Gallery image selected. It will replace the URL image.',
         'info'
       );
 
       setStatus(
         el.posterUploadProgress,
-        '',
-        'info'
+        ''
       );
     });
   }
@@ -1066,10 +1103,18 @@
   async function handleResourceSubmit(event) {
     event.preventDefault();
 
-    if (!(await requireAdmin())) return;
+    if (savingResource) return;
+
+    savingResource = true;
+
+    const allowed = await requireAdmin();
+
+    if (!allowed) {
+      savingResource = false;
+      return;
+    }
 
     const submitButton = $('resourceSubmit');
-
     const wasEditing = Boolean(editingResourceId);
 
     setLoading(
@@ -1139,6 +1184,8 @@
       );
 
     } finally {
+      savingResource = false;
+
       setLoading(
         submitButton,
         false,
@@ -1538,15 +1585,12 @@
 
       currentMessages = data || [];
 
-      if (
-        currentMessages.length > 0 &&
-        !Object.prototype.hasOwnProperty.call(
+      supportsReadStatus =
+        currentMessages.length === 0 ||
+        Object.prototype.hasOwnProperty.call(
           currentMessages[0],
           'is_read'
-        )
-      ) {
-        supportsReadStatus = false;
-      }
+        );
 
       updateMessageStats();
       renderMessages();
