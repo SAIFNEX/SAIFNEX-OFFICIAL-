@@ -1,8 +1,9 @@
+
 /* =========================================================
    SAIFNEX — PROFESSIONAL ADMIN DASHBOARD
-   Theme: Dark Navy | Electric Blue | Cyan | Silver
-   Responsive | Poster Preview | Resource Management
-   Message Management | Accessible UI
+   Dark Navy | Electric Blue | Cyan | Silver
+   AI Learning | Movies | Poster Management
+   Responsive | Accessible | Cinematic UI
 ========================================================= */
 
 /* 1. ROOT VARIABLES */
@@ -17,6 +18,8 @@
   --admin-blue: #087dff;
   --admin-blue-light: #2695ff;
   --admin-cyan: #22c7ff;
+  --admin-purple: #a855f7;
+  --admin-pink: #ec4899;
   --admin-silver: #dce7f5;
 
   --admin-text: #f1f6ff;
@@ -30,9 +33,7 @@
   --admin-radius: 16px;
   --admin-radius-small: 10px;
 
-  --admin-shadow:
-    0 12px 35px rgba(0, 0, 0, 0.3);
-
+  --admin-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
   --admin-transition: 0.25s ease;
 }
 
@@ -54,20 +55,21 @@ body.admin-page {
   background:
     radial-gradient(
       circle at 10% 0%,
-      rgba(8, 125, 255, 0.13),
+      rgba(8, 125, 255, 0.15),
       transparent 35%
     ),
     radial-gradient(
       circle at 90% 15%,
-      rgba(34, 199, 255, 0.08),
+      rgba(34, 199, 255, 0.09),
       transparent 30%
     ),
+    radial-gradient(
+      circle at 50% 100%,
+      rgba(168, 85, 247, 0.07),
+      transparent 40%
+    ),
     var(--admin-bg);
-  font-family:
-    Inter,
-    "Segoe UI",
-    Arial,
-    sans-serif;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
   line-height: 1.6;
   overflow-x: hidden;
 }
@@ -135,12 +137,28 @@ body.admin-page {
   background:
     linear-gradient(
       135deg,
-      rgba(8, 125, 255, 0.13),
+      rgba(8, 125, 255, 0.15),
       rgba(13, 23, 40, 0.96)
     );
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius);
   box-shadow: var(--admin-shadow);
+  overflow: hidden;
+}
+
+.admin-header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 15%;
+  width: 70%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--admin-cyan),
+    transparent
+  );
 }
 
 .admin-header h1,
@@ -316,7 +334,8 @@ body.admin-page {
   outline: none;
   transition:
     border-color var(--admin-transition),
-    box-shadow var(--admin-transition);
+    box-shadow var(--admin-transition),
+    background var(--admin-transition);
 }
 
 .admin-page input::placeholder,
@@ -328,6 +347,7 @@ body.admin-page {
 .admin-page select:focus,
 .admin-page textarea:focus {
   border-color: var(--admin-blue);
+  background: #09182e;
   box-shadow: 0 0 0 3px rgba(8, 125, 255, 0.15);
 }
 
@@ -377,7 +397,30 @@ body.admin-page {
 }
 
 #resourceImageUrl {
+  width: 100%;
   overflow-wrap: anywhere;
+}
+
+/* AI Learning and Movies subcategory styling */
+
+#movieSubcategoryGroup select {
+  border-color: rgba(34, 199, 255, 0.28);
+}
+
+#movieSubcategoryGroup select:focus {
+  border-color: var(--admin-cyan);
+  box-shadow: 0 0 0 3px rgba(34, 199, 255, 0.12);
+}
+
+/* Resource URL and poster URL hints */
+
+#resourceUrl,
+#resourceImageUrl {
+  word-break: break-word;
+}
+
+#resourceImageUrl::placeholder {
+  color: #71839b;
 }
 
 /* 10. POSTER PREVIEW */
@@ -391,6 +434,7 @@ body.admin-page {
   background: rgba(3, 7, 16, 0.75);
   border: 1px solid var(--admin-border);
   border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
 }
 
 #posterPreview {
@@ -443,12 +487,11 @@ body.admin-page {
   padding: 11px 19px;
   color: white;
   font-weight: 750;
-  background:
-    linear-gradient(
-      135deg,
-      var(--admin-blue),
-      #0756d5
-    );
+  background: linear-gradient(
+    135deg,
+    var(--admin-blue),
+    #0756d5
+  );
   border: 1px solid rgba(80, 170, 255, 0.35);
   border-radius: 10px;
   box-shadow: 0 5px 16px rgba(8, 125, 255, 0.18);
@@ -459,12 +502,11 @@ body.admin-page {
 #adminLoginButton:hover,
 #refreshMessages:hover {
   transform: translateY(-2px);
-  background:
-    linear-gradient(
-      135deg,
-      #2695ff,
-      #087dff
-    );
+  background: linear-gradient(
+    135deg,
+    #2695ff,
+    #087dff
+  );
   box-shadow: 0 8px 22px rgba(8, 125, 255, 0.3);
 }
 
@@ -502,12 +544,11 @@ body.admin-page {
   min-width: 0;
   padding: 17px;
   overflow: hidden;
-  background:
-    linear-gradient(
-      145deg,
-      rgba(13, 29, 50, 0.98),
-      rgba(7, 17, 32, 0.98)
-    );
+  background: linear-gradient(
+    145deg,
+    rgba(13, 29, 50, 0.98),
+    rgba(7, 17, 32, 0.98)
+  );
   border: 1px solid var(--admin-border);
   border-radius: 14px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
@@ -618,12 +659,11 @@ body.admin-page {
   min-width: 0;
   padding: 17px;
   overflow: hidden;
-  background:
-    linear-gradient(
-      145deg,
-      rgba(13, 29, 50, 0.98),
-      rgba(7, 17, 32, 0.98)
-    );
+  background: linear-gradient(
+    145deg,
+    rgba(13, 29, 50, 0.98),
+    rgba(7, 17, 32, 0.98)
+  );
   border: 1px solid var(--admin-border);
   border-radius: 14px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
