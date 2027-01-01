@@ -5,6 +5,7 @@
   // =====================================================
   // SAIFNEX — PROFESSIONAL ADMIN PANEL
   // Secure Authentication | Resources | Posters | Messages
+  // Movies | AI Learning | Responsive Admin Management
   // =====================================================
 
   const SUPABASE_URL =
@@ -20,20 +21,40 @@
   const MAX_POSTER_SIZE = 100 * 1024;
   const MAX_ORIGINAL_IMAGE_SIZE = 15 * 1024 * 1024;
 
+  // =====================================================
+  // CATEGORIES
+  // =====================================================
+
   const CATEGORIES = [
     'Notes & PDFs',
     'Learning',
     'Video Editing',
     'Movies',
     'Technology & Tools',
-    'Tips & Resources'
+    'Tips & Resources',
+    'AI Learning'
   ];
 
+  // New movie categories + old database values.
+  // Existing resources are not renamed or deleted.
   const MOVIE_SUBCATEGORIES = [
+    'Hollywood Movies',
+    'Bollywood Movies',
+    'Lollywood Movies',
+    'Punjabi Movies',
     'Funny Movies',
-    'Bollywood',
+    'Web Series',
+    'Asian Movies',
+    'Animated Movies',
+
+    // Legacy values retained for compatibility.
     'Hollywood',
-    'Web Series'
+    'Bollywood'
+  ];
+
+  const AI_SUBCATEGORIES = [
+    'AI Free Courses',
+    'AI Tools & Tutorials'
   ];
 
   const RESOURCE_TYPES = [
@@ -195,7 +216,6 @@
     );
 
     button.type = 'button';
-
     button.addEventListener('click', callback);
 
     return button;
@@ -224,7 +244,7 @@
   }
 
   // =====================================================
-  // MOVIE SUBCATEGORY
+  // MOVIE + AI SUBCATEGORY MANAGEMENT
   // =====================================================
 
   function updateMovieSubcategoryVisibility() {
@@ -232,13 +252,47 @@
 
     if (!group || !el.resourceCategory) return;
 
-    const isMovie =
-      el.resourceCategory.value === 'Movies';
+    const category = el.resourceCategory.value;
 
-    group.hidden = !isMovie;
+    const isMovie = category === 'Movies';
+    const isAI = category === 'AI Learning';
 
-    if (!isMovie && el.resourceSubcategory) {
-      el.resourceSubcategory.value = '';
+    const needsSubcategory = isMovie || isAI;
+
+    group.hidden = !needsSubcategory;
+
+    if (el.resourceSubcategory) {
+      el.resourceSubcategory.required = needsSubcategory;
+
+      // Show only the relevant option group.
+      const optionGroups =
+        el.resourceSubcategory.querySelectorAll('optgroup');
+
+      optionGroups.forEach(optionGroup => {
+        const label = (
+          optionGroup.label || ''
+        ).toLowerCase();
+
+        if (label.includes('movies')) {
+          optionGroup.hidden = !isMovie;
+        } else if (label.includes('ai learning')) {
+          optionGroup.hidden = !isAI;
+        }
+      });
+
+      const selectedValue =
+        el.resourceSubcategory.value;
+
+      const validForCurrentCategory =
+        isMovie
+          ? MOVIE_SUBCATEGORIES.includes(selectedValue)
+          : isAI
+            ? AI_SUBCATEGORIES.includes(selectedValue)
+            : false;
+
+      if (!validForCurrentCategory) {
+        el.resourceSubcategory.value = '';
+      }
     }
   }
 
@@ -266,8 +320,6 @@
       return;
     }
 
-    // Revoke only the previous temporary image URL.
-    // Never revoke the URL currently being displayed.
     if (
       posterPreviewObjectUrl &&
       posterPreviewObjectUrl !== source
@@ -276,7 +328,10 @@
       posterPreviewObjectUrl = null;
     }
 
-    if (typeof source === 'string' && source.startsWith('blob:')) {
+    if (
+      typeof source === 'string' &&
+      source.startsWith('blob:')
+    ) {
       posterPreviewObjectUrl = source;
     } else {
       posterPreviewObjectUrl = null;
@@ -313,6 +368,42 @@
   }
 
   // =====================================================
+  // IMAGE URL PREVIEW
+  // =====================================================
+
+  function handlePosterUrlInput() {
+    // A selected gallery file takes priority.
+    if (selectedPosterFile) return;
+
+    const value = normalizeText(el.imageUrl?.value);
+
+    if (!value) {
+      clearPosterPreview();
+      return;
+    }
+
+    if (!isValidUrl(value)) {
+      clearPosterPreview();
+
+      setStatus(
+        el.posterUploadStatus,
+        'Enter a valid HTTP or HTTPS image URL.',
+        'warning'
+      );
+
+      return;
+    }
+
+    showPosterPreview(value);
+
+    setStatus(
+      el.posterUploadStatus,
+      'Image URL added. Preview is being loaded.',
+      'info'
+    );
+  }
+
+  // =====================================================
   // IMAGE LOADING
   // =====================================================
 
@@ -321,7 +412,6 @@
       return createImageBitmap(file);
     }
 
-    // Fallback for browsers without createImageBitmap.
     return new Promise((resolve, reject) => {
       const objectUrl = URL.createObjectURL(file);
       const image = new Image();
@@ -445,7 +535,6 @@
           attempt.quality
         );
 
-        // WebP fallback for older browsers.
         if (!blob || blob.type !== 'image/webp') {
           blob = await canvasToBlob(
             canvas,
@@ -503,95 +592,120 @@
   // =====================================================
 
   async function uploadPoster() {
-    if (!selectedPosterFile) {
-      return (
-        normalizeText(el.imageUrl?.value) ||
-        editingResourceImage ||
-        null
+    // Priority 1: New image selected from phone gallery.
+    if (selectedPosterFile) {
+      setStatus(
+        el.posterUploadStatus,
+        'Compressing poster...',
+        'info'
       );
-    }
 
-    setStatus(
-      el.posterUploadStatus,
-      'Compressing poster...',
-      'info'
-    );
-
-    setStatus(
-      el.posterUploadProgress,
-      'Preparing image...',
-      'info'
-    );
-
-    const compressed = await compressPoster(
-      selectedPosterFile
-    );
-
-    const fileName =
-      'poster-' +
-      Date.now() +
-      '-' +
-      Math.random().toString(36).slice(2, 9) +
-      '.' +
-      compressed.extension;
-
-    const storagePath = `posters/${fileName}`;
-
-    setStatus(
-      el.posterUploadProgress,
-      'Uploading poster...',
-      'info'
-    );
-
-    const { error: uploadError } = await db.storage
-      .from(STORAGE_BUCKET)
-      .upload(storagePath, compressed.blob, {
-        contentType: compressed.contentType,
-        cacheControl: '3600',
-        upsert: false
-      });
-
-    if (uploadError) {
-      throw new Error(
-        'Poster upload failed: ' + uploadError.message
+      setStatus(
+        el.posterUploadProgress,
+        'Preparing image...',
+        'info'
       );
-    }
 
-    const { data } = db.storage
-      .from(STORAGE_BUCKET)
-      .getPublicUrl(storagePath);
-
-    if (!data?.publicUrl || !isValidUrl(data.publicUrl)) {
-      throw new Error(
-        'Poster uploaded, but its public URL could not be generated.'
+      const compressed = await compressPoster(
+        selectedPosterFile
       );
+
+      const fileName =
+        'poster-' +
+        Date.now() +
+        '-' +
+        Math.random().toString(36).slice(2, 9) +
+        '.' +
+        compressed.extension;
+
+      const storagePath = `posters/${fileName}`;
+
+      setStatus(
+        el.posterUploadProgress,
+        'Uploading poster...',
+        'info'
+      );
+
+      const { error: uploadError } = await db.storage
+        .from(STORAGE_BUCKET)
+        .upload(storagePath, compressed.blob, {
+          contentType: compressed.contentType,
+          cacheControl: '3600',
+          upsert: false
+        });
+
+      if (uploadError) {
+        throw new Error(
+          'Poster upload failed: ' + uploadError.message
+        );
+      }
+
+      const { data } = db.storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(storagePath);
+
+      if (
+        !data?.publicUrl ||
+        !isValidUrl(data.publicUrl)
+      ) {
+        throw new Error(
+          'Poster uploaded, but its public URL could not be generated.'
+        );
+      }
+
+      if (el.imageUrl) {
+        el.imageUrl.value = data.publicUrl;
+      }
+
+      clearPosterPreview();
+      showPosterPreview(data.publicUrl);
+
+      editingResourceImage = data.publicUrl;
+
+      setStatus(
+        el.posterUploadStatus,
+        `Poster uploaded successfully (${Math.round(
+          compressed.blob.size / 1024
+        )} KB).`,
+        'success'
+      );
+
+      setStatus(
+        el.posterUploadProgress,
+        'Upload complete.',
+        'success'
+      );
+
+      return data.publicUrl;
     }
 
-    if (el.imageUrl) {
-      el.imageUrl.value = data.publicUrl;
+    // Priority 2: A manually supplied image URL.
+    const suppliedUrl = normalizeText(
+      el.imageUrl?.value
+    );
+
+    if (suppliedUrl) {
+      if (!isValidUrl(suppliedUrl)) {
+        throw new Error(
+          'Please enter a valid poster image URL starting with http or https.'
+        );
+      }
+
+      editingResourceImage = suppliedUrl;
+
+      return suppliedUrl;
     }
 
-    // The new remote image replaces the temporary preview.
-    clearPosterPreview();
-    showPosterPreview(data.publicUrl);
+    // Priority 3: Keep the existing poster while editing.
+    if (
+      editingResourceImage &&
+      isValidUrl(editingResourceImage)
+    ) {
+      return editingResourceImage;
+    }
 
-    editingResourceImage = data.publicUrl;
-
-    setStatus(
-      el.posterUploadStatus,
-      `Poster uploaded successfully (${Math.round(
-        compressed.blob.size / 1024
-      )} KB).`,
-      'success'
-    );
-
-    setStatus(
-      el.posterUploadProgress,
-      'Upload complete.',
-      'success'
-    );
-
-    return data.publicUrl;
+    // No poster is required for a new resource.
+    return null;
   }
 
   // =====================================================
@@ -607,14 +721,34 @@
         return;
       }
 
-      if (!file.type.startsWith('image/')) {
+      const allowedTypes = [
+        'image/jpeg',
+        'image/png',
+        'image/webp'
+      ];
+
+      if (!allowedTypes.includes(file.type)) {
         resetPosterSelection({
           preserveImageUrl: true
         });
 
         setStatus(
           el.posterUploadStatus,
-          'Please select an image file.',
+          'Please select a JPG, PNG or WebP image.',
+          'error'
+        );
+
+        return;
+      }
+
+      if (file.size > MAX_ORIGINAL_IMAGE_SIZE) {
+        resetPosterSelection({
+          preserveImageUrl: true
+        });
+
+        setStatus(
+          el.posterUploadStatus,
+          'Image is too large. Maximum original size is 15 MB.',
           'error'
         );
 
@@ -623,14 +757,13 @@
 
       selectedPosterFile = file;
 
-      // showPosterPreview now preserves the newly created URL.
       const previewUrl = URL.createObjectURL(file);
 
       showPosterPreview(previewUrl);
 
       setStatus(
         el.posterUploadStatus,
-        'Poster selected. It will be compressed during saving.',
+        'Gallery image selected. It will be uploaded instead of the URL image.',
         'info'
       );
 
@@ -640,6 +773,13 @@
         'info'
       );
     });
+  }
+
+  if (el.imageUrl) {
+    el.imageUrl.addEventListener(
+      'input',
+      handlePosterUrlInput
+    );
   }
 
   // =====================================================
@@ -718,7 +858,7 @@
     setLoading(
       el.loginButton,
       true,
-      'Login'
+      'Login to Dashboard'
     );
 
     setStatus(
@@ -767,7 +907,7 @@
       setLoading(
         el.loginButton,
         false,
-        'Login'
+        'Login to Dashboard'
       );
     }
   }
@@ -890,17 +1030,29 @@
       !MOVIE_SUBCATEGORIES.includes(subcategory)
     ) {
       throw new Error(
-        'Please select a movie subcategory.'
+        'Please select a valid movie subcategory.'
+      );
+    }
+
+    if (
+      category === 'AI Learning' &&
+      !AI_SUBCATEGORIES.includes(subcategory)
+    ) {
+      throw new Error(
+        'Please select an AI Learning subcategory.'
       );
     }
 
     return {
       title,
       category,
+
       subcategory:
-        category === 'Movies'
+        category === 'Movies' ||
+        category === 'AI Learning'
           ? subcategory
           : null,
+
       description,
       resource_url: url,
       resource_type: type
@@ -1047,6 +1199,8 @@
       el.resourceCategory.value = resource.category || '';
     }
 
+    updateMovieSubcategoryVisibility();
+
     if (el.resourceSubcategory) {
       el.resourceSubcategory.value =
         resource.subcategory || '';
@@ -1067,8 +1221,6 @@
         resource.resource_type || 'link';
     }
 
-    // Clear only the temporary poster selection.
-    // Preserve the existing image URL during editing.
     resetPosterSelection({
       preserveImageUrl: true
     });
@@ -1077,11 +1229,12 @@
       el.imageUrl.value = editingResourceImage;
     }
 
-    if (editingResourceImage && isValidUrl(editingResourceImage)) {
+    if (
+      editingResourceImage &&
+      isValidUrl(editingResourceImage)
+    ) {
       showPosterPreview(editingResourceImage);
     }
-
-    updateMovieSubcategoryVisibility();
 
     const submitButton = $('resourceSubmit');
 
@@ -1385,8 +1538,6 @@
 
       currentMessages = data || [];
 
-      // Detect whether the existing table returns is_read.
-      // No database column is created or assumed here.
       if (
         currentMessages.length > 0 &&
         !Object.prototype.hasOwnProperty.call(
@@ -1614,8 +1765,6 @@
         .eq('id', message.id);
 
       if (error) {
-        // If the database does not have this column,
-        // disable this optional feature gracefully.
         if (/is_read|column/i.test(error.message || '')) {
           supportsReadStatus = false;
           updateMessageStats();
