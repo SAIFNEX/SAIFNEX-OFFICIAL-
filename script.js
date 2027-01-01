@@ -4,7 +4,7 @@
 (() => {
   // =====================================================
   // SAIFNEX — CREATE BEYOND LIMITS
-  // UPDATED MAIN WEBSITE SCRIPT
+  // MAIN WEBSITE SCRIPT
   // Existing Features + Movies + AI Learning + Details
   // =====================================================
 
@@ -57,9 +57,7 @@
   try {
     if (
       window.supabase &&
-      typeof window.supabase.createClient === 'function' &&
-      SUPABASE_URL &&
-      SUPABASE_PUBLISHABLE_KEY
+      typeof window.supabase.createClient === 'function'
     ) {
       supabaseClient = window.supabase.createClient(
         SUPABASE_URL,
@@ -326,16 +324,14 @@
     return 'Open Resource';
   };
 
-  // Direct downloadable files only.
-  // Streaming and third-party pages are not treated as downloads.
+  // Only genuine direct file URLs are downloadable.
+  // External streaming and third-party pages are not downloads.
   const isDirectDownload = (url, type) => {
     if (!url) return false;
 
     if (isYouTubeUrl(url) || isGoogleDriveUrl(url)) {
       return false;
     }
-
-    if (type === 'pdf') return /\.pdf(\?|#|$)/i.test(url);
 
     return /\.(zip|rar|7z|pdf|mp4|webm|ogg|doc|docx|ppt|pptx|xls|xlsx)(\?|#|$)/i
       .test(url);
@@ -396,6 +392,7 @@
   const learningSearch = document.getElementById('learningSearch');
   const learningStatus = document.getElementById('learningStatus');
   const learningCategories = document.getElementById('learningCategories');
+
   const learningCategoryViews =
     document.getElementById('learningCategoryViews');
 
@@ -444,7 +441,7 @@
     });
   };
 
-  // 10. DYNAMIC AI LEARNING CATEGORY
+  // 10. AI LEARNING CATEGORY AND FILTER
   // -----------------------------------------------------
 
   const createAILearningCategory = () => {
@@ -458,6 +455,7 @@
       '[data-category-view="AI Learning"], [data-category="AI Learning"]'
     );
 
+    // Add AI Learning overview card if missing.
     if (!existingCard) {
       const card = document.createElement('article');
 
@@ -468,10 +466,12 @@
         <div class="learning-card-icon ai-learning-icon" aria-hidden="true">
           <span>🤖</span>
         </div>
+
         <div class="learning-card-content">
           <h3>AI Learning</h3>
           <p>Explore AI courses, tools and practical tutorials.</p>
         </div>
+
         <button
           type="button"
           class="learning-card-button"
@@ -484,53 +484,108 @@
       learningCategories.appendChild(card);
     }
 
-    if (!existingView) {
-      const view = document.createElement('section');
+    // Add AI Learning view if missing.
+    let view = existingView;
+
+    if (!view) {
+      view = document.createElement('section');
 
       view.className = 'learning-category-view ai-learning-view';
       view.dataset.categoryView = 'AI Learning';
       view.hidden = true;
 
-      view.innerHTML = `
-        <div class="learning-category-heading">
-          <span aria-hidden="true">🤖</span>
-          <h3>AI Learning</h3>
-          <p>Free AI courses, useful tools and tutorials.</p>
-        </div>
+      learningCategoryViews.appendChild(view);
+    }
 
-        <div class="ai-subcategory-filter">
-          <button
-            type="button"
-            class="ai-subcategory-btn active"
-            data-ai-subcategory="all"
-            aria-pressed="true">
-            All AI Resources
-          </button>
+    // Add heading if missing.
+    if (!view.querySelector('.learning-category-heading')) {
+      const heading = document.createElement('div');
 
-          <button
-            type="button"
-            class="ai-subcategory-btn"
-            data-ai-subcategory="ai free courses"
-            aria-pressed="false">
-            🤖 AI Free Courses
-          </button>
+      heading.className = 'learning-category-heading';
 
-          <button
-            type="button"
-            class="ai-subcategory-btn"
-            data-ai-subcategory="ai tools & tutorials"
-            aria-pressed="false">
-            🛠️ AI Tools & Tutorials
-          </button>
-        </div>
-
-        <div
-          class="learning-resource-list ai-learning-resource-list"
-          data-resource-category="AI Learning">
-        </div>
+      heading.innerHTML = `
+        <span aria-hidden="true">🤖</span>
+        <h3>AI Learning</h3>
+        <p>Free AI courses, useful tools and tutorials.</p>
       `;
 
-      learningCategoryViews.appendChild(view);
+      view.prepend(heading);
+    }
+
+    // Add AI subcategory filter if missing.
+    if (!view.querySelector('.ai-subcategory-filter')) {
+      const filter = document.createElement('div');
+
+      filter.className = 'ai-subcategory-filter';
+
+      filter.innerHTML = `
+        <button
+          type="button"
+          class="ai-subcategory-btn active"
+          data-ai-subcategory="all"
+          aria-pressed="true">
+          All AI Resources
+        </button>
+
+        <button
+          type="button"
+          class="ai-subcategory-btn"
+          data-ai-subcategory="ai free courses"
+          aria-pressed="false">
+          🤖 AI Free Courses
+        </button>
+
+        <button
+          type="button"
+          class="ai-subcategory-btn"
+          data-ai-subcategory="ai tools & tutorials"
+          aria-pressed="false">
+          🛠️ AI Tools & Tutorials
+        </button>
+      `;
+
+      view.appendChild(filter);
+    }
+
+    // Ensure resource list exists.
+    if (!view.querySelector('.learning-resource-list')) {
+      const list = document.createElement('div');
+
+      list.className =
+        'learning-resource-list ai-learning-resource-list';
+
+      list.dataset.resourceCategory = 'AI Learning';
+
+      view.appendChild(list);
+    }
+
+    // Add AI Learning to the main category filter row.
+    const existingFilter = learningSection.querySelector(
+      '[data-category-filter="AI Learning"], [data-category-filter="ai learning"]'
+    );
+
+    if (!existingFilter) {
+      const allFilter = learningSection.querySelector(
+        '[data-category-filter="all"]'
+      );
+
+      const filterContainer = allFilter
+        ? allFilter.parentElement
+        : learningSection.querySelector(
+            '.learning-filters, .learning-filter-buttons, .filter-buttons'
+          );
+
+      if (filterContainer) {
+        const button = document.createElement('button');
+
+        button.type = 'button';
+        button.className = 'filter-btn';
+        button.dataset.categoryFilter = 'AI Learning';
+        button.setAttribute('aria-pressed', 'false');
+        button.textContent = '🤖 AI Learning';
+
+        filterContainer.appendChild(button);
+      }
     }
   };
 
@@ -575,7 +630,9 @@
     categoryLists.clear();
 
     categoryCards = learningCategories
-      ? Array.from(learningCategories.querySelectorAll('.learning-card'))
+      ? Array.from(
+          learningCategories.querySelectorAll('.learning-card')
+        )
       : [];
 
     categoryViews = learningCategoryViews
@@ -584,6 +641,7 @@
         )
       : [];
 
+    // Capture filters after dynamically adding AI Learning.
     filterButtons = Array.from(
       learningSection.querySelectorAll('.filter-btn')
     );
@@ -632,6 +690,15 @@
 
   const createMovieSubcategoryFilter = (category) => {
     if (!category || category.movieFilter) return;
+
+    const existing = category.view.querySelector(
+      '.movie-subcategory-filter'
+    );
+
+    if (existing) {
+      category.movieFilter = existing;
+      return;
+    }
 
     const filter = document.createElement('div');
 
@@ -706,9 +773,13 @@
 
     if (!category) return;
 
-    const filter = category.view.querySelector('.ai-subcategory-filter');
+    const filter = category.view.querySelector(
+      '.ai-subcategory-filter'
+    );
 
-    if (!filter) return;
+    if (!filter || filter.dataset.initialized === 'true') return;
+
+    filter.dataset.initialized = 'true';
 
     filter.addEventListener('click', (event) => {
       const button = event.target.closest('[data-ai-subcategory]');
@@ -716,17 +787,38 @@
       if (!button) return;
 
       selectedAISubcategory =
-        button.dataset.aiSubcategory || 'all';
+        normalizeCategory(button.dataset.aiSubcategory || 'all');
 
       filter.querySelectorAll('[data-ai-subcategory]').forEach((item) => {
         const active =
-          item.dataset.aiSubcategory === selectedAISubcategory;
+          normalizeCategory(item.dataset.aiSubcategory) ===
+          selectedAISubcategory;
 
         item.classList.toggle('active', active);
         item.setAttribute('aria-pressed', String(active));
       });
 
       filterLearningResources();
+    });
+  };
+
+  const resetAISubcategoryFilter = () => {
+    const category = categoryLists.get('ai learning');
+
+    if (!category) return;
+
+    const filter = category.view.querySelector(
+      '.ai-subcategory-filter'
+    );
+
+    if (!filter) return;
+
+    filter.querySelectorAll('[data-ai-subcategory]').forEach((button) => {
+      const active =
+        normalizeCategory(button.dataset.aiSubcategory) === 'all';
+
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
     });
   };
 
@@ -1331,14 +1423,18 @@
     setHidden(backWrap, false);
 
     updateFilterButtons(normalized);
+    resetAISubcategoryFilter();
 
     if (isMoviesCategory(normalized) && category.movieFilter) {
       const allButton = category.movieFilter.querySelector(
         '[data-movie-subcategory="all"]'
       );
 
-      if (allButton) allButton.click();
-      else filterLearningResources();
+      if (allButton) {
+        allButton.click();
+      } else {
+        filterLearningResources();
+      }
 
     } else {
       filterLearningResources();
@@ -1366,6 +1462,7 @@
     });
 
     updateFilterButtons('all');
+    resetAISubcategoryFilter();
 
     filterLearningResources();
   };
@@ -1385,6 +1482,10 @@
 
           showCategoryOverview();
           return;
+        }
+
+        if (learningSearch) {
+          learningSearch.value = '';
         }
 
         showCategoryView(categoryName);
@@ -1510,6 +1611,7 @@
 
   if (learningSection) {
     initializeCategories();
+    initializeAISubcategoryFilter();
     showCategoryOverview();
     loadLearningResources();
   }
