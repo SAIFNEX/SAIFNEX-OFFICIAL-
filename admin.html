@@ -6,10 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <meta name="theme-color" content="#050912">
-  <meta name="description" content="SAIFNEX secure administration dashboard.">
+  <meta name="description" content="SAIFNEX secure administration dashboard for managing learning resources, movies, AI learning content and contact messages.">
 
   <title>SAIFNEX | Admin Dashboard</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css">
 
@@ -18,25 +19,21 @@
     defer>
   </script>
 
-  <script src="admin.js?v=3" defer></script>
+  <script src="admin.js?v=4" defer></script>
 </head>
 
 <body class="admin-page">
 
   <header class="site-header">
-
-    <a class="brand" href="index.html">
+    <a class="brand" href="index.html" aria-label="SAIFNEX Home">
       SAIFNEX<span>.</span>
     </a>
-
     <span class="admin-label">ADMIN PANEL</span>
-
   </header>
 
   <main class="section admin-section">
 
     <!-- ADMIN LOGIN -->
-
     <section
       id="adminLoginSection"
       class="admin-login"
@@ -53,9 +50,7 @@
       <form id="adminLoginForm" class="contact-form">
 
         <div class="form-group">
-
           <label for="adminEmail">Email Address</label>
-
           <input
             type="email"
             id="adminEmail"
@@ -63,29 +58,23 @@
             autocomplete="username"
             maxlength="254"
             required>
-
         </div>
 
         <div class="form-group">
-
           <label for="adminPassword">Password</label>
-
           <input
             type="password"
             id="adminPassword"
             placeholder="Enter admin password"
             autocomplete="current-password"
             required>
-
         </div>
 
         <button
           type="submit"
           id="adminLoginButton"
           class="primary-btn">
-
           Login to Dashboard
-
         </button>
 
         <p
@@ -96,11 +85,9 @@
         </p>
 
       </form>
-
     </section>
 
     <!-- ADMIN DASHBOARD -->
-
     <section
       id="adminDashboard"
       hidden
@@ -115,43 +102,36 @@
       <p>Manage your website resources and contact messages.</p>
 
       <!-- DASHBOARD STATISTICS -->
-
       <div class="admin-stats">
 
         <article class="card">
-
           <h3>Total Messages</h3>
-
           <p id="totalMessages">0</p>
-
         </article>
 
         <article class="card">
-
           <h3>Unread Messages</h3>
-
           <p id="unreadMessages">0</p>
-
         </article>
 
       </div>
 
       <!-- LEARNING HUB MANAGEMENT -->
-
       <section
         class="admin-messages"
         aria-labelledby="resourceHeading">
 
         <h3 id="resourceHeading">Learning Hub Management</h3>
 
-        <p>Add and manage website learning resources.</p>
+        <p>
+          Add and manage learning resources, movies, notes,
+          PDFs and AI learning content.
+        </p>
 
         <form id="resourceForm" class="contact-form">
 
           <!-- RESOURCE TITLE -->
-
           <div class="form-group">
-
             <label for="resourceTitle">Resource Title</label>
 
             <input
@@ -160,70 +140,68 @@
               placeholder="Enter resource title"
               maxlength="150"
               required>
-
           </div>
 
           <!-- RESOURCE CATEGORY -->
-
           <div class="form-group">
-
             <label for="resourceCategory">Category</label>
 
             <select id="resourceCategory" required>
-
               <option value="">Select Category</option>
 
-              <option value="Notes & PDFs">Notes & PDFs</option>
-
-              <option value="Learning">Learning</option>
-
-              <option value="Video Editing">Video Editing</option>
-
-              <option value="Movies">Movies</option>
-
-              <option value="Technology & Tools">
-                Technology & Tools
-              </option>
-
-              <option value="Tips & Resources">
-                Tips & Resources
-              </option>
-
+              <option value="Notes & PDFs">📚 Notes & PDFs</option>
+              <option value="Learning">🎓 Learning</option>
+              <option value="Video Editing">🎬 Video Editing</option>
+              <option value="Movies">🎥 Movies</option>
+              <option value="Technology & Tools">💻 Technology & Tools</option>
+              <option value="Tips & Resources">💡 Tips & Resources</option>
+              <option value="AI Learning">🤖 AI Learning</option>
             </select>
-
           </div>
 
-          <!-- MOVIE SUBCATEGORY -->
-
+          <!-- MOVIE / AI SUBCATEGORY -->
           <div
             class="form-group"
             id="movieSubcategoryGroup"
             hidden>
 
             <label for="resourceSubcategory">
-              Movie Subcategory
+              Resource Subcategory
             </label>
 
             <select id="resourceSubcategory">
+              <option value="">Select Subcategory</option>
 
-              <option value="">Select Movie Subcategory</option>
+              <!-- MOVIES -->
+              <optgroup label="🎬 Movies">
+                <option value="Hollywood Movies">🇺🇸 Hollywood Movies</option>
+                <option value="Bollywood Movies">🇮🇳 Bollywood Movies</option>
+                <option value="Lollywood Movies">🇵🇰 Lollywood Movies</option>
+                <option value="Punjabi Movies">🥁 Punjabi Movies</option>
+                <option value="Funny Movies">🎭 Funny Movies</option>
+                <option value="Web Series">🎬 Web Series</option>
+                <option value="Asian Movies">🌏 Asian Movies</option>
+                <option value="Animated Movies">🎨 Animated Movies</option>
 
-              <option value="Funny Movies">Funny Movies</option>
+                <!-- Legacy values retained for existing resources -->
+                <option value="Hollywood">Hollywood (Legacy)</option>
+                <option value="Bollywood">Bollywood (Legacy)</option>
+              </optgroup>
 
-              <option value="Bollywood">Bollywood</option>
-
-              <option value="Hollywood">Hollywood</option>
-
-              <option value="Web Series">Web Series</option>
-
+              <!-- AI LEARNING -->
+              <optgroup label="🤖 AI Learning">
+                <option value="AI Free Courses">🤖 AI Free Courses</option>
+                <option value="AI Tools & Tutorials">🛠️ AI Tools & Tutorials</option>
+              </optgroup>
             </select>
 
+            <small>
+              Choose a movie category or an AI Learning subcategory.
+            </small>
           </div>
 
           <!-- DESCRIPTION -->
-
           <div class="form-group">
-
             <label for="resourceDescription">Description</label>
 
             <textarea
@@ -232,46 +210,57 @@
               maxlength="1000"
               placeholder="Enter resource description">
             </textarea>
-
           </div>
 
           <!-- RESOURCE URL -->
-
           <div class="form-group">
-
             <label for="resourceUrl">Resource URL</label>
 
             <input
               type="url"
               id="resourceUrl"
-              placeholder="https://example.com">
+              placeholder="https://example.com"
+              inputmode="url">
 
+            <small>
+              Add the genuine resource, video, PDF or website link.
+            </small>
           </div>
 
           <!-- RESOURCE TYPE -->
-
           <div class="form-group">
-
             <label for="resourceType">Resource Type</label>
 
             <select id="resourceType" required>
-
               <option value="link">Website Link</option>
-
               <option value="pdf">PDF</option>
-
               <option value="video">Video</option>
-
             </select>
+          </div>
 
+          <!-- POSTER URL -->
+          <div class="form-group">
+            <label for="resourceImageUrl">
+              Poster / Thumbnail Image URL
+            </label>
+
+            <input
+              type="url"
+              id="resourceImageUrl"
+              value=""
+              placeholder="https://example.com/image.jpg"
+              inputmode="url">
+
+            <small>
+              You can add an image URL here, or upload an image
+              from your phone below. You do not need to use both.
+            </small>
           </div>
 
           <!-- POSTER / THUMBNAIL UPLOAD -->
-
           <div class="form-group">
-
             <label for="resourcePosterFile">
-              Poster / Thumbnail Image
+              Or Upload Poster / Thumbnail from Gallery
             </label>
 
             <input
@@ -280,14 +269,12 @@
               accept="image/jpeg,image/png,image/webp">
 
             <small>
-              Select a JPG, PNG or WebP image.
-              Smaller compressed images are recommended.
+              Supported formats: JPG, PNG and WebP.
+              Maximum original image size: 15 MB.
             </small>
-
           </div>
 
           <!-- POSTER PREVIEW -->
-
           <div
             id="posterPreviewContainer"
             class="poster-preview-container"
@@ -300,27 +287,16 @@
               src=""
               alt="Selected poster preview"
               loading="lazy">
-
           </div>
 
-          <!-- AUTOMATICALLY SAVED IMAGE URL -->
-
-          <input
-            type="hidden"
-            id="resourceImageUrl"
-            value="">
-
           <!-- POSTER UPLOAD PROGRESS -->
-
           <div
             id="posterUploadProgress"
             class="upload-progress"
             hidden
             role="status"
             aria-live="polite">
-
             Preparing poster upload...
-
           </div>
 
           <p
@@ -331,9 +307,7 @@
           </p>
 
           <!-- EXISTING LEGACY MEDIA FIELD -->
-
           <div class="form-group">
-
             <label for="resourceFile">
               Direct Media Upload
             </label>
@@ -346,7 +320,6 @@
             <small>
               Existing media upload field retained for compatibility.
             </small>
-
           </div>
 
           <div
@@ -355,20 +328,15 @@
             hidden
             role="status"
             aria-live="polite">
-
             Uploading your file...
-
           </div>
 
           <!-- SUBMIT RESOURCE -->
-
           <button
             type="submit"
             id="resourceSubmit"
             class="primary-btn">
-
             Add Resource
-
           </button>
 
           <p
@@ -381,36 +349,28 @@
         </form>
 
         <!-- EXISTING RESOURCES -->
-
         <h3>Existing Resources</h3>
 
         <div id="resourcesList" aria-live="polite">
-
           <p>No resources loaded yet.</p>
-
         </div>
 
       </section>
 
       <!-- CONTACT MESSAGES -->
-
       <section
         class="admin-messages"
         aria-labelledby="messagesHeading">
 
         <div class="admin-message-heading">
-
           <h3 id="messagesHeading">Contact Messages</h3>
 
           <button
             type="button"
             id="refreshMessages"
             class="primary-btn">
-
             Refresh
-
           </button>
-
         </div>
 
         <p
@@ -421,9 +381,7 @@
         </p>
 
         <!-- MESSAGE SEARCH -->
-
         <div class="form-group admin-search">
-
           <label for="messageSearch">Search Messages</label>
 
           <input
@@ -431,26 +389,20 @@
             id="messageSearch"
             placeholder="Search by name, email or subject..."
             autocomplete="off">
-
         </div>
 
         <div id="messagesList" aria-live="polite">
-
           <p>No messages loaded yet.</p>
-
         </div>
 
       </section>
 
       <!-- LOGOUT -->
-
       <button
         type="button"
         id="adminLogout"
         class="primary-btn">
-
         Logout
-
       </button>
 
     </section>
@@ -458,13 +410,9 @@
   </main>
 
   <footer>
-
     <strong>SAIFNEX</strong>
-
     <p>CREATE BEYOND LIMITS.</p>
-
     <small>Admin Control Panel</small>
-
   </footer>
 
 </body>
