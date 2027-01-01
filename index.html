@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <meta name="description" content="SAIFNEX — Create Beyond Limits. Explore learning, technology, creativity and useful digital resources.">
+  <meta name="description" content="SAIFNEX — Create Beyond Limits. Explore learning, technology, creativity, AI learning, movies and useful digital resources.">
   <meta name="theme-color" content="#050912">
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -14,7 +14,6 @@
 
   <link rel="stylesheet" href="styles.css">
 
-  <!-- PREMIUM OWNER BRANDING -->
   <style>
     .saif-owner-bar {
       position: relative;
@@ -68,6 +67,118 @@
       letter-spacing: 1.5px;
     }
 
+    .hero-owner-name {
+      display: inline-block;
+      margin: 13px 0 18px;
+      padding: 7px 17px;
+      color: #dceeff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: rgba(8,125,255,.10);
+      border: 1px solid rgba(34,199,255,.28);
+      border-radius: 30px;
+      box-shadow: 0 0 22px rgba(8,125,255,.10);
+    }
+
+    /* New category icon styles */
+    .icon-ai-learning {
+      background: linear-gradient(145deg,rgba(139,92,246,.2),rgba(8,125,255,.12));
+      border: 1px solid rgba(167,139,250,.3);
+    }
+
+    .icon-ai-learning svg {
+      width: 48px;
+      height: 48px;
+    }
+
+    .movie-subcategory-grid {
+      display: grid;
+      grid-template-columns: repeat(4,minmax(0,1fr));
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+
+    .movie-subcategory-item {
+      min-width: 0;
+      padding: 13px 8px;
+      text-align: center;
+      color: #e5efff;
+      background: linear-gradient(145deg,#101e35,#081326);
+      border: 1px solid rgba(135,175,225,.17);
+      border-radius: 12px;
+    }
+
+    .movie-subcategory-item span {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 23px;
+    }
+
+    .movie-subcategory-item strong {
+      display: block;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .ai-learning-subcategory-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 14px;
+      margin: 18px 0 24px;
+    }
+
+    .ai-learning-subcategory {
+      min-width: 0;
+      padding: 18px;
+      background: linear-gradient(145deg,rgba(92,62,180,.18),rgba(8,125,255,.09));
+      border: 1px solid rgba(167,139,250,.27);
+      border-radius: 14px;
+    }
+
+    .ai-learning-subcategory .ai-sub-icon {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 27px;
+    }
+
+    .ai-learning-subcategory h4 {
+      margin: 0 0 6px;
+      color: #e8ddff;
+      font-size: 15px;
+    }
+
+    .ai-learning-subcategory p {
+      margin: 0;
+      color: #aebbd0;
+      font-size: 12px;
+    }
+
+    .new-category-label {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 3px 7px;
+      color: #d9c5ff;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      background: rgba(139,92,246,.17);
+      border: 1px solid rgba(167,139,250,.3);
+      border-radius: 20px;
+      vertical-align: middle;
+    }
+
+    @media (max-width:700px) {
+      .movie-subcategory-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+      }
+
+      .ai-learning-subcategory-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width:480px) {
       .saif-owner-bar {
         padding: 9px 7px;
@@ -85,6 +196,11 @@
       .saif-owner-bar .owner-platform {
         font-size: 8px;
         letter-spacing: 1px;
+      }
+
+      .hero-owner-name {
+        font-size: 11px;
+        letter-spacing: 1.3px;
       }
     }
 
@@ -104,11 +220,8 @@
     }
   </style>
 
-  <!-- Supabase Library -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-
-  <!-- Main JavaScript -->
-  <script src="script.js" defer></script>
+  <script src="script.js?v=4" defer></script>
 </head>
 
 <body>
@@ -154,6 +267,7 @@
 
     <!-- HERO -->
     <section class="hero" id="home" aria-labelledby="hero-title">
+
       <img
         src="saifnex-logo.png"
         alt="SAIFNEX Official Logo"
@@ -165,6 +279,8 @@
       <h1 id="hero-title">
         CREATE BEYOND <span>LIMITS.</span>
       </h1>
+
+      <p class="hero-owner-name">Created by Saifullah Sajid</p>
 
       <p class="hero-copy">
         Ideas into experiences. Skills into possibilities.
@@ -262,7 +378,7 @@
         <h2 id="learning-title">Learning <span>Hub</span></h2>
         <p class="learning-intro">
           Explore useful learning materials, study resources,
-          technology tools and creative content — all in one place.
+          technology tools, AI courses and creative content — all in one place.
         </p>
       </div>
 
@@ -297,6 +413,7 @@
         <button type="button" class="filter-btn" data-category-filter="Movies" aria-pressed="false">Movies</button>
         <button type="button" class="filter-btn" data-category-filter="Technology &amp; Tools" aria-pressed="false">Technology &amp; Tools</button>
         <button type="button" class="filter-btn" data-category-filter="Tips &amp; Resources" aria-pressed="false">Tips &amp; Resources</button>
+        <button type="button" class="filter-btn" data-category-filter="AI Learning" aria-pressed="false">🤖 AI Learning <span class="new-category-label">NEW</span></button>
 
       </div>
 
@@ -378,6 +495,22 @@
           <button type="button" class="primary-btn learning-open-btn" data-category-open="Tips &amp; Resources">Explore Category <span aria-hidden="true">→</span></button>
         </article>
 
+        <!-- NEW AI LEARNING CATEGORY -->
+        <article class="card learning-card ai-learning-card" data-category="AI Learning">
+          <div class="card-icon learning-icon icon-ai-learning" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect x="7" y="9" width="34" height="30" rx="10" fill="#8B5CF6" opacity=".2"/>
+              <rect x="10" y="12" width="28" height="24" rx="8" stroke="#A78BFA" stroke-width="2.5"/>
+              <circle cx="19" cy="23" r="2.5" fill="#C4B5FD"/>
+              <circle cx="29" cy="23" r="2.5" fill="#C4B5FD"/>
+              <path d="M19 29H29M24 5V12M17 5H31M5 19H10M38 19H43M5 30H10M38 30H43" stroke="#22C7FF" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>AI Learning <span class="new-category-label">NEW</span></h3>
+          <p>Explore AI courses, artificial intelligence tools and practical tutorials.</p>
+          <button type="button" class="primary-btn learning-open-btn" data-category-open="AI Learning">Explore Category <span aria-hidden="true">→</span></button>
+        </article>
+
       </div>
 
       <!-- CATEGORY VIEWS -->
@@ -410,11 +543,49 @@
           <p class="learning-empty" hidden>No video editing resources available yet.</p>
         </section>
 
+        <!-- MOVIES WITH EIGHT SUBCATEGORIES -->
         <section class="learning-category-view" data-category-view="Movies" aria-label="Movie resources" hidden>
+
           <div class="learning-category-heading">
-            <h3>Movies</h3>
+            <h3>🎬 Movies Collection</h3>
             <p>Explore movie posters, descriptions and available viewing links.</p>
           </div>
+
+          <div class="movie-subcategory-grid" aria-label="Movie subcategories">
+            <div class="movie-subcategory-item">
+              <span aria-hidden="true">🇺🇸</span>
+              <strong>Hollywood Movies</strong>
+            </div>
+            <div class="movie-subcategory-item">
+              <span aria-hidden="true">🇮🇳</span>
+              <strong>Bollywood Movies</strong>
+            </div>
+            <div class="movie-subcategory-item">
+              <span aria-hidden="true">🇵🇰</span>
+              <strong>Lollywood Movies</strong>
+            </div>
+            <div class="movie-subcategory-item">
+              <span aria-hidden="true">🥁</span>
+              <strong>Punjabi Movies</strong>
+            </div>
+            <div class="movie-subcategory-item">
+              <span aria-hidden="true">🎭</span>
+              <strong>Funny Movies</strong>
+            </div>
+            <div class="movie-subcategory-item">
+              <span aria-hidden="true">🎬</span>
+              <strong>Web Series</strong>
+            </div>
+            <div class="movie-subcategory-item">
+              <span aria-hidden="true">🌏</span>
+              <strong>Asian Movies</strong>
+            </div>
+            <div class="movie-subcategory-item">
+              <span aria-hidden="true">🎨</span>
+              <strong>Animated Movies</strong>
+            </div>
+          </div>
+
           <div class="learning-resource-list" data-resource-category="Movies"></div>
           <p class="learning-empty" hidden>No movie resources available yet.</p>
         </section>
@@ -437,6 +608,35 @@
           <p class="learning-empty" hidden>No tips or resources available yet.</p>
         </section>
 
+        <!-- NEW AI LEARNING VIEW -->
+        <section class="learning-category-view" data-category-view="AI Learning" aria-label="AI learning resources" hidden>
+
+          <div class="learning-category-heading">
+            <h3>🤖 AI Learning</h3>
+            <p>Learn artificial intelligence through courses, tutorials and useful tools.</p>
+          </div>
+
+          <div class="ai-learning-subcategory-grid">
+
+            <article class="ai-learning-subcategory">
+              <span class="ai-sub-icon" aria-hidden="true">🤖</span>
+              <h4>AI Free Courses</h4>
+              <p>Explore educational AI courses and video-based learning resources.</p>
+            </article>
+
+            <article class="ai-learning-subcategory">
+              <span class="ai-sub-icon" aria-hidden="true">🛠️</span>
+              <h4>AI Tools &amp; Tutorials</h4>
+              <p>Discover AI tools, tutorials and practical learning guides.</p>
+            </article>
+
+          </div>
+
+          <div class="learning-resource-list" data-resource-category="AI Learning"></div>
+          <p class="learning-empty" hidden>No AI learning resources available yet.</p>
+
+        </section>
+
       </div>
 
       <div class="learning-back-wrap" hidden>
@@ -448,7 +648,7 @@
 
     </section>
 
-    <!-- AI ASSISTANT -->
+    <!-- AI ASSISTANT - SEPARATE FROM AI LEARNING -->
     <section class="section ai-assistant-section" id="ai-assistant" aria-labelledby="ai-title">
 
       <p class="eyebrow">INTELLIGENCE • CREATIVITY • INNOVATION</p>
